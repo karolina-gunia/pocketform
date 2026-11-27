@@ -88,6 +88,25 @@
   .mcard img{max-width:100%;max-height:72vh;object-fit:contain;border-radius:6px;background:#f1f1ef}
   .mcard .note{margin:0}
   .mbtns{display:flex;gap:8px}
+  .swatches{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+  .sw8{width:30px;height:30px;border-radius:50%;border:1px solid #d6d6d2;cursor:pointer;padding:0;position:relative}
+  .sw8.on{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--ink)}
+  .facebox{margin-top:10px}
+  .facebox .mbtns .btn{font-size:12px;padding:8px 6px}
+  #ov{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+  .skopen{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:1px dashed #bdbdb8;background:#fff;border-radius:9px;padding:11px;font:500 13px var(--sans);cursor:pointer;margin-bottom:14px;color:var(--ink)}
+  .skopen svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+  .skopen.on{border-style:solid;border-color:var(--ink);background:var(--soft)}
+  .sketch{position:fixed;inset:0;z-index:60;background:#fff;display:none;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .sketch.show{display:flex}
+  .skbar{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .sktxt{display:flex;flex-direction:column;gap:2px;min-width:220px;flex:1}
+  .sktxt b{font-size:14px;font-weight:600}
+  .sktxt span{font-size:12px;color:var(--mute);line-height:1.4}
+  .sktxt span.warn{color:#a33}
+  .skbtns{display:flex;gap:6px}
+  .skbtns .btn{padding:10px 14px}
+  #skc{flex:1;min-height:0;width:100%;touch-action:none;cursor:crosshair;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .mbtns .btn{flex:1}
   .thumb .d{position:absolute;right:3px;bottom:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(23,23,23,.85);color:#fff;font:13px var(--mono);cursor:pointer;line-height:24px;padding:0}
   .dcard{width:min(94vw,980px);overflow-y:auto}
@@ -100,11 +119,13 @@
 <body>
 <div class="view" id="view">
   <canvas id="c"></canvas>
+  <canvas id="ov"></canvas>
   <div class="hint">DRAG ORBIT · PINCH / SCROLL ZOOM</div>
   <div class="vbtns">
     <button class="ibtn" id="bRot" title="Auto-rotate"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
     <button class="ibtn" id="bFit" title="Fit view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button class="ibtn" id="bSave" title="Save to sketchbook"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+    <button class="ibtn" id="bSketch" title="Sketch a shape"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z M14 7l3 3"/></svg></button>
     <button class="ibtn" id="bShot" title="Snapshot image"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
   </div>
   <div class="tag" id="tag"></div>
@@ -139,6 +160,19 @@
     <p class="note">Long-press (phone) or right-click (desktop) the image to save it.</p>
     <div class="mbtns"><button class="btn primary dl" id="mSave" hidden>Save PNG</button><button class="btn" id="mClose">Close</button></div>
   </div>
+</div>
+
+<div class="sketch" id="sketch">
+  <div class="skbar">
+    <div class="sktxt"><b>Sketch a footprint</b><span id="skMsg">Draw closed outlines in plan with Apple Pencil, finger or mouse. Each stroke closes itself; overlapping shapes cut holes. Grid = 5 m.</span></div>
+    <div class="skbtns">
+      <button class="btn" id="skUndo">Undo</button>
+      <button class="btn" id="skClear">Clear</button>
+      <button class="btn" id="skCancel">Cancel</button>
+      <button class="btn primary" id="skDone">Make 3D</button>
+    </div>
+  </div>
+  <canvas id="skc"></canvas>
 </div>
 
 <div class="modal" id="dmodal">
@@ -181,6 +215,15 @@ uniform int uCols; uniform float uColSp, uColTop, uField;
 uniform float uLines, uFigures, uBound, uBoundY, uStepK;
 uniform vec3 uFig0, uFig1, uFig2;
 uniform int uMode, uStyle;
+uniform vec3 uCol;
+uniform vec4 uFA[6], uFB[6], uFC[6], uFS[6];
+uniform int uFaceN, uConvex, uWinRound;
+uniform float uWinSp, uWinFl, uWinK;
+uniform vec4 uWinMask;
+uniform sampler2D uSegTex;
+uniform vec4 uSkBox;
+uniform int uSkRoof;
+uniform float uSkScale, uInR;
 uniform float uPx, uCut, uSecAng, uSecOff, uDepth, uYmin, uYmax, uBand;
 uniform vec2 uDrawC, uSecFig;
 
@@ -195,7 +238,20 @@ float sdBox2(vec2 p, vec2 b){ vec2 q = abs(p) - b; return length(max(q,0.0)) + m
 float extrude(float d2, float z, float h){ vec2 w = vec2(d2, abs(z) - h); return min(max(w.x,w.y),0.0) + length(max(w,0.0)); }
 float sdCap(vec3 p, vec3 a, vec3 b, float r){ vec3 pa=p-a, ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0); return length(pa-ba*h)-r; }
 
-float base(vec3 p){
+float decC(vec2 v){ return (floor(v.x*255.0 + 0.5)*256.0 + floor(v.y*255.0 + 0.5))/65535.0*128.0 - 64.0; }
+float sdfTexel(vec2 ij){ return decC(texture2D(uSegTex, (ij + 0.5)/256.0).rg); }
+float sdSketch(vec2 p){
+  // uSkBox: footprint centre (xy) and half size (zw); the distance map covers the box plus a 4 m margin
+  vec2 bq = abs(p - uSkBox.xy) - uSkBox.zw;
+  float bd = length(max(bq, 0.0));
+  vec2 g = (p - (uSkBox.xy - uSkBox.zw - 4.0))/(2.0*uSkBox.zw + 8.0)*256.0 - 0.5;
+  if (g.x < 0.0 || g.y < 0.0 || g.x > 255.0 || g.y > 255.0) return max(bd, 0.5);
+  vec2 i0 = floor(g), fr = g - i0;
+  float a = sdfTexel(i0), b = sdfTexel(i0 + vec2(1.0, 0.0)), c = sdfTexel(i0 + vec2(0.0, 1.0)), d = sdfTexel(i0 + vec2(1.0, 1.0));
+  float r = mix(mix(a, b, fr.x), mix(c, d, fr.x), fr.y);
+  return bd > 0.0 ? max(r, bd) : r;
+}
+float baseRaw(vec3 p){
   float W = uSize.x*0.5, Hh = uSize.y, D = uSize.z*0.5;
   float r = min(uRound, min(W,D)*0.9);
   if (uForm == 0) return sdBox(p - vec3(0.0,Hh*0.5,0.0), vec3(W,Hh*0.5,D), min(r, Hh*0.45));
@@ -250,23 +306,48 @@ float base(vec3 p){
     float k0 = length(p/r3); float k1 = length(p/(r3*r3));
     return max(k0*(k0-1.0)/k1, -p.y);
   }
-  if (uForm == 13){
-    vec3 r3 = vec3(W, Hh*0.5, D); vec3 q = abs(p - vec3(0.0, Hh*0.5, 0.0));
-    return (dot(q/r3, vec3(1.0)) - 1.0)*min(min(W, Hh*0.5), D)*0.577;
+  if (uForm == 14){
+    float d2 = sdSketch(p.xz/uSkScale)*uSkScale;
+    float top = Hh;
+    if (uSkRoof > 0){
+      float sr = clamp(-d2/max(uInR, 0.1), 0.0, 1.0);
+      top += uRoof*(uSkRoof == 1 ? sr : sqrt(sr*(2.0 - sr)));
+      return max(max(d2, (p.y - top)*0.55), -p.y);
+    }
+    return max(max(d2, p.y - Hh), -p.y);
   }
   float b = sdBox2(vec2(p.x, p.y - Hh*0.5), vec2(W, Hh*0.5));
   float c = length(vec2(p.x, p.y - Hh)) - W;
   return extrude(max(min(b,c), -p.y), p.z, D);
 }
 
+// picked surfaces: each is a plane (point uFA.xyz, scaled normal uFB.xyz) that can be tilted and twisted;
+// twist adds a saddle term along the in-plane axes (uFC.xyz carries u scaled by the twist, v is packed in the .w slots);
+// uFS limits a wall's effect to its own length (x = half length, yz = horizontal axis)
+float base(vec3 p){
+  if (uFaceN == 0) return baseRaw(p);
+  float d = (uConvex == 1) ? -p.y : baseRaw(p);
+  for (int i = 0; i < 6; i++){
+    if (i >= uFaceN) break;
+    vec3 q = p - uFA[i].xyz;
+    vec3 v = vec3(uFA[i].w, uFB[i].w, uFC[i].w);
+    float g = dot(q, uFB[i].xyz) - dot(q, uFC[i].xyz)*dot(q, v);
+    g = min(g, uFS[i].x - abs(dot(q.xz, uFS[i].yz)));
+    d = max(d, g);
+  }
+  return d;
+}
+
 float windows(vec3 p, float d){
-  float sp = 3.2, fl = 3.4;
+  float sp = uWinSp, fl = uWinFl;
   bool fx = abs(p.z)*uSize.x > abs(p.x)*uSize.z;
+  float wOn = fx ? (p.z > 0.0 ? uWinMask.z : uWinMask.w) : (p.x > 0.0 ? uWinMask.x : uWinMask.y);
+  if (wOn < 0.5) return 1e5;
   float u = fx ? p.x : p.z;
   float row = floor(p.y/fl);
-  float vy = p.y - row*fl - 1.9;
+  float vy = p.y - row*fl - fl*0.56;
   float uu = mod(u + sp*0.5, sp) - sp*0.5;
-  float w = sdBox2(vec2(uu, vy), vec2(0.5, 0.72));
+  float w = (uWinRound == 1) ? length(vec2(uu, vy)) - 0.62*uWinK : sdBox2(vec2(uu, vy), vec2(0.5, 0.72)*uWinK);
   w = max(w, p.y - (uSize.y - 0.7));
   return max(w, -d - 0.35);
 }
@@ -472,6 +553,7 @@ void main(){
     t += h.x*uStepK;
     if (t > 700.0) break;
   }
+  if (hit && h.y < 0.5 && length((ro + rd*t).xz) > uBound*5.0) hit = false;
   if (hit){
     vec3 pos = ro + rd*t;
     vec3 n = calcNormal(pos);
@@ -479,9 +561,9 @@ void main(){
     float ao = calcAO(pos, n);
     float dif = clamp(dot(n, L), 0.0, 1.0)*sh;
     float amb = 0.75 + 0.25*n.y;
-    float alb = h.y < 0.5 ? gAlb : (h.y < 1.5 ? 0.85 : 0.4);
+    vec3 alb = h.y < 0.5 ? vec3(gAlb) : (h.y < 1.5 ? uCol : vec3(0.4));
     float bounce = 0.08*clamp(-n.y, 0.0, 1.0);
-    float c = alb*(sunI*dif + ambI*amb*ao + 0.12*ao) + bounce;
+    vec3 c = alb*(sunI*dif + ambI*amb*ao + 0.12*ao) + bounce;
     if (uLines > 0.5 && h.y > 0.5 && h.y < 1.5 && n.y > 0.22 && n.y < 0.985){
       float coord = abs(n.x) > abs(n.z) ? pos.z : pos.x;
       float px = (uOrtho > 0.5 ? uZoom : t/1.8)/uRes.y;
@@ -490,8 +572,7 @@ void main(){
       c *= 1.0 - 0.09*line*(1.0 - smoothstep(0.08, 0.2, px));
     }
     c *= k;
-    c = pow(clamp(c, 0.0, 1.2), 0.65);
-    col = vec3(c);
+    col = pow(clamp(c, 0.0, 1.2), vec3(0.65));
     float rr = length(pos.xz);
     col = mix(col, vec3(0.95), smoothstep(uBound*1.4, uBound*5.0, rr));
   }
@@ -520,17 +601,28 @@ const BASIC = [
   ['prism','Prism','M3 18 L8 6 L13 18 Z M8 6 L19 3 L21 15 L13 18', {width:12, depth:20, height:10}],
   ['dome','Dome','M3 17 a9 9 0 0 1 18 0 Z M3 17 a9 3 0 0 0 18 0', {width:14, depth:14, height:8}],
   ['torus','Torus','M3 12 a9 5 0 1 0 18 0 a9 5 0 1 0 -18 0 M8 12 a4 1.8 0 1 0 8 0 a4 1.8 0 1 0 -8 0', {width:14, depth:14, height:5}],
-  ['octa','Octahedron','M12 2 L20 12 L12 22 L4 12 Z M4 12 L12 15 L20 12 M12 2 L12 15', {width:12, depth:12, height:16}],
+  ['vault','Vault','M4 20 V12 a6 6 0 0 1 12 0 V20 Z M10 6 a6 6 0 0 1 10 3 V16 L16 20 M16 12 L20 9', {width:12, depth:20, height:4}],
+  ['wedge','Wedge','M3 18 L14 21 L21 17 L21 5 Z M14 21 L21 5', {width:14, depth:12, height:10}],
 ];
+const COLORS = [['white','#ffffff','White'],['yellow','#ffff7a','Yellow'],['orange','#ed8752','Orange'],['red','#e86355','Red'],['magenta','#ea61d5','Magenta'],
+  ['violet','#9b95c9','Violet'],['blue','#4978dd','Blue'],['teal','#36627d','Teal'],['green','#6bbd66','Green']];
+function colAlbedo(name){
+  const hex = (COLORS.find(c => c[0] === name) || COLORS[0])[1];
+  return [1, 3, 5].map(i => 0.85*Math.pow(parseInt(hex.substr(i, 2), 16)/255, 1.54));
+}
+const FACE_KEYS = ['top','xp','xn','zp','zn'];
+const FACE0 = Object.freeze({});
 const ALL_FORMS = () => BASIC.concat(FORMS);
-const FORM_ID = {cube:0, ball:3, column:2, cone:9, pyra:4, prism:11, dome:12, torus:10, octa:13, box:0,gable:1,cylinder:2,sphere:3,pyramid:4,ring:5,plate:6,wedge:7,vault:8};
+const FORM_ID = {sketch:14, cube:0, ball:3, column:2, cone:9, pyra:4, prism:11, dome:12, torus:10, octa:0, box:0,gable:1,cylinder:2,sphere:3,pyramid:4,ring:5,plate:6,wedge:7,vault:8};
 
 const DEFAULTS = {
-  form:'gable', width:10, depth:26, height:5, roof:4, round:0, ring:4,
+  form:'cube', width:12, depth:12, height:12, roof:4, round:0, ring:4,
+  color:'white', faces:FACE0, winShape:'rect', winSp:3.2, winFl:3.4, winK:1, winFaces:[],
+  sketch:null, skScale:1, skRoof:'flat', skInR:1,
   twist:0, bend:0, taper:0, shear:0,
-  scoop:true, scoopShape:'cyl', scoopDepth:6.5, scoopR:10, scoopAng:0, scoopPos:0,
+  scoop:false, scoopShape:'cyl', scoopDepth:6.5, scoopR:10, scoopAng:0, scoopPos:0,
   hole:false, holeShape:'circle', holeSize:3, holeX:0, holeZ:0,
-  shell:false, shellT:0.5, topCut:100, windows:true,
+  shell:false, shellT:0.5, topCut:100, windows:false,
   section:'none', sectionAng:0,
   copy:false, copyAng:90, copyX:0, copyY:0, copyZ:0, copyScale:1,
   split:false, splitAng:20, splitShift:3, splitLift:0,
@@ -540,6 +632,10 @@ const DEFAULTS = {
   ortho:true, lines:true, figures:true, quality:'normal'
 };
 let S = {...DEFAULTS};
+// display settings and colour survive a fresh start
+const keep = () => ({ortho:S.ortho, lines:S.lines, figures:S.figures, quality:S.quality, color:S.color});
+// the presets were designed on the original scooped-gable starting model
+const PRESET_BASE = {form:'gable', width:10, depth:26, height:5, roof:4, scoop:true, windows:true};
 
 const PRESETS = [
   ['Scooped gable', {}],
@@ -548,8 +644,8 @@ const PRESETS = [
   ['Sunken pitch', {scoop:false, windows:false, width:16, depth:16, form:'pyramid', height:6, sink:3, pit:3, hole:true, holeShape:'square', holeSize:3.2, holeX:2.5, holeZ:2.5}],
   ['Fault line', {scoop:false, depth:28, split:true, splitAng:28, splitShift:4.5, splitLift:0, windows:true}],
   ['Stilt plate', {form:'plate', scoop:false, windows:false, width:22, depth:20, height:7, hole:true, holeShape:'square', holeSize:2.6, holeX:-4, holeZ:3, cols:'field', colSp:7, bend:1.2}],
-  ['Spiral rings', {form:'ring', scoop:false, windows:false, width:16, ring:4, height:2.4, stack:5, stackScale:0.88, stackRot:0, stackGap:1, stackShift:1.2, section:'quarter', sectionAng:-30}],
-  ['Hollow cut', {form:'box', scoop:false, windows:true, width:14, depth:10, height:9, shell:true, shellT:0.45, section:'quarter', sectionAng:10, topCut:100}],
+  ['Spiral rings', {form:'ring', scoop:false, windows:false, width:16, ring:4, height:2.4, stack:5, stackScale:0.88, stackRot:0, stackGap:1, stackShift:1.2, section:'half', sectionAng:-30}],
+  ['Hollow cut', {form:'box', scoop:false, windows:true, width:14, depth:10, height:9, shell:true, shellT:0.45, section:'half', sectionAng:10, topCut:100}],
   ['Twisted slab', {form:'box', scoop:false, windows:false, width:14, depth:6, height:30, twist:110, round:1}],
   ['Soft fold', {form:'gable', scoop:false, windows:false, width:8, depth:18, height:7, roof:5, copy:true, copyAng:35, copyX:2, copyZ:4, copyScale:0.85, blend:2.2, shear:0.25}],
 ];
@@ -558,15 +654,18 @@ const PRESETS = [
 const isForm = (...f) => s => f.includes(s.form);
 const SECTIONS = [
   {t:'Base form', open:true, items:[
+    {type:'colors'},
     {type:'basic'},
-    {type:'forms'},
     {type:'presets'},
-    {k:'width', l:'Width', min:2, max:60, step:0.5, u:'m'},
-    {k:'depth', l:'Depth', min:2, max:60, step:0.5, u:'m', show:s=>s.form!=='ring' && s.form!=='torus'},
+    {k:'skScale', l:'Sketch scale', min:0.3, max:3, step:0.05, u:'×', show:isForm('sketch')},
+    {k:'skRoof', l:'Roof shape', type:'seg', opts:[['flat','Flat'],['hip','Pitched'],['soft','Soft']], show:isForm('sketch')},
+    {k:'width', l:'Width', min:2, max:60, step:0.5, u:'m', show:s=>s.form!=='sketch'},
+    {k:'depth', l:'Depth', min:2, max:60, step:0.5, u:'m', show:s=>!['ring','torus','sketch'].includes(s.form)},
     {k:'height', l:'Height', min:1, max:60, step:0.5, u:'m'},
-    {k:'roof', l:'Roof rise', min:0.5, max:20, step:0.5, u:'m', show:isForm('gable')},
+    {k:'roof', l:'Roof rise', min:0.5, max:20, step:0.5, u:'m', show:s=>s.form==='gable' || (s.form==='sketch' && s.skRoof!=='flat')},
     {k:'ring', l:'Ring band', min:0.5, max:15, step:0.5, u:'m', show:isForm('ring')},
-    {k:'round', l:'Edge rounding', min:0, max:5, step:0.1, u:'m', show:isForm('box','cube','plate')},
+    {k:'round', l:'Edge rounding', min:0, max:5, step:0.1, u:'m', show:isForm('box','cube')},
+    {type:'faces'},
   ]},
   {t:'Deform', items:[
     {k:'twist', l:'Twist', min:-360, max:360, step:1, u:'°'},
@@ -575,26 +674,25 @@ const SECTIONS = [
     {k:'shear', l:'Lean', min:-1.5, max:1.5, step:0.01, u:''},
   ]},
   {t:'Carve', items:[
-    {k:'scoop', l:'Curved scoop', type:'toggle'},
-    {k:'scoopShape', l:'Scoop shape', type:'seg', opts:[['cyl','Barrel'],['sph','Bowl']], dep:'scoop'},
-    {k:'scoopDepth', l:'Depth', min:0, max:40, step:0.1, u:'m', dep:'scoop'},
-    {k:'scoopR', l:'Radius', min:1, max:60, step:0.5, u:'m', dep:'scoop'},
-    {k:'scoopAng', l:'Direction', min:0, max:180, step:1, u:'°', dep:'scoop'},
-    {k:'scoopPos', l:'Offset', min:-30, max:30, step:0.1, u:'m', dep:'scoop'},
     {k:'hole', l:'Courtyard void', type:'toggle'},
     {k:'holeShape', l:'Void shape', type:'seg', opts:[['circle','Circle'],['square','Square'],['diamond','Diamond']], dep:'hole'},
     {k:'holeSize', l:'Size', min:0.5, max:20, step:0.1, u:'m', dep:'hole'},
     {k:'holeX', l:'Position X', min:-25, max:25, step:0.1, u:'m', dep:'hole'},
     {k:'holeZ', l:'Position Z', min:-25, max:25, step:0.1, u:'m', dep:'hole'},
-    {k:'section', l:'Section cut', type:'seg', opts:[['none','None'],['half','Half'],['quarter','Quarter']]},
+    {k:'section', l:'Section cut', type:'seg', opts:[['none','None'],['half','Half']]},
     {k:'sectionAng', l:'Cut angle', min:-180, max:180, step:1, u:'°', show:s=>s.section!=='none'},
     {k:'topCut', l:'Slice height', min:5, max:100, step:1, u:'%'},
   ]},
   {t:'Shell & openings', items:[
     {k:'shell', l:'Hollow shell', type:'toggle'},
     {k:'shellT', l:'Wall thickness', min:0.15, max:3, step:0.05, u:'m', dep:'shell'},
-    {type:'note', text:'Pair the shell with a scoop, section cut or slice to see inside.', dep:'shell'},
+    {type:'note', text:'Pair the shell with a section cut or slice to see inside.', dep:'shell'},
     {k:'windows', l:'Window punctures', type:'toggle'},
+    {type:'winplanes', dep:'windows'},
+    {k:'winShape', l:'Window shape', type:'seg', opts:[['rect','Rectangular'],['round','Round']], dep:'windows'},
+    {k:'winK', l:'Window size', min:0.4, max:2.5, step:0.05, u:'×', dep:'windows'},
+    {k:'winSp', l:'Window spacing', min:1.5, max:10, step:0.1, u:'m', dep:'windows'},
+    {k:'winFl', l:'Floor height', min:2.5, max:6, step:0.1, u:'m', dep:'windows'},
   ]},
   {t:'Combine', items:[
     {k:'copy', l:'Duplicate & rotate', type:'toggle'},
@@ -647,20 +745,91 @@ function buildPanel(){
     const body = document.createElement('div'); body.className = 'body';
     sec.items.forEach(it => {
       let el;
-      if (it.type === 'presets'){
+      if (it.type === 'colors'){
+        el = document.createElement('div');
+        el.innerHTML = '<div class="flab">Model colour</div><div class="swatches"></div>';
+        const g = el.querySelector('.swatches');
+        COLORS.forEach(([id, hex, name]) => {
+          const b = document.createElement('button'); b.className = 'sw8'; b.dataset.c = id; b.title = name; b.setAttribute('aria-label', name);
+          b.style.background = hex; b.onclick = () => { S.color = id; onChange(true); };
+          g.appendChild(b);
+        });
+        it.sync = () => g.querySelectorAll('.sw8').forEach(b => b.classList.toggle('on', b.dataset.c === S.color));
+      } else if (it.type === 'faces'){
+        el = document.createElement('div'); el.className = 'facebox';
+        el.innerHTML = `<div class="flab">Shape a plane</div>
+          <button class="skopen" type="button" id="pickBtn"><svg viewBox="0 0 24 24"><path d="M4 9l8-4 8 4-8 4z M4 9v6l8 4 8-4V9 M12 13v6"/></svg><span>Pick plane</span></button>
+          <p class="note" id="pickHint"></p>
+          <div id="faceCtl">
+            <div class="row"><div class="rl"><span id="fLa"></span><span id="fVa"></span></div><input type="range" id="fA" min="-60" max="60" step="1"></div>
+            <div class="row"><div class="rl"><span id="fLb"></span><span id="fVb"></span></div><input type="range" id="fB" min="-60" max="60" step="1"></div>
+            <div class="row"><div class="rl"><span>Twist</span><span id="fVt"></span></div><input type="range" id="fT" min="-80" max="80" step="1"></div>
+            <div class="mbtns"><button class="btn" type="button" id="fReset">Reset this plane</button><button class="btn" type="button" id="fResetAll">Reset all planes</button></div>
+          </div>`;
+        const ins = ['fA','fB','fT'].map(id => el.querySelector('#' + id));
+        el.querySelector('#pickBtn').onclick = () => { PICK.on = !PICK.on; if (PICK.on) WPICK.on = false; else PICK.face = null; onChange(true); };
+        ins.forEach((inp, i) => {
+          inp.addEventListener('input', () => { if (!PICK.face) return;
+            const a = faceVal(S, PICK.face).slice(); a[i] = +inp.value; S.faces = {...S.faces, [PICK.face]: a}; interacting(); onChange(false); });
+          inp.addEventListener('dblclick', () => { if (!PICK.face) return;
+            const a = faceVal(S, PICK.face).slice(); a[i] = 0; S.faces = {...S.faces, [PICK.face]: a}; onChange(true); });
+        });
+        el.querySelector('#fReset').onclick = () => { if (PICK.face){ S.faces = {...S.faces, [PICK.face]: [0,0,0]}; onChange(true); } };
+        el.querySelector('#fResetAll').onclick = () => { S.faces = FACE0; onChange(true); };
+        it.sync = () => {
+          const pb = el.querySelector('#pickBtn'); pb.classList.toggle('on', PICK.on);
+          pb.querySelector('span').textContent = PICK.on ? 'Picking: tap a face in the model' : 'Pick plane';
+          const fi = derive(S).fi, info = PICK.face ? fi.list.find(x => x.id === PICK.face) : null;
+          if (PICK.face && !info) PICK.face = null;
+          const f = PICK.face;
+          el.querySelector('#pickHint').textContent = !fi.list.length ? 'This form has no flat surfaces to pick. Flat-faced forms: Cube, Pyramid, Prism, Wedge, Vault, Cylinder (top) and sketches.'
+            : !PICK.on ? 'Tap Pick plane, then tap any flat surface of the model to tilt or twist it.'
+            : f ? info.name + ' selected. Drag the sliders; tap another surface to switch.' + (fi.over ? ' Only 6 surfaces can be shaped at once on this form.' : '')
+            : 'Tap a flat surface of the model (' + fi.list.length + ' on this form). Dragging still orbits.';
+          el.querySelector('#faceCtl').style.display = (PICK.on && f) ? '' : 'none';
+          if (f){
+            const v = faceVal(S, f);
+            el.querySelector('#fLa').textContent = info.flat ? 'Tilt along X' : 'Turn sideways';
+            el.querySelector('#fLb').textContent = info.flat ? 'Tilt along Z' : 'Tilt up / down';
+            ins[0].value = v[0]; ins[1].value = v[1]; ins[2].value = v[2];
+            el.querySelector('#fVa').textContent = v[0] + ' °'; el.querySelector('#fVb').textContent = v[1] + ' °'; el.querySelector('#fVt').textContent = v[2] + ' °';
+          }
+          canvas.style.cursor = (PICK.on || WPICK.on) ? 'crosshair' : '';
+        };
+      } else if (it.type === 'winplanes'){
+        el = document.createElement('div'); el.className = 'row';
+        el.innerHTML = `<button class="skopen" type="button" style="margin-bottom:6px"><svg viewBox="0 0 24 24"><path d="M4 6l8-3v18l-8-3z M12 3l8 3v12l-8 3 M6.5 9v3 M9.5 8v3 M14.5 8v3 M17.5 9v3"/></svg><span></span></button><p class="note"></p>`;
+        const wb = el.querySelector('button'), wh = el.querySelector('.note');
+        wb.onclick = () => {
+          if (!WPICK.on){ WPICK.on = true; WPICK.sel = new Set(S.winFaces || []); PICK.on = false; PICK.face = null; }
+          else { WPICK.on = false; S.winFaces = WALLS.filter(k => WPICK.sel.has(k)); }
+          onChange(true);
+        };
+        it.sync = () => {
+          wb.classList.toggle('on', WPICK.on);
+          const n = WPICK.sel.size, cur = S.winFaces || [];
+          const names = ks => ks.map(k => FACE_INFO[k].name.split(' ')[0]).join(', ');
+          wb.querySelector('span').textContent = WPICK.on ? (n ? `Apply windows to ${n} wall${n > 1 ? 's' : ''}` : 'Done: windows on all walls')
+            : (cur.length ? `Window walls: ${names(cur)}` : 'Select window planes');
+          wh.textContent = WPICK.on ? 'Tap walls in the model to select or deselect them, then tap the button again. Nothing selected means all walls.'
+            : cur.length ? 'Windows only on the selected walls. Tap to change.' : 'Windows go on all walls. Tap to choose specific walls.';
+        };
+      } else if (it.type === 'presets'){
         el = document.createElement('div');
         el.innerHTML = '<div class="flab">Architectural presets</div><div class="presets" id="presets"></div>';
       } else if (it.type === 'basic'){
         el = document.createElement('div');
-        el.innerHTML = '<div class="flab">Basic forms</div><div class="forms"></div><div class="flab">Architectural basic forms</div>';
+        el.innerHTML = '<div class="flab">Draw your own</div><button class="skopen" type="button"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z M14 7l3 3"/></svg><span>Sketch a shape</span></button><div class="flab">Basic forms</div><div class="forms"></div>';
+        const skb = el.querySelector('.skopen'); skb.onclick = () => openSketch();
         const g = el.querySelector('.forms');
         BASIC.forEach(([id, name, path, dims]) => {
           const b = document.createElement('button'); b.className = 'fbtn'; b.dataset.form = id;
           b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>${name}`;
-          b.onclick = () => { Object.assign(S, dims); S.form = id; S.scoop = false; S.windows = false; onChange(true); fit(); };
+          b.onclick = () => { S = {...DEFAULTS, ...dims, form:id, ...keep()}; PICK.face = null; onChange(true); fit(); };
           g.appendChild(b);
         });
-        it.sync = () => g.querySelectorAll('.fbtn').forEach(b => b.classList.toggle('on', b.dataset.form === S.form));
+        it.sync = () => { g.querySelectorAll('.fbtn').forEach(b => b.classList.toggle('on', b.dataset.form === S.form));
+          skb.classList.toggle('on', S.form === 'sketch'); skb.querySelector('span').textContent = S.form === 'sketch' ? 'Edit sketch' : 'Sketch a shape'; };
       } else if (it.type === 'forms'){
         el = document.createElement('div'); el.className = 'forms';
         FORMS.forEach(([id, name, path]) => {
@@ -701,11 +870,12 @@ function buildPanel(){
   const pr = $('presets');
   PRESETS.forEach(([name, o]) => {
     const c = document.createElement('button'); c.className = 'chip'; c.textContent = name;
-    c.onclick = () => { S = {...DEFAULTS, ...o, ortho:S.ortho, lines:S.lines, figures:S.figures, quality:S.quality}; onChange(true); fit(); };
+    c.onclick = () => { S = {...DEFAULTS, ...PRESET_BASE, ...o, ...keep()}; PICK.face = null; onChange(true); fit(); };
     pr.appendChild(c);
   });
 }
 function syncPanel(){
+  if (!S.windows && WPICK.on) WPICK.on = false;
   ctrlEls.forEach(it => {
     if (it.sync) it.sync();
     let vis = true;
@@ -717,7 +887,7 @@ function syncPanel(){
   $('tag').innerHTML = recipe();
 }
 function recipe(){
-  const name = ALL_FORMS().find(f => f[0] === S.form)[1];
+  const name = S.form === 'sketch' ? 'Sketch' : ALL_FORMS().find(f => f[0] === S.form)[1];
   const ops = [];
   if (Math.abs(S.twist) > 0) ops.push('twist');
   if (Math.abs(S.bend) > 0) ops.push('bend');
@@ -735,6 +905,8 @@ function recipe(){
   if (S.sink > 0) ops.push('sunken');
   if (S.lift > 0) ops.push('lifted');
   if (S.cols !== 'off') ops.push('columns');
+  { const n = Object.values(S.faces || {}).filter(a => a.some(v => v)).length; if (n) ops.push(n > 1 ? n + ' shaped planes' : 'shaped plane'); }
+  if (S.windows) ops.push((S.winShape === 'round' ? 'round' : '') + ' windows' + (S.winFaces && S.winFaces.length ? ' (' + S.winFaces.length + ' wall' + (S.winFaces.length > 1 ? 's' : '') + ')' : ''));
   return `<b>${name}</b>${ops.join(' · ') || 'primitive'}`;
 }
 
@@ -750,7 +922,9 @@ function initGL(){
   gl.compileShader(vs);
   const fs = gl.createShader(gl.FRAGMENT_SHADER);
   gl.shaderSource(fs, FRAG); gl.compileShader(fs);
-  if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)){ showErr('Shader error:\n' + gl.getShaderInfoLog(fs)); return false; }
+  if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)){
+    if (gl.isContextLost()){ showErr('The graphics reset. Reload the page to continue.'); return false; }
+    showErr('Shader error:\n' + (gl.getShaderInfoLog(fs) || 'no details from the browser') + '\n\nmax fragment uniforms: ' + gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS)); return false; }
   prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)){ showErr('Link error:\n' + gl.getProgramInfoLog(prog)); return false; }
   gl.useProgram(prog);
@@ -766,10 +940,140 @@ const f2 = (n, a, b) => gl.uniform2f(L(n), a, b);
 const f3 = (n, a, b, c) => gl.uniform3f(L(n), a, b, c);
 const rad = d => d*Math.PI/180;
 
+function sketchBox(s){
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  (s.sketch || []).forEach(pl => pl.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }));
+  return x1 < x0 ? {w:10, d:10} : {w:(x1 - x0)*s.skScale, d:(z1 - z0)*s.skScale};
+}
+const FACE_INFO = {
+  top:{name:'Top face', a:'Tilt along X', b:'Tilt along Z'},
+  xp:{name:'East wall', a:'Turn in plan', b:'Lean in / out'},
+  xn:{name:'West wall', a:'Turn in plan', b:'Lean in / out'},
+  zp:{name:'South wall', a:'Turn in plan', b:'Lean in / out'},
+  zn:{name:'North wall', a:'Turn in plan', b:'Lean in / out'},
+};
+const PICK = {on:false, face:null};
+// choosing which walls get window punctures
+const WPICK = {on:false, sel:new Set()};
+const WALLS = ['xp','xn','zp','zn'];
+const v3 = {
+  sub:(a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]], add:(a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]],
+  mul:(a, k) => [a[0]*k, a[1]*k, a[2]*k], dot:(a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2],
+  cross:(a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]],
+  norm:a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; },
+};
+const CONVEX_IDS = new Set([0, 1, 4, 7, 11]);   // cube/box, gable, pyramid, wedge, prism: rebuilt exactly from their planes
+function compass(n){
+  if (Math.abs(n[0]) >= Math.abs(n[2])) return n[0] > 0 ? 'East' : 'West';
+  return n[2] > 0 ? 'South' : 'North';
+}
+// every flat surface of the current form, in the form's own coordinates (y = 0 at its base)
+function formFaces(s, W, D){
+  const id = FORM_ID[s.form], w = W/2, dd = D/2, H = s.height, out = [];
+  const add = (fid, polys, n, opts = {}) => {
+    n = v3.norm(n);
+    const all = polys.flat(), c = v3.mul(all.reduce((a, p) => v3.add(a, p), [0, 0, 0]), 1/all.length);
+    const u = Math.abs(n[1]) > 0.9 ? v3.norm([1 - n[0]*n[0], -n[0]*n[1], -n[0]*n[2]]) : v3.norm(v3.cross([0, 1, 0], n));
+    const v = v3.cross(n, u);
+    let hu = 0, hv = 0; all.forEach(p => { const q = v3.sub(p, c); hu = Math.max(hu, Math.abs(v3.dot(q, u))); hv = Math.max(hv, Math.abs(v3.dot(q, v))); });
+    const flat = Math.abs(n[1]) > 0.9;
+    const name = opts.name || (flat ? 'Top face' : compass(n) + (Math.abs(n[1]) < 0.15 ? ' wall' : ' slope'));
+    out.push({id:fid, polys, n, c, u, v, hu:Math.max(hu, 0.1), hv:Math.max(hv, 0.1), name, flat, span:opts.span || 0, extendTop:!!opts.extendTop});
+  };
+  const box = (y0, y1) => {
+    add('top', [[[-w, y1, -dd], [w, y1, -dd], [w, y1, dd], [-w, y1, dd]]], [0, 1, 0]);
+    add('xp', [[[w, y0, -dd], [w, y0, dd], [w, y1, dd], [w, y1, -dd]]], [1, 0, 0]);
+    add('xn', [[[-w, y0, -dd], [-w, y0, dd], [-w, y1, dd], [-w, y1, -dd]]], [-1, 0, 0]);
+    add('zp', [[[-w, y0, dd], [w, y0, dd], [w, y1, dd], [-w, y1, dd]]], [0, 0, 1]);
+    add('zn', [[[-w, y0, -dd], [w, y0, -dd], [w, y1, -dd], [-w, y1, -dd]]], [0, 0, -1]);
+  };
+  if (id === 0) box(0, H);
+  else if (id === 1){                      // gable: walls, two roof slopes, two gable ends
+    const R = s.roof, top = H + R;
+    add('xp', [[[w, 0, -dd], [w, 0, dd], [w, H, dd], [w, H, -dd]]], [1, 0, 0]);
+    add('xn', [[[-w, 0, -dd], [-w, 0, dd], [-w, H, dd], [-w, H, -dd]]], [-1, 0, 0]);
+    add('rp', [[[w, H, -dd], [w, H, dd], [0, top, dd], [0, top, -dd]]], [R, w, 0]);
+    add('rn', [[[-w, H, -dd], [-w, H, dd], [0, top, dd], [0, top, -dd]]], [-R, w, 0]);
+    const end = z => [[-w, 0, z], [w, 0, z], [w, H, z], [0, top, z], [-w, H, z]];
+    add('zp', [end(dd)], [0, 0, 1], {name:'South gable end'}); add('zn', [end(-dd)], [0, 0, -1], {name:'North gable end'});
+  }
+  else if (id === 4){                      // pyramid: four triangular slopes
+    const ap = [0, H, 0];
+    add('xp', [[[w, 0, -dd], [w, 0, dd], ap]], [H, w, 0]); add('xn', [[[-w, 0, -dd], [-w, 0, dd], ap]], [-H, w, 0]);
+    add('zp', [[[-w, 0, dd], [w, 0, dd], ap]], [0, dd, H]); add('zn', [[[-w, 0, -dd], [w, 0, -dd], ap]], [0, dd, -H]);
+  }
+  else if (id === 11){                     // prism: two slopes and two triangular ends
+    add('xp', [[[w, 0, -dd], [w, 0, dd], [0, H, dd], [0, H, -dd]]], [H, w, 0]);
+    add('xn', [[[-w, 0, -dd], [-w, 0, dd], [0, H, dd], [0, H, -dd]]], [-H, w, 0]);
+    add('zp', [[[-w, 0, dd], [w, 0, dd], [0, H, dd]]], [0, 0, 1], {name:'South end'}); add('zn', [[[-w, 0, -dd], [w, 0, -dd], [0, H, -dd]]], [0, 0, -1], {name:'North end'});
+  }
+  else if (id === 7){                      // wedge: slope, back wall, two triangular sides
+    add('sl', [[[-w, 0, -dd], [-w, 0, dd], [w, H, dd], [w, H, -dd]]], [-H, 2*w, 0], {name:'Slope'});
+    add('xp', [[[w, 0, -dd], [w, 0, dd], [w, H, dd], [w, H, -dd]]], [1, 0, 0], {name:'Back wall'});
+    add('zp', [[[-w, 0, dd], [w, 0, dd], [w, H, dd]]], [0, 0, 1]); add('zn', [[[-w, 0, -dd], [w, 0, -dd], [w, H, -dd]]], [0, 0, -1]);
+  }
+  else if (id === 2){                      // cylinder: flat top
+    const ring = []; for (let i = 0; i < 32; i++){ const a = i/32*Math.PI*2; ring.push([Math.cos(a)*w, H, Math.sin(a)*dd]); }
+    add('top', [ring], [0, 1, 0], {extendTop:true});
+  }
+  else if (id === 8){                      // vault: side walls and arched ends (the barrel roof is curved)
+    add('xp', [[[w, 0, -dd], [w, 0, dd], [w, H, dd], [w, H, -dd]]], [1, 0, 0]);
+    add('xn', [[[-w, 0, -dd], [-w, 0, dd], [-w, H, dd], [-w, H, -dd]]], [-1, 0, 0]);
+    const end = z => { const p = [[-w, 0, z], [w, 0, z]]; for (let i = 0; i <= 16; i++){ const a = i/16*Math.PI; p.push([Math.cos(a)*w, H + Math.sin(a)*w, z]); } return p; };
+    add('zp', [end(dd)], [0, 0, 1], {name:'South arched end'}); add('zn', [end(-dd)], [0, 0, -1], {name:'North arched end'});
+  }
+  else if (id === 14 && s.sketch){         // sketch: flat roof and every drawn wall
+    const k = s.skScale, polys = s.sketch.map(pl => pl.map(([x, z]) => [x*k, z*k]));
+    if (s.skRoof === 'flat') add('top', polys.map(pl => pl.map(([x, z]) => [x, H, z])), [0, 1, 0], {name:'Roof', extendTop:true});
+    let wn = 0;
+    polys.forEach((pl, pi) => pl.forEach((a, i) => {
+      const b = pl[(i + 1) % pl.length], ex = b[0] - a[0], ez = b[1] - a[1], L = Math.hypot(ex, ez); if (L < 0.3) return;
+      let n = [ez/L, 0, -ex/L];
+      const mx = (a[0] + b[0])/2, mz = (a[1] + b[1])/2;
+      if (polyDist(polys, mx + n[0]*0.05, mz + n[2]*0.05) < 0) n = v3.mul(n, -1);   // point the normal away from the solid
+      add('w' + pi + '_' + i, [[[a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], H, b[1]], [a[0], H, a[1]]]], n, {name:'Wall ' + (++wn), span:L/2});
+    }));
+  }
+  return {convex:CONVEX_IDS.has(id), list:out};
+}
+const faceVal = (s, fid) => (s.faces && s.faces[fid]) || [0, 0, 0];
+// shader data for the shaped surfaces; convex forms send every surface, others only the changed ones (max 6)
+function faceInfo(s, W, D, H){
+  const ff = formFaces(s, W, D);
+  const changed = ff.list.filter(f => faceVal(s, f.id).some(x => x));
+  const out = {on:changed.length > 0, convex:ff.convex, n:0, A:new Float32Array(24), B:new Float32Array(24), C:new Float32Array(24), Sp:new Float32Array(24),
+    ext:0, rise:0, list:ff.list, coefs:{}, over:Math.max(0, changed.length - 6)};
+  if (!out.on) return out;
+  const send = ff.convex ? ff.list : changed.slice(0, 6);
+  send.forEach((f, i) => {
+    const [a, b, tw] = faceVal(s, f.id);
+    const ta = Math.tan(rad(a)), tb = Math.tan(rad(b)), fz = Math.tan(rad(tw)/2)/f.hv;
+    // the surface's highest point over the face outline (outline samples incl. edge midpoints)
+    let hmax = 0;
+    f.polys.forEach(pl => pl.forEach((p, j) => { [p, v3.mul(v3.add(p, pl[(j + 1) % pl.length]), 0.5)].forEach(pt => {
+      const q = v3.sub(pt, f.c), ss = v3.dot(q, f.u), tt = v3.dot(q, f.v); hmax = Math.max(hmax, ta*ss + tb*tt + fz*ss*tt); }); }));
+    let off = hmax;                                      // other forms: the changed surface only cuts inward
+    if (ff.convex) off = 0;                              // convex forms: planes can move outward too
+    if (f.extendTop){ off = 0; out.ext = Math.max(out.ext, hmax); }
+    if (ff.convex || f.extendTop) out.rise = Math.max(out.rise, hmax);
+    out.coefs[f.id] = [ta, tb, fz, off];
+    const il = 1/Math.sqrt(1 + Math.pow(Math.abs(ta) + Math.abs(fz)*f.hv, 2) + Math.pow(Math.abs(tb) + Math.abs(fz)*f.hu, 2));
+    const c2 = v3.sub(f.c, v3.mul(f.n, off));
+    const N2 = v3.mul(v3.sub(v3.sub(f.n, v3.mul(f.u, ta)), v3.mul(f.v, tb)), il);
+    const U2 = v3.mul(f.u, il*fz);
+    out.A.set([...c2, f.v[0]], i*4); out.B.set([...N2, f.v[1]], i*4); out.C.set([...U2, f.v[2]], i*4);
+    const hz = Math.hypot(f.u[0], f.u[2]) || 1;
+    out.Sp.set(f.span ? [f.span, f.u[0]/hz, f.u[2]/hz, 0] : [1e5, 1, 0, 0], i*4);
+  });
+  out.n = send.length;
+  return out;
+}
 function derive(s){
-  const W = s.width, D = (s.form === 'ring' || s.form === 'torus') ? s.width : s.depth;
-  const H = s.height + (s.form === 'gable' ? s.roof : s.form === 'vault' ? W/2 : 0);
-  let r = Math.hypot(W/2, D/2, H) + Math.abs(s.shear)*H + 1;
+  const sb = s.form === 'sketch' ? sketchBox(s) : null;
+  const W = sb ? sb.w : s.width, D = sb ? sb.d : (s.form === 'ring' || s.form === 'torus') ? s.width : s.depth;
+  const H = s.height + (s.form === 'gable' || (sb && s.skRoof !== 'flat') ? s.roof : s.form === 'vault' ? W/2 : 0);
+  const fi = faceInfo(s, W, D, H);
+  let r = Math.hypot(W/2, D/2, H) + Math.abs(s.shear)*H + 1 + fi.rise;
   if (s.copy) r = Math.max(r, Math.hypot(s.copyX, s.copyY, s.copyZ) + r*s.copyScale);
   if (s.split) r += Math.abs(s.splitShift) + Math.abs(s.splitLift);
   let stackH = 0;
@@ -778,7 +1082,7 @@ function derive(s){
   if (s.sink > 0) r += s.pit;
   const cy = Math.max(0.5, (H + stackH)*0.4 + s.lift - s.sink);
   const field = Math.max(W, D)*0.62 + 5;
-  return {W, D, H, r, cy, field, stackH};
+  return {W, D, H, r, cy, field, stackH, fi};
 }
 
 const cam = {yaw:0.72, pitch:0.58, dist:120};
@@ -807,7 +1111,19 @@ function setUniforms(w, h){
   }
   f3('uCamF', ...F); f3('uCamR', ...R); f3('uCamU', ...U);
   i1('uForm', FORM_ID[s.form]);
-  f3('uSize', s.width, s.height, d.D);
+  f3('uSize', d.W, s.height + d.fi.ext, d.D);
+  i1('uFaceN', d.fi.n); i1('uConvex', d.fi.convex ? 1 : 0);
+  if (d.fi.n){ gl.uniform4fv(L('uFA[0]'), d.fi.A); gl.uniform4fv(L('uFB[0]'), d.fi.B); gl.uniform4fv(L('uFC[0]'), d.fi.C); gl.uniform4fv(L('uFS[0]'), d.fi.Sp); }
+  f3('uCol', ...colAlbedo(s.color));
+  i1('uWinRound', s.winShape === 'round' ? 1 : 0); f1('uWinFl', s.winFl);
+  { const wf = s.winFaces || []; gl.uniform4f(L('uWinMask'), ...WALLS.map(k => (!wf.length || wf.includes(k)) ? 1 : 0)); }
+  f1('uWinK', s.winK); f1('uWinSp', Math.max(s.winSp, (s.winShape === 'round' ? 1.24 : 1.0)*s.winK + 0.3));
+  if (s.form === 'sketch'){
+    const segs = sketchSegs(s.sketch);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, segTex); i1('uSegTex', 0);
+    gl.uniform4f(L('uSkBox'), ...segs.box);
+    f1('uSkScale', s.skScale); f1('uInR', s.skInR*s.skScale); i1('uSkRoof', {flat:0, hip:1, soft:2}[s.skRoof]);
+  } else { if (segTex){ gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, segTex); } i1('uSegTex', 0); }
   f1('uRoof', s.roof); f1('uRound', s.round); f1('uRing', s.ring); f1('uH', d.H);
   f1('uTwist', rad(s.twist)); f1('uBend', s.bend*0.01); f1('uTaper', s.taper); f1('uShear', s.shear);
   f1('uScoopOn', s.scoop?1:0); i1('uScoopShape', s.scoopShape==='cyl'?0:1);
@@ -823,7 +1139,7 @@ function setUniforms(w, h){
   f1('uLines', s.lines?1:0); f1('uFigures', s.figures?1:0);
   f1('uBound', d.r); f1('uBoundY', d.cy);
   const deformed = s.twist||s.bend||s.taper||s.shear||s.blend;
-  f1('uStepK', deformed ? 0.6 : 0.9);
+  f1('uStepK', (deformed || d.fi.on || (s.form === 'sketch' && s.skRoof !== 'flat')) ? 0.6 : 0.9);
   const a = Math.max(d.W, d.D)/2*1.1 + 2.5 + (s.sink>0 ? s.pit : 0) + (s.split ? Math.abs(s.splitShift) : 0);
   f3('uFig0', a*0.92, 0, a*0.32); f3('uFig1', -a*0.28, 0, a*1.02); f3('uFig2', a*0.6, 0, a*0.8);
 }
@@ -840,32 +1156,126 @@ function render(budget, ignoreDpr){
   gl.viewport(0, 0, W, H);
   setUniforms(W, H);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
+  drawOverlay();
+}
+function camState(){
+  const d = derive(S), {F, R, U, T, dir} = camVectors(d);
+  let pos, zoom = 1;
+  if (S.ortho){ const back = d.r*4 + 150; pos = [T[0]-F[0]*back, T[1]-F[1]*back, T[2]-F[2]*back]; zoom = cam.dist*0.555; }
+  else pos = [T[0]+dir[0]*cam.dist, T[1]+dir[1]*cam.dist, T[2]+dir[2]*cam.dist];
+  return {d, F, R, U, pos, zoom};
+}
+const dot3 = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+// the five pickable faces of the (unstacked) base form in world space: centre, normal, in-plane axes u/v and half sizes
+function faceFrames(d){
+  const oy = S.lift - S.sink, W = d.W/2, D = d.D/2, H = d.H;
+  return {
+    top:{c:[0, oy + H, 0], n:[0, 1, 0], u:[1, 0, 0], v:[0, 0, 1], hu:W, hv:D},
+    xp:{c:[W, oy + H/2, 0], n:[1, 0, 0], u:[0, 0, 1], v:[0, 1, 0], hu:D, hv:H/2},
+    xn:{c:[-W, oy + H/2, 0], n:[-1, 0, 0], u:[0, 0, 1], v:[0, 1, 0], hu:D, hv:H/2},
+    zp:{c:[0, oy + H/2, D], n:[0, 0, 1], u:[1, 0, 0], v:[0, 1, 0], hu:W, hv:H/2},
+    zn:{c:[0, oy + H/2, -D], n:[0, 0, -1], u:[1, 0, 0], v:[0, 1, 0], hu:W, hv:H/2},
+  };
+}
+function pickFace(cx, cy, keys = FACE_KEYS){
+  const r = canvas.getBoundingClientRect(), cs = camState();
+  const ux = (cx - r.left - r.width/2)/r.height, uy = (r.height/2 - (cy - r.top))/r.height;
+  let ro, rd;
+  if (S.ortho){ ro = cs.pos.map((p, i) => p + (cs.R[i]*ux + cs.U[i]*uy)*cs.zoom); rd = cs.F; }
+  else { ro = cs.pos; const v = cs.F.map((f, i) => f*1.8 + cs.R[i]*ux + cs.U[i]*uy); const l = Math.hypot(...v); rd = v.map(x => x/l); }
+  const fr = faceFrames(cs.d); let best = null, bt = 1e9;
+  keys.forEach(k => { const f = fr[k], den = dot3(f.n, rd); if (den >= -1e-4) return;
+    const t = dot3(f.c.map((c, i) => c - ro[i]), f.n)/den; if (t <= 0 || t >= bt) return;
+    const q = ro.map((o, i) => o + rd[i]*t - f.c[i]);
+    if (Math.abs(dot3(q, f.u)) <= f.hu*1.02 && Math.abs(dot3(q, f.v)) <= f.hv*1.02){ bt = t; best = k; } });
+  return best;
+}
+function camRay(cx, cy, cs){
+  const r = canvas.getBoundingClientRect();
+  const ux = (cx - r.left - r.width/2)/r.height, uy = (r.height/2 - (cy - r.top))/r.height;
+  if (S.ortho) return {ro:cs.pos.map((p, i) => p + (cs.R[i]*ux + cs.U[i]*uy)*cs.zoom), rd:cs.F};
+  const v = cs.F.map((f, i) => f*1.8 + cs.R[i]*ux + cs.U[i]*uy), l = Math.hypot(...v);
+  return {ro:cs.pos, rd:v.map(x => x/l)};
+}
+function inPolys(polys, f, q){                       // even-odd test in the face's own 2D coordinates
+  const x = v3.dot(q, f.u), y = v3.dot(q, f.v); let inside = false;
+  polys.forEach(pl => { for (let i = 0, j = pl.length - 1; i < pl.length; j = i++){
+    const a = v3.sub(pl[i], f.c), b = v3.sub(pl[j], f.c), ay = v3.dot(a, f.v), by = v3.dot(b, f.v), ax = v3.dot(a, f.u), bx = v3.dot(b, f.u);
+    if ((ay > y) !== (by > y) && x < (bx - ax)*(y - ay)/(by - ay) + ax) inside = !inside; } });
+  return inside;
+}
+function pickSurface(cx, cy){
+  const cs = camState(), {ro, rd} = camRay(cx, cy, cs), oy = S.lift - S.sink;
+  const o = [ro[0], ro[1] - oy, ro[2]];
+  let best = null, bt = 1e9;
+  cs.d.fi.list.forEach(f => { const den = v3.dot(f.n, rd); if (den >= -1e-4) return;
+    const t = v3.dot(v3.sub(f.c, o), f.n)/den; if (t <= 0 || t >= bt) return;
+    const q = v3.sub(v3.add(o, v3.mul(rd, t)), f.c);
+    if (inPolys(f.polys, f, q)){ bt = t; best = f.id; } });
+  return best;
+}
+const ov = $('ov'), ox = ov.getContext('2d'); let ovDrawn = false;
+function drawOverlay(){
+  const r = ov.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (ov.width !== Math.round(r.width*dpr) || ov.height !== Math.round(r.height*dpr)){ ov.width = Math.round(r.width*dpr); ov.height = Math.round(r.height*dpr); }
+  const wkeys = WPICK.on ? WALLS.filter(k => WPICK.sel.has(k)) : [];
+  const sface = (!WPICK.on && PICK.on && PICK.face) ? PICK.face : null;
+  if (!wkeys.length && !sface && !ovDrawn) return;
+  ox.setTransform(dpr, 0, 0, dpr, 0, 0); ox.clearRect(0, 0, r.width, r.height); ovDrawn = false;
+  if (!wkeys.length && !sface) return;
+  ovDrawn = true;
+  const cs = camState(), oy = S.lift - S.sink;
+  const proj = P => { const v = P.map((p, j) => p - cs.pos[j]);
+    let x = dot3(v, cs.R), y = dot3(v, cs.U);
+    if (S.ortho){ x /= cs.zoom; y /= cs.zoom; } else { const z = dot3(v, cs.F); x *= 1.8/z; y *= 1.8/z; }
+    return [r.width/2 + x*r.height, r.height/2 - y*r.height]; };
+  const paint = (rings, fill, line) => {
+    ox.beginPath(); rings.forEach(pts => { pts.forEach(([x, y], j) => j ? ox.lineTo(x, y) : ox.moveTo(x, y)); ox.closePath(); });
+    ox.fillStyle = fill; ox.fill('evenodd'); ox.setLineDash([7, 5]); ox.lineWidth = 2; ox.strokeStyle = line; ox.stroke(); ox.setLineDash([]); };
+  if (wkeys.length){            // window walls: bounding-box walls, blue
+    const frames = faceFrames(cs.d);
+    wkeys.forEach(key => { const f = frames[key];
+      paint([[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a, b]) => proj([0, 1, 2].map(k => f.c[k] + f.u[k]*a*f.hu + f.v[k]*b*f.hv)))], 'rgba(54,110,255,.12)', '#366eff'); });
+    return;
+  }
+  const f = cs.d.fi.list.find(x => x.id === sface); if (!f) return;
+  const co = cs.d.fi.coefs[f.id] || [0, 0, 0, 0];
+  const lift = p => { const q = v3.sub(p, f.c), ss = v3.dot(q, f.u), tt = v3.dot(q, f.v), h = co[0]*ss + co[1]*tt + co[2]*ss*tt - co[3];
+    const w = v3.add(p, v3.mul(f.n, h)); return proj([w[0], w[1] + oy, w[2]]); };
+  paint(f.polys.map(pl => { const pts = []; pl.forEach((p, j) => { const b = pl[(j + 1) % pl.length];
+    for (let k = 0; k < 8; k++) pts.push(lift(v3.add(p, v3.mul(v3.sub(b, p), k/8)))); }); return pts; }), 'rgba(255,90,54,.10)', '#ff5a36');
 }
 
 // ───────────────────────────── loop & interaction ─────────────────────────────
 let dirty = true, hiPending = false, lastInteract = 0, lastT = performance.now(), autorot = false;
 function interacting(){ lastInteract = performance.now(); }
+let moveK = 0.3, lastMoveFrame = 0;
 function tick(now){
+  if (gl && gl.isContextLost()){ requestAnimationFrame(tick); return; }
   const dt = Math.min(0.1, (now - lastT)/1000); lastT = now;
   const B = BUDGET[S.quality];
-  if (autorot){ cam.yaw += dt*0.3; render(B*0.45); hiPending = true; }
+  // tune the moving-preview size to this device: aim for ~30 fps while dragging
+  if (lastMoveFrame && now - lastMoveFrame < 300){ const ft = now - lastMoveFrame; moveK = Math.min(0.6, Math.max(0.06, moveK*(ft > 40 ? 0.82 : ft < 24 ? 1.08 : 1))); }
+  if (autorot){ cam.yaw += dt*0.3; render(B*moveK*1.5); hiPending = true; lastMoveFrame = now; }
   else if (dirty){
     const moving = now - lastInteract < 180;
-    render(moving ? B*0.22 : B); hiPending = moving;
-  } else if (hiPending && now - lastInteract >= 180){ render(B); hiPending = false; }
+    render(moving ? B*moveK : B); hiPending = moving; lastMoveFrame = moving ? now : 0;
+  } else if (hiPending && now - lastInteract >= 180){ render(B); hiPending = false; lastMoveFrame = 0; }
   dirty = false;
   requestAnimationFrame(tick);
 }
 function onChange(sync){ syncPanel(); dirty = true; }
 function fit(){ cam.dist = derive(S).r*4.2; dirty = true; }
 
-const ptrs = new Map(); let pinch0 = 0, dist0 = 0;
+const ptrs = new Map(); let pinch0 = 0, dist0 = 0, tapStart = null;
 canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  tapStart = ptrs.size === 1 ? {x:e.clientX, y:e.clientY, t:performance.now(), moved:0} : null;
   if (ptrs.size === 2){ const [a,b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x-b.x, a.y-b.y); dist0 = cam.dist; } });
 canvas.addEventListener('pointermove', e => {
   if (!ptrs.has(e.pointerId)) return;
   const p = ptrs.get(e.pointerId); const dx = e.clientX - p.x, dy = e.clientY - p.y;
   p.x = e.clientX; p.y = e.clientY;
+  if (tapStart) tapStart.moved += Math.abs(dx) + Math.abs(dy);
   if (ptrs.size === 1){
     cam.yaw -= dx*0.008;
     cam.pitch = Math.min(1.5, Math.max(0.04, cam.pitch + dy*0.006));
@@ -875,14 +1285,18 @@ canvas.addEventListener('pointermove', e => {
   }
   interacting(); dirty = true;
 });
-const endPtr = e => { ptrs.delete(e.pointerId); pinch0 = 0; };
+const endPtr = e => {
+  const tap = e.type === 'pointerup' && tapStart && ptrs.size === 1 && tapStart.moved < 8 && performance.now() - tapStart.t < 600;
+  if (tap && WPICK.on){ const k = pickFace(e.clientX, e.clientY, WALLS); if (k){ if (WPICK.sel.has(k)) WPICK.sel.delete(k); else WPICK.sel.add(k); } onChange(true); }
+  else if (tap && PICK.on){ PICK.face = pickSurface(e.clientX, e.clientY); onChange(true); }
+  ptrs.delete(e.pointerId); pinch0 = 0; tapStart = null; };
 canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
 canvas.addEventListener('wheel', e => { e.preventDefault(); cam.dist = Math.min(600, Math.max(8, cam.dist*Math.exp(e.deltaY*0.0012))); interacting(); dirty = true; }, {passive:false});
 new ResizeObserver(() => { dirty = true; }).observe(canvas);
 
 $('bRot').onclick = () => { autorot = !autorot; $('bRot').classList.toggle('on', autorot); dirty = true; };
 $('bFit').onclick = fit;
-$('bReset').onclick = () => { S = {...DEFAULTS}; onChange(true); fit(); };
+$('bReset').onclick = () => { S = {...DEFAULTS, ...keep()}; PICK.face = null; onChange(true); fit(); };
 $('bShot').onclick = () => {
   render(2.6e6, true);
   $('shotImg').src = canvas.toDataURL('image/png');
@@ -1020,46 +1434,206 @@ $('mSave').onclick = () => savePNG($('shotImg').src, `concept-sculpt-view-${stam
 $('dClose').onclick = () => $('dmodal').classList.remove('show');
 $('dmodal').onclick = e => { if (e.target === $('dmodal')) $('dmodal').classList.remove('show'); };
 
+// ───────────────────────────── sketch pad
+const SK = {strokes:[], cur:null, penSeen:false, ppm:10, cw:0, ch:0};
+const skc = $('skc'), skx = skc.getContext('2d');
+const MAX_SEG = 64, SDF_N = 256;
+let segCache = {ref:undefined, box:[0, 0, 1, 1]}, segTex = null;
+function encC(v){ const q = Math.round((Math.max(-64, Math.min(64, v)) + 64)/128*65535); return [q >> 8, q & 255]; }
+function sketchSegs(polys){
+  if (segCache.ref === polys) return segCache;
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  (polys || []).forEach(pl => pl.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }));
+  if (x1 < x0){ x0 = z0 = -1; x1 = z1 = 1; }
+  const box = [(x0 + x1)/2, (z0 + z1)/2, Math.max((x1 - x0)/2, 0.5), Math.max((z1 - z0)/2, 0.5)];
+  const gx0 = box[0] - box[2] - 4, gz0 = box[1] - box[3] - 4, sx = (2*box[2] + 8)/SDF_N, sz = (2*box[3] + 8)/SDF_N;
+  const px = new Uint8Array(SDF_N*SDF_N*4);
+  for (let j = 0; j < SDF_N; j++) for (let i = 0; i < SDF_N; i++){
+    const d = (polys && polys.length) ? polyDist(polys, gx0 + (i + 0.5)*sx, gz0 + (j + 0.5)*sz) : 5;
+    const [hi, lo] = encC(d), k = (j*SDF_N + i)*4; px[k] = hi; px[k + 1] = lo; px[k + 3] = 255;
+  }
+  if (!segTex) segTex = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, segTex);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SDF_N, SDF_N, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  segCache = {ref:polys, box}; return segCache;
+}
+function polyDist(polys, x, z){
+  let d = 1e9, inside = false;
+  polys.forEach(pl => { for (let i = 0; i < pl.length; i++){ const a = pl[i], b = pl[(i + 1) % pl.length];
+    const pax = x - a[0], paz = z - a[1], bax = b[0] - a[0], baz = b[1] - a[1];
+    const h = Math.max(0, Math.min(1, (pax*bax + paz*baz)/Math.max(bax*bax + baz*baz, 1e-6)));
+    d = Math.min(d, Math.hypot(pax - bax*h, paz - baz*h));
+    if ((a[1] > z) !== (b[1] > z) && x < bax*(z - a[1])/(b[1] - a[1]) + a[0]) inside = !inside; } });
+  return inside ? -d : d;
+}
+function rdp(pts, eps){
+  if (pts.length < 3) return pts.slice();
+  const [a, b] = [pts[0], pts[pts.length - 1]]; let idx = 0, dm = 0;
+  const bx = b[0] - a[0], bz = b[1] - a[1], L = Math.hypot(bx, bz) || 1e-6;
+  for (let i = 1; i < pts.length - 1; i++){ const d = Math.abs(bx*(a[1] - pts[i][1]) - bz*(a[0] - pts[i][0]))/L; if (d > dm){ dm = d; idx = i; } }
+  if (dm <= eps) return [a, b];
+  return rdp(pts.slice(0, idx + 1), eps).slice(0, -1).concat(rdp(pts.slice(idx), eps));
+}
+function simplifyClosed(pts, eps){
+  // split the loop at the point farthest from the start so both halves simplify well
+  let far = 0, dm = 0; pts.forEach((p, i) => { const d = Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]); if (d > dm){ dm = d; far = i; } });
+  const A = rdp(pts.slice(0, far + 1), eps), B = rdp(pts.slice(far).concat([pts[0]]), eps);
+  return A.slice(0, -1).concat(B.slice(0, -1));
+}
+function skResize(){
+  const r = skc.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  SK.cw = r.width; SK.ch = r.height;
+  skc.width = Math.round(r.width*dpr); skc.height = Math.round(r.height*dpr);
+  skx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  SK.ppm = Math.min(r.width, r.height)*0.9/40;
+  skDraw();
+}
+const toW = (cx, cy) => [(cx - SK.cw/2)/SK.ppm, (cy - SK.ch/2)/SK.ppm];
+const toC = (x, z) => [SK.cw/2 + x*SK.ppm, SK.ch/2 + z*SK.ppm];
+function skPath(pts, close){
+  const p = new Path2D(); pts.forEach(([x, z], i) => { const [cx, cy] = toC(x, z); i ? p.lineTo(cx, cy) : p.moveTo(cx, cy); });
+  if (close) p.closePath(); return p;
+}
+function skDraw(){
+  const c = skx, W = SK.cw, H = SK.ch, m = SK.ppm;
+  c.clearRect(0, 0, W, H); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+  const nx = Math.ceil(W/2/m/5), nz = Math.ceil(H/2/m/5);
+  for (let i = -nx; i <= nx; i++){ const x = W/2 + i*5*m; c.strokeStyle = i === 0 ? '#c9c9c4' : i % 4 === 0 ? '#e0e0dc' : '#efefec'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+  for (let j = -nz; j <= nz; j++){ const y = H/2 + j*5*m; c.strokeStyle = j === 0 ? '#c9c9c4' : j % 4 === 0 ? '#e0e0dc' : '#efefec'; c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+  // 40 m site square
+  c.save(); c.setLineDash([6, 6]); c.strokeStyle = '#bdbdb8'; c.strokeRect(W/2 - 20*m, H/2 - 20*m, 40*m, 40*m); c.restore();
+  c.fillStyle = '#9a9a96'; c.font = '500 11px "IBM Plex Mono", ui-monospace, monospace';
+  c.fillText('40 × 40 m', W/2 - 20*m + 6, H/2 - 20*m + 16);
+  // scale figure dot for size reference
+  c.beginPath(); c.arc(W/2 + 22*m, H/2 + 18*m, Math.max(2, 0.3*m), 0, 7); c.fill();
+  c.fillText('person', W/2 + 22*m + 6, H/2 + 18*m + 4);
+  if (SK.strokes.length){
+    const all = new Path2D(); SK.strokes.forEach(st => all.addPath(skPath(st, true)));
+    c.fillStyle = 'rgba(23,23,23,.09)'; c.fill(all, 'evenodd');
+    c.strokeStyle = '#171717'; c.lineWidth = 2.2; c.lineJoin = 'round'; c.lineCap = 'round';
+    SK.strokes.forEach(st => c.stroke(skPath(st, true)));
+  }
+  if (SK.cur && SK.cur.length > 1){
+    c.strokeStyle = '#171717'; c.lineWidth = 2.2; c.lineJoin = 'round'; c.lineCap = 'round';
+    c.stroke(skPath(SK.cur, false));
+    const a = toC(...SK.cur[SK.cur.length - 1]), b = toC(...SK.cur[0]);
+    c.save(); c.setLineDash([4, 5]); c.strokeStyle = '#9a9a96'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); c.restore();
+  }
+  if (!SK.strokes.length && !SK.cur){
+    c.fillStyle = '#b5b5b0'; c.font = '400 15px "IBM Plex Sans", system-ui, sans-serif'; c.textAlign = 'center';
+    c.fillText('Draw a closed outline — the plan of your building', W/2, H/2 - 8);
+    c.fillText('Tap Make 3D when you are done', W/2, H/2 + 16); c.textAlign = 'left';
+  }
+}
+function skMsg(t, warn){ const e = $('skMsg'); e.textContent = t; e.classList.toggle('warn', !!warn); }
+const SK_HINT = 'Draw closed outlines in plan with Apple Pencil, finger or mouse. Each stroke closes itself; overlapping shapes cut holes. Grid = 5 m.';
+function openSketch(){
+  SK.strokes = (S.form === 'sketch' && S.sketch) ? S.sketch.map(pl => pl.map(([x, z]) => [x*S.skScale, z*S.skScale])) : [];
+  SK.cur = null; skMsg(SK_HINT);
+  $('sketch').classList.add('show'); autorot = false; $('bRot').classList.remove('on');
+  requestAnimationFrame(skResize);
+}
+function closeSketch(){ $('sketch').classList.remove('show'); SK.cur = null; dirty = true; }
+skc.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'pen') SK.penSeen = true;
+  if (SK.penSeen && e.pointerType === 'touch') return;      // palm rejection once a Pencil is in use
+  if (SK.cur) return;
+  e.preventDefault(); skc.setPointerCapture(e.pointerId);
+  const r = skc.getBoundingClientRect(); SK.cur = [toW(e.clientX - r.left, e.clientY - r.top)]; SK.pid = e.pointerId; skDraw();
+});
+skc.addEventListener('pointermove', e => {
+  if (!SK.cur || e.pointerId !== SK.pid) return;
+  e.preventDefault();
+  const r = skc.getBoundingClientRect();
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  (evs.length ? evs : [e]).forEach(ev => {
+    const p = toW(ev.clientX - r.left, ev.clientY - r.top), q = SK.cur[SK.cur.length - 1];
+    if (Math.hypot(p[0] - q[0], p[1] - q[1])*SK.ppm > 1.5) SK.cur.push(p);
+  });
+  skDraw();
+});
+function skEnd(e){
+  if (!SK.cur || e.pointerId !== SK.pid) return;
+  const st = SK.cur; SK.cur = null;
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; st.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); });
+  if (st.length >= 4 && Math.max(x1 - x0, z1 - z0) > 1.2){ SK.strokes.push(st); skMsg(SK_HINT); }
+  else skMsg('That stroke was too small to use; draw a larger closed shape.', true);
+  skDraw();
+}
+skc.addEventListener('pointerup', skEnd); skc.addEventListener('pointercancel', skEnd);
+skc.addEventListener('touchstart', e => e.preventDefault(), {passive:false});
+skc.addEventListener('gesturestart', e => e.preventDefault());
+new ResizeObserver(() => { if ($('sketch').classList.contains('show')) skResize(); }).observe(skc);
+$('skUndo').onclick = () => { SK.strokes.pop(); skDraw(); };
+$('skClear').onclick = () => { SK.strokes = []; skDraw(); };
+$('skCancel').onclick = closeSketch;
+$('skDone').onclick = () => {
+  if (!SK.strokes.length){ skMsg('Draw at least one closed outline first.', true); return; }
+  let eps = 0.12, polys;
+  for (let k = 0; k < 30; k++){
+    polys = SK.strokes.map(st => simplifyClosed(st, eps)).filter(pl => pl.length >= 3);
+    if (polys.reduce((n, pl) => n + pl.length, 0) <= MAX_SEG) break;
+    eps *= 1.35;
+  }
+  if (!polys.length){ skMsg('Those strokes were too small; draw a larger closed shape.', true); return; }
+  // centre the footprint on the origin
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  polys.forEach(pl => pl.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }));
+  const cx = (x0 + x1)/2, cz = (z0 + z1)/2;
+  polys = polys.map(pl => pl.map(([x, z]) => [+(x - cx).toFixed(3), +(z - cz).toFixed(3)]));
+  // largest inscribed radius, used to shape pitched and soft roofs
+  let inR = 0.5; const n = 48;
+  for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++){
+    const d = -polyDist(polys, x0 - cx + (x1 - x0)*i/n, z0 - cz + (z1 - z0)*j/n); if (d > inR) inR = d; }
+  if (S.form === 'sketch'){ S = {...S, sketch:polys, skScale:1, skInR:inR}; }
+  else { S = {...DEFAULTS, ...keep(), form:'sketch', sketch:polys, skScale:1, skInR:inR, height:6, roof:Math.max(2, Math.min(8, inR*0.8)), skRoof:'flat'}; PICK.face = null; }
+  closeSketch(); onChange(true); fit();
+};
+$('bSketch').onclick = openSketch;
+
 // ───────────────────────────── inspire ─────────────────────────────
 const rnd = (a, b) => a + Math.random()*(b - a);
 const r1 = (a, b) => Math.round(rnd(a, b)*2)/2;
 const pick = a => a[Math.floor(Math.random()*a.length)];
 const chance = p => Math.random() < p;
 function inspire(){
-  const s = {...DEFAULTS, scoop:false, windows:false, ortho:S.ortho, lines:S.lines, figures:S.figures, quality:S.quality};
-  s.form = pick(['box','gable','gable','gable','vault','cylinder','sphere','pyramid','ring','plate','wedge']);
+  const s = {...DEFAULTS, ...keep()};
+  s.form = pick(['cube','cube','ball','column','cone','pyra','prism','dome','torus','vault','vault','wedge']);
   s.width = r1(6, 22); s.depth = r1(6, 32); s.height = r1(3, 9); s.roof = r1(2, 7);
-  if (s.form === 'ring'){ s.width = r1(10, 22); s.ring = r1(2.5, 6); s.height = r1(2.5, 7); }
-  if (s.form === 'sphere'){ s.height = r1(6, 16); }
-  if (['box','cylinder'].includes(s.form) && chance(0.3)) s.height = r1(14, 32);
-  const H = s.height + (s.form === 'gable' ? s.roof : s.form === 'vault' ? s.width/2 : 0);
+  if (s.form === 'torus'){ s.width = r1(10, 22); s.height = r1(2.5, 6); }
+  if (['ball','dome','cone','pyra'].includes(s.form)){ s.depth = s.width; s.height = r1(6, 16); }
+  if (['cube','column'].includes(s.form) && chance(0.3)) s.height = r1(14, 32);
+  const H = s.height + (s.form === 'vault' ? s.width/2 : 0);
   const M = Math.max(s.width, s.depth);
-  const ops = ['scoop','scoop','hole','shell','copy','copy','split','stack','sink','lift','twist','taper','bend','lean','section'];
+  const ops = ['hole','shell','copy','copy','split','stack','sink','lift','twist','taper','bend','lean','section','plane','plane'];
   const n = 1 + Math.floor(Math.random()*3);
   const chosen = new Set();
   while (chosen.size < n) chosen.add(pick(ops));
   for (const op of chosen){
-    if (op === 'scoop'){ s.scoop = true; s.scoopShape = chance(0.65) ? 'cyl' : 'sph';
-      s.scoopDepth = +(H*rnd(0.4, 0.95)).toFixed(1); s.scoopR = r1(M*0.3, M*0.8); s.scoopAng = pick([0, 90, Math.round(rnd(0,180))]); s.scoopPos = +(rnd(-0.25,0.25)*M).toFixed(1); }
+    if (op === 'plane'){ const dd = derive(s), ff = dd.fi.list; if (ff.length){ const k = pick(ff).id;
+      s.faces = {[k]: [Math.round(rnd(-35, 35)), Math.round(rnd(-25, 25)), chance(0.4) ? Math.round(rnd(-50, 50)) : 0]}; } }
     if (op === 'hole'){ s.hole = true; s.holeShape = pick(['circle','square','diamond']); s.holeSize = +rnd(1.2, Math.min(s.width, s.depth)*0.32).toFixed(1);
       s.holeX = +rnd(-s.width*0.2, s.width*0.2).toFixed(1); s.holeZ = +rnd(-s.depth*0.2, s.depth*0.2).toFixed(1); }
     if (op === 'shell'){ s.shell = true; s.shellT = +rnd(0.3, 0.8).toFixed(2);
-      if (chance(0.5)) s.topCut = Math.round(rnd(50, 85)); else s.section = pick(['half','quarter']); s.sectionAng = Math.round(rnd(-60,60)); }
-    if (op === 'section'){ s.section = pick(['half','quarter']); s.sectionAng = Math.round(rnd(-60,60)); if (chance(0.6)) s.shell = true; }
+      if (chance(0.5)) s.topCut = Math.round(rnd(50, 85)); else s.section = 'half'; s.sectionAng = Math.round(rnd(-60,60)); }
+    if (op === 'section'){ s.section = 'half'; s.sectionAng = Math.round(rnd(-60,60)); if (chance(0.6)) s.shell = true; }
     if (op === 'copy'){ s.copy = true; s.copyAng = pick([90, 90, 45, Math.round(rnd(15,75))]); s.copyX = +rnd(-M*0.3, M*0.3).toFixed(1); s.copyZ = +rnd(-M*0.3, M*0.3).toFixed(1);
       s.copyScale = chance(0.5) ? 1 : +rnd(0.6, 1).toFixed(2); if (chance(0.3)) s.blend = +rnd(0.8, 3).toFixed(1); if (chance(0.25)) s.copyY = +rnd(1, H*0.6).toFixed(1); }
     if (op === 'split'){ s.split = true; s.splitAng = Math.round(rnd(0,180)); s.splitShift = +(rnd(1.5, 6)*pick([-1,1])).toFixed(1); if (chance(0.35)) s.splitLift = +rnd(-2, 3).toFixed(1); }
     if (op === 'stack'){ s.stack = 2 + Math.floor(Math.random()*4); s.stackScale = +rnd(0.65, 0.95).toFixed(2); s.stackRot = Math.round(rnd(0, 35))*pick([-1,1]);
       s.stackGap = pick([1, 1, +rnd(0.5, 0.9).toFixed(2)]); if (chance(0.4)) s.stackShift = +rnd(-3, 3).toFixed(1); }
     if (op === 'sink'){ s.sink = +(H*rnd(0.3, 0.85)).toFixed(1); if (chance(0.6)) s.pit = +rnd(1, 4).toFixed(1); }
-    if (op === 'lift'){ if (chance(0.5)) s.form = 'plate'; s.lift = s.form === 'plate' ? 0 : +rnd(2.5, 5).toFixed(1); s.cols = pick(['under','field']); s.colSp = +rnd(3, 6).toFixed(1); if (s.form==='plate') s.height = r1(4, 8); }
+    if (op === 'lift'){ s.lift = +rnd(2.5, 5).toFixed(1); s.cols = 'under'; s.colSp = +rnd(3, 6).toFixed(1); }
     if (op === 'twist'){ s.twist = Math.round(rnd(25, 160))*pick([-1,1]); if (s.height < 10) s.height = r1(10, 26); }
     if (op === 'taper'){ s.taper = +rnd(0.2, 0.7).toFixed(2); }
     if (op === 'bend'){ s.bend = +(rnd(0.8, 4)*pick([-1,1])).toFixed(1); }
     if (op === 'lean'){ s.shear = +(rnd(0.15, 0.6)*pick([-1,1])).toFixed(2); }
   }
-  if (['box','gable','vault','cylinder','plate'].includes(s.form) && chance(0.3) && s.form !== 'plate') s.windows = true;
-  S = s; onChange(true); fit();
+  if (['cube','column','vault'].includes(s.form) && chance(0.35)){ s.windows = true; s.winShape = chance(0.4) ? 'round' : 'rect'; }
+  S = s; PICK.face = null; onChange(true); fit();
 }
 $('bInspire').onclick = inspire;
 
@@ -1094,7 +1668,11 @@ $('bSave').onclick = () => {
 
 // ───────────────────────────── go ─────────────────────────────
 buildPanel();
-if (initGL()){ syncPanel(); fit(); drawBook(); requestAnimationFrame(tick); }
+syncPanel();
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); showErr('The graphics reset (this can happen on iPad when the view is very heavy). Restoring…'); });
+canvas.addEventListener('webglcontextrestored', () => { locs = {}; segTex = null; segCache = {ref:undefined, box:[0, 0, 1, 1]};
+  if (initGL()){ $('err').style.display = 'none'; dirty = true; } });
+if (initGL()){ fit(); drawBook(); requestAnimationFrame(tick); } else drawBook();
 if (!enableDL()) setTimeout(enableDL, 1500);
 </script>
 </body>
