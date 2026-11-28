@@ -31,12 +31,17 @@
   .ibtn{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.85);backdrop-filter:blur(6px);display:grid;place-items:center;cursor:pointer;color:var(--ink);padding:0}
   .ibtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
   .ibtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .ibtn{position:relative}
+  .ibtn:disabled{opacity:.35;cursor:default}
+  .ucount{position:absolute;right:-4px;top:-4px;min-width:15px;height:15px;border-radius:8px;background:var(--ink);color:#fff;font:500 9.5px/15px var(--mono);padding:0 3px}
+  .ucount:empty{display:none}
   .err{position:absolute;inset:0;display:none;place-items:center;padding:30px;font:12px var(--mono);color:#a33;white-space:pre-wrap;background:#fff}
   /* panel */
   header{padding:22px 20px 14px;border-bottom:1px solid var(--line)}
   h1{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
   .sub{margin:3px 0 0;font-size:12.5px;color:var(--mute)}
-  .actions{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+  .actions{display:flex;gap:4px;margin-top:14px;flex-wrap:wrap}
+  .actions .btn{padding-left:8px;padding-right:8px}
   .btn{font:500 12.5px var(--sans);border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer}
   .btn:hover{border-color:#bdbdb8}
   .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -61,6 +66,9 @@
   .row.hide{display:none}
   .rl{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px}
   .rl span:last-child{font:400 11.5px var(--mono);color:var(--mute)}
+  .row:has(input[type=range]) .rl span:last-child{cursor:text;border-bottom:1px dashed transparent}
+  .row:has(input[type=range]) .rl span:last-child:hover{border-bottom-color:var(--line);color:var(--ink)}
+  .vedit{width:64px;font:400 11.5px var(--mono);text-align:right;border:1px solid var(--ink);border-radius:5px;padding:1px 5px;background:#fff;color:var(--ink)}
   .row.sub-row{padding-left:12px;border-left:1px solid var(--line);margin-left:2px}
   input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;margin:0}
   input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line);border-radius:2px}
@@ -82,6 +90,7 @@
   .thumb img{width:100%;height:100%;object-fit:cover;display:block}
   .thumb .x{position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font:12px var(--mono);cursor:pointer;line-height:20px;padding:0}
   footer{padding:16px 20px 40px;font-size:11px;color:var(--mute);line-height:1.5}
+  .credit{display:block;margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font:400 10.5px var(--mono);letter-spacing:.02em}
   .modal{position:fixed;inset:0;background:rgba(20,20,20,.55);display:none;place-items:center;z-index:50;padding:20px}
   .modal.show{display:grid}
   .mcard{background:#fff;border-radius:12px;padding:14px;max-width:min(92vw,900px);max-height:92vh;display:flex;flex-direction:column;gap:10px}
@@ -114,6 +123,33 @@
   .dbar{display:flex;gap:8px;flex-wrap:wrap}
   .dbar .seg{flex:1;min-width:170px}
   .drows .row{padding:4px 0}
+  .formbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 20px 12px;border-bottom:1px solid var(--line)}
+  .formbar .lab{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-right:auto}
+  .formbar .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:500 12px var(--sans);cursor:pointer;display:flex;gap:6px;align-items:center}
+  .formbar .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .formbar .tab i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.2)}
+  .formbar .act{border:1px dashed var(--line);background:none;border-radius:999px;padding:6px 11px;font:500 12px var(--sans);cursor:pointer}
+  .formbar .act:hover{border-color:var(--ink)}
+  .places{display:flex;gap:6px;flex-wrap:wrap}
+  .places .btn{flex:1}
+  header{position:relative}
+  .actions .rbtn{flex:1 1 100%;display:flex;justify-content:center;gap:6px;border-color:var(--ink)}
+  .rpop{display:none;position:absolute;left:12px;right:12px;top:calc(100% - 6px);z-index:40;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.14);padding:14px}
+  .rpop.show{display:block}
+  #ropts .flab{margin-top:10px}
+  #ropts .flab:first-child{margin-top:0}
+  .rgrid{display:flex;flex-wrap:wrap;gap:6px}
+  .rgrid .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  #rMat{width:100%;box-sizing:border-box;margin-top:8px;font:13px var(--sans);padding:9px 10px;border:1px solid var(--line);border-radius:8px}
+  #rMatNote{margin-top:5px}
+  .rpop .mbtns{margin-top:12px}
+  .rstage{position:relative;display:grid;place-items:center;min-height:200px;background:#f1f1ef;border-radius:6px}
+  .rstage img{width:100%;max-height:52vh;object-fit:contain;display:block}
+  .rprog{position:absolute;font:500 12px var(--mono);background:rgba(255,255,255,.9);padding:8px 12px;border-radius:8px}
+  .rtitle{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+  .rcard #ropts{border-top:1px solid var(--line);padding-top:10px}
+  .rcard .mbtns{flex-wrap:wrap}
+  .btn:disabled{opacity:.45;cursor:default}
 </style>
 </head>
 <body>
@@ -122,6 +158,7 @@
   <canvas id="ov"></canvas>
   <div class="hint">DRAG ORBIT · PINCH / SCROLL ZOOM</div>
   <div class="vbtns">
+    <button class="ibtn" id="bUndo" title="Undo (up to 2 steps)" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="ucount" id="uCount"></span></button>
     <button class="ibtn" id="bRot" title="Auto-rotate"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
     <button class="ibtn" id="bFit" title="Fit view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button class="ibtn" id="bSave" title="Save to sketchbook"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
@@ -141,8 +178,24 @@
       <button class="btn" id="bReset">Reset</button>
       <button class="btn" id="bPlan">Plan</button>
       <button class="btn" id="bSec">Section</button>
+      <button class="btn" id="bFac">Facade</button>
+      <button class="btn rbtn" id="bRender">Render ▾</button>
+    </div>
+    <div class="rpop" id="rpop">
+      <div id="rpopSlot">
+        <div id="ropts">
+          <div class="flab">Style</div>
+          <div class="rgrid" id="rSty"></div>
+          <div class="flab">Building</div>
+          <div class="seg" id="rLook"><button data-v="colour">Model colour + glass</button><button data-v="material">Material</button></div>
+          <div id="rMatRow"><input id="rMat" list="rMatList" placeholder="Walls and surfaces, e.g. concrete, vertical timber" autocomplete="off"><datalist id="rMatList"></datalist><p class="note" id="rMatNote"></p></div>
+        </div>
+      </div>
+      <p class="note" style="margin-top:10px">Uses the current form, camera and sun. Each style brings its own surroundings; people and trees from Entourage are drawn in detail. Windows get glass with frames.</p>
+      <div class="mbtns"><button class="btn primary" id="rGo">Render</button><button class="btn" id="rCancel">Cancel</button></div>
     </div>
   </header>
+  <div class="formbar" id="formbar"></div>
   <div id="controls"></div>
   <details id="bookSec">
     <summary>Sketchbook <span class="cnt" id="bookCnt"></span></summary>
@@ -151,7 +204,14 @@
       <div class="book" id="book"></div>
     </div>
   </details>
-  <footer>Shapes are signed-distance fields rendered in real time. Every operation can be combined, so try stacking a split on a scooped, hollowed form.</footer>
+  <details id="rbookSec">
+    <summary>Renders <span class="cnt" id="rbookCnt"></span></summary>
+    <div class="body">
+      <p class="note">Renders stay in this browser. Tap one to open it: save it as a PNG, or load its view and settings to render it again differently.</p>
+      <div class="book" id="rbook"></div>
+    </div>
+  </details>
+  <footer>Shapes are signed-distance fields rendered in real time. Every operation can be combined, so try stacking a split on a scooped, hollowed form.<span class="credit">made with love in TLV by Karolina Gunia © <span id="cYear">2026</span></span></footer>
 </aside>
 
 <div class="modal" id="modal">
@@ -175,19 +235,28 @@
   <canvas id="skc"></canvas>
 </div>
 
+<div class="modal" id="rmodal">
+  <div class="mcard dcard rcard">
+    <div class="rtitle" id="rTitle">Render</div>
+    <div class="rstage"><img id="rImg" alt="Render of the current view"><div class="rprog" id="rProg">Rendering…</div></div>
+    <div id="rSlot"></div>
+    <div class="mbtns"><button class="btn primary" id="rAgain">Render again</button><button class="btn" id="rLoad" hidden>Load this view</button><button class="btn dl" id="rSave" hidden>Save PNG</button><button class="btn" id="rKeep">Add to Renders</button><button class="btn" id="rClose">Close</button></div>
+  </div>
+</div>
 <div class="modal" id="dmodal">
   <div class="mcard dcard">
     <div class="dbar">
-      <div class="seg" id="dMode"><button data-v="plan">Plan</button><button data-v="section">Section</button></div>
+      <div class="seg" id="dMode"><button data-v="plan">Plan</button><button data-v="section">Section</button><button data-v="facade">Facade</button></div>
       <div class="seg" id="dStyle"><button data-v="poche">Poché</button><button data-v="inverse">Inverse</button><button data-v="line">Line</button></div>
     </div>
     <img id="dImg" alt="Plan or section drawing of the current model">
     <div class="drows">
       <div class="row" id="rCut"><div class="rl"><span>Cut height above base</span><span id="vCut"></span></div><input type="range" id="iCut" step="0.1"></div>
-      <div class="row" id="rAng"><div class="rl"><span>Section direction</span><span id="vAng"></span></div><input type="range" id="iAng" min="0" max="180" step="1"></div>
+      <div class="row" id="rAng"><div class="rl"><span id="lAng">Section direction</span><span id="vAng"></span></div><input type="range" id="iAng" min="0" max="180" step="1"></div>
+      <div class="row" id="rEnt"><div class="rl"><span>Entourage (people and trees, sketched)</span></div><div class="seg" id="dEnt"><button data-v="1">Show</button><button data-v="0">Hide</button></div></div>
       <div class="row" id="rOff"><div class="rl"><span>Section position</span><span id="vOff"></span></div><input type="range" id="iOff" step="0.1"></div>
     </div>
-    <p class="note">The plan marks the section line as A–A. Long-press (phone) or right-click (desktop) the drawing to save it.</p>
+    <p class="note">The plan marks the section line as A–A; the facade looks the same way as the section. Long-press (phone) or right-click (desktop) the drawing to save it.</p>
     <div class="mbtns"><button class="btn primary dl" id="dSave" hidden>Save PNG</button><button class="btn" id="dClose">Close</button></div>
   </div>
 </div>
@@ -199,31 +268,151 @@ precision highp float;
 uniform vec2 uRes;
 uniform vec3 uCamPos, uCamF, uCamR, uCamU;
 uniform float uOrtho, uZoom;
-uniform int uForm;
-uniform vec3 uSize;
-uniform float uRoof, uRound, uRing, uH;
-uniform float uTwist, uBend, uTaper, uShear;
-uniform float uScoopOn; uniform int uScoopShape; uniform float uScoopDepth, uScoopR, uScoopAng, uScoopPos;
-uniform float uHoleOn; uniform int uHoleShape; uniform float uHoleSize; uniform vec2 uHolePos;
-uniform float uShellOn, uShell, uTopCut, uWindows;
-uniform int uSection; uniform float uSectionAng;
-uniform float uCopyOn, uCopyAng, uCopyScale; uniform vec3 uCopyOff;
-uniform float uSplitOn, uSplitAng, uSplitShift, uSplitLift;
-uniform int uStack; uniform float uStackScale, uStackRot, uStackGap, uStackShift;
-uniform float uBlend, uSink, uPit, uLift;
-uniform int uCols; uniform float uColSp, uColTop, uField;
+int uForm;
+uniform int uForm_[2];
+vec3 uSize;
+uniform vec3 uSize_[2];
+float uRoof;
+float uRound;
+float uRing;
+float uH;
+uniform float uRoof_[2];
+uniform float uRound_[2];
+uniform float uRing_[2];
+uniform float uH_[2];
+float uTwist;
+float uBend;
+float uTaper;
+float uShear;
+uniform float uTwist_[2];
+uniform float uBend_[2];
+uniform float uTaper_[2];
+uniform float uShear_[2];
+float uScoopOn;
+int uScoopShape;
+float uScoopDepth;
+float uScoopR;
+float uScoopAng;
+float uScoopPos;
+uniform float uScoopOn_[2];
+uniform int uScoopShape_[2];
+uniform float uScoopDepth_[2];
+uniform float uScoopR_[2];
+uniform float uScoopAng_[2];
+uniform float uScoopPos_[2];
+float uHoleOn;
+int uHoleShape;
+float uHoleSize;
+vec2 uHolePos;
+uniform float uHoleOn_[2];
+uniform int uHoleShape_[2];
+uniform float uHoleSize_[2];
+uniform vec2 uHolePos_[2];
+float uShellOn;
+float uShell;
+float uTopCut;
+float uWindows;
+uniform float uShellOn_[2];
+uniform float uShell_[2];
+uniform float uTopCut_[2];
+uniform float uWindows_[2];
+int uSection;
+float uSectionAng;
+uniform int uSection_[2];
+uniform float uSectionAng_[2];
+float uCopyOn;
+float uCopyAng;
+float uCopyScale;
+vec3 uCopyOff;
+uniform float uCopyOn_[2];
+uniform float uCopyAng_[2];
+uniform float uCopyScale_[2];
+uniform vec3 uCopyOff_[2];
+float uSplitOn;
+float uSplitAng;
+float uSplitShift;
+float uSplitLift;
+uniform float uSplitOn_[2];
+uniform float uSplitAng_[2];
+uniform float uSplitShift_[2];
+uniform float uSplitLift_[2];
+int uStack;
+float uStackScale;
+float uStackRot;
+float uStackGap;
+float uStackShift;
+uniform int uStack_[2];
+uniform float uStackScale_[2];
+uniform float uStackRot_[2];
+uniform float uStackGap_[2];
+uniform float uStackShift_[2];
+float uBlend;
+float uSink;
+float uPit;
+float uLift;
+uniform float uBlend_[2];
+uniform float uSink_[2];
+uniform float uPit_[2];
+uniform float uLift_[2];
+int uCols;
+int uColShape;
+float uColSp;
+float uColTop;
+uniform int uCols_[2];
+uniform int uColShape_[2];
+uniform float uColSp_[2];
+uniform float uColTop_[2];
 uniform float uLines, uFigures, uBound, uBoundY, uStepK;
 uniform vec3 uFig0, uFig1, uFig2;
 uniform int uMode, uStyle;
-uniform vec3 uCol;
-uniform vec4 uFA[6], uFB[6], uFC[6], uFS[6];
-uniform int uFaceN, uConvex, uWinRound;
-uniform float uWinSp, uWinFl, uWinK;
-uniform vec4 uWinMask;
-uniform sampler2D uSegTex;
-uniform vec4 uSkBox;
-uniform int uSkRoof;
-uniform float uSkScale, uInR;
+uniform vec3 uCol, uCol2;
+vec4 uFA[6], uFB[6], uFC[6], uFS[6];
+uniform vec4 uFA_[12], uFB_[12], uFC_[12], uFS_[12];
+int uFaceN;
+int uConvex;
+int uWinRound;
+uniform int uFaceN_[2];
+uniform int uConvex_[2];
+uniform int uWinRound_[2];
+float uWinSp;
+float uWinFl;
+float uWinK;
+uniform float uWinSp_[2];
+uniform float uWinFl_[2];
+uniform float uWinK_[2];
+vec4 uWA[6], uWB[6], uWU[6];
+uniform vec4 uWA_[12], uWB_[12], uWU_[12];
+int uWinN;
+uniform int uWinN_[2];
+uniform int uFour;
+uniform float uNoGnd, uOut;
+vec3 uRoofPl;
+uniform vec3 uRoofPl_[2];
+float uHoleWall;
+uniform float uHoleWall_[2];
+uniform vec3 uSun;
+uniform vec4 uEnt[28];
+uniform int uEntN;
+uniform float uEntR;
+uniform sampler2D uSegTex, uSegTex2;
+uniform int uFormN, uRel, uCutter, uAnyPit;
+uniform float uRelK, uPitMax, uHL;
+uniform int uSel;
+int gNear = 0;
+uniform vec3 uFPos_[2];
+uniform float uFRot_[2];
+int gK = 0;          // form being evaluated (0 or 1)
+int gColB = 0, gCP = 0;   // columns: last value was only a bound / the scene value came from that bound
+int gPit = 0;        // 1: obj() returns the ground pit around the sunk forms instead
+float gWhich = 0.0;  // which form's surface obj() found (for its colour)
+vec4 uSkBox;
+uniform vec4 uSkBox_[2];
+int uSkRoof;
+uniform int uSkRoof_[2];
+float uSkScale;
+float uInR;
+uniform float uSkScale_[2];
+uniform float uInR_[2];
 uniform float uPx, uCut, uSecAng, uSecOff, uDepth, uYmin, uYmax, uBand;
 uniform vec2 uDrawC, uSecFig;
 
@@ -239,7 +428,7 @@ float extrude(float d2, float z, float h){ vec2 w = vec2(d2, abs(z) - h); return
 float sdCap(vec3 p, vec3 a, vec3 b, float r){ vec3 pa=p-a, ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0); return length(pa-ba*h)-r; }
 
 float decC(vec2 v){ return (floor(v.x*255.0 + 0.5)*256.0 + floor(v.y*255.0 + 0.5))/65535.0*128.0 - 64.0; }
-float sdfTexel(vec2 ij){ return decC(texture2D(uSegTex, (ij + 0.5)/256.0).rg); }
+float sdfTexel(vec2 ij){ vec2 uv = (ij + 0.5)/256.0; return gK == 0 ? decC(texture2D(uSegTex, uv).rg) : decC(texture2D(uSegTex2, uv).rg); }
 float sdSketch(vec2 p){
   // uSkBox: footprint centre (xy) and half size (zw); the distance map covers the box plus a 4 m margin
   vec2 bq = abs(p - uSkBox.xy) - uSkBox.zw;
@@ -338,18 +527,32 @@ float base(vec3 p){
   return d;
 }
 
-float windows(vec3 p, float d){
+// one window grid on a picked surface: columns along u, rows up the surface (v)
+float winOn(vec3 p, vec4 A, vec4 B, vec4 U){
+  vec3 n = B.xyz, u = U.xyz, v = cross(n, u);
+  vec3 q = p - A.xyz;
+  float s = dot(q, u), t = dot(q, v), nd = dot(q, n);
   float sp = uWinSp, fl = uWinFl;
-  bool fx = abs(p.z)*uSize.x > abs(p.x)*uSize.z;
-  float wOn = fx ? (p.z > 0.0 ? uWinMask.z : uWinMask.w) : (p.x > 0.0 ? uWinMask.x : uWinMask.y);
-  if (wOn < 0.5) return 1e5;
-  float u = fx ? p.x : p.z;
-  float row = floor(p.y/fl);
-  float vy = p.y - row*fl - fl*0.56;
-  float uu = mod(u + sp*0.5, sp) - sp*0.5;
+  float row = floor(t/fl);
+  float vy = t - row*fl - fl*0.56;
+  float uu = mod(s + sp*0.5, sp) - sp*0.5;
   float w = (uWinRound == 1) ? length(vec2(uu, vy)) - 0.62*uWinK : sdBox2(vec2(uu, vy), vec2(0.5, 0.72)*uWinK);
-  w = max(w, p.y - (uSize.y - 0.7));
-  return max(w, -d - 0.35);
+  w = max(w, abs(s) - (A.w - 0.6));          // stay inside the surface's width
+  w = max(w, max(0.3 - t, t - (B.w - 0.5)));  // and its height
+  // depth: straight back from this surface by the wall thickness, so a window by a corner
+  // never cuts into the neighbouring wall (U.w loosens this for curved or deformed forms)
+  return max(w, max(-nd - uShell - 0.05 - U.w, nd - 1.2));
+}
+float windows(vec3 p, float d){
+  // the window surfaces (picked ones, or the four outer walls): take the nearest, cut its grid once
+  vec4 A = uWA[0], B = uWB[0], U = uWU[0]; float bd = 1e5;
+  for (int i = 0; i < 6; i++){ if (i >= uWinN) break;
+    float e = abs(dot(p - uWA[i].xyz, uWB[i].xyz));
+    if (e < bd){ bd = e; A = uWA[i]; B = uWB[i]; U = uWU[i]; } }
+  float w = winOn(p, A, B, U);
+  // windows stop 0.7 m under the roof, following a tilted roof: rows meeting it get shorter
+  w = max(w, p.y - (uRoofPl.x - uRoofPl.y*p.x - uRoofPl.z*p.z - 0.7));
+  return max(w, -d - uShell - 0.05);
 }
 
 float shape(vec3 p){
@@ -361,6 +564,14 @@ float shape(vec3 p){
   float t = max(1.0 - uTaper*hy, 0.08);
   p.xz /= t;
   float d = base(p)*t;
+  float hd = 1e5;
+  if (uHoleOn > 0.5){
+    vec2 q = p0.xz - uHolePos;
+    if (uHoleShape == 0) hd = length(q) - uHoleSize;
+    else if (uHoleShape == 1) hd = sdBox2(q, vec2(uHoleSize));
+    else hd = sdBox2(rot(0.7853982)*q, vec2(uHoleSize));
+    if (uHoleWall > 0.5) d = max(d, -hd);       // walls around the void: the shell then lines it
+  }
   if (uShellOn > 0.5) d = max(d, -(d + uShell));
   if (uWindows > 0.5) d = max(d, -windows(p0, d));
   if (uScoopOn > 0.5){
@@ -372,36 +583,40 @@ float shape(vec3 p){
                                   : length(vec3(across, p0.y - cy, along)) - uScoopR;
     d = max(d, -sc);
   }
-  if (uHoleOn > 0.5){
-    vec2 q = p0.xz - uHolePos; float hd;
-    if (uHoleShape == 0) hd = length(q) - uHoleSize;
-    else if (uHoleShape == 1) hd = sdBox2(q, vec2(uHoleSize));
-    else hd = sdBox2(rot(0.7853982)*q, vec2(uHoleSize));
-    d = max(d, -hd);
-  }
+  if (uHoleOn > 0.5 && uHoleWall < 0.5) d = max(d, -hd);
   if (uTopCut < 0.999) d = max(d, p0.y - uTopCut*uH);
   return d;
 }
 
+// copies and split halves run through loops so the form code is compiled once (lighter on iPad)
 float objCore(vec3 p){
-  float d = shape(p);
-  if (uCopyOn > 0.5){
-    vec3 q = p - uCopyOff; q.xz = rot(uCopyAng)*q.xz;
-    d = smin(d, shape(q/uCopyScale)*uCopyScale, uBlend);
+  float d = 1e5;
+  for (int i = 0; i < 2; i++){
+    if (i == 1 && uCopyOn < 0.5) break;
+    vec3 q = p; float sc = 1.0;
+    if (i == 1){ q = p - uCopyOff; q.xz = rot(uCopyAng)*q.xz; sc = uCopyScale; }
+    float e = shape(q/sc)*sc;
+    d = (i == 0) ? e : smin(d, e, uBlend);
   }
   return d;
 }
 float objSplit(vec3 p){
-  if (uSplitOn < 0.5) return objCore(p);
   vec2 n = vec2(cos(uSplitAng), sin(uSplitAng));
   vec2 tg = vec2(-n.y, n.x);
   vec3 off = vec3(tg.x*uSplitShift, uSplitLift, tg.y*uSplitShift);
-  float a = max(objCore(p), dot(p.xz, n));
-  vec3 q = p - off;
-  float b = max(objCore(q), -dot(q.xz, n));
-  return min(a, b);
+  float d = 1e5;
+  for (int i = 0; i < 2; i++){
+    if (i == 1 && uSplitOn < 0.5) break;
+    vec3 q = (i == 0) ? p : p - off;
+    float e = objCore(q);
+    if (uSplitOn > 0.5) e = max(e, (i == 0 ? 1.0 : -1.0)*dot(q.xz, n));
+    d = min(d, e);
+  }
+  return d;
 }
-float obj(vec3 p){
+float cols(vec3 p);
+float objOne(vec3 p){
+  vec3 pw = p;
   p.y += uSink - uLift;
   float d = 1e5, s = 1.0, y = 0.0;
   for (int i = 0; i < 6; i++){
@@ -415,7 +630,93 @@ float obj(vec3 p){
     vec2 q = rot(uSectionAng)*p.xz;
     d = (uSection == 1) ? max(d, q.x) : max(d, min(q.x, q.y));
   }
+  if (uCols > 0){ float cd = cols(pw); if (cd < d){ d = cd; if (gColB == 1) gCP = 1; } }
   return d;
+}
+// both forms: each placed and turned, then combined by the relationship
+float obj(vec3 p){
+  float dA = 1e5, dB = 1e5; gCP = 0;
+  for (int k = 0; k < 2; k++){
+    if (k >= uFormN) break;
+    gK = k;
+    uForm = uForm_[k];
+    uSize = uSize_[k];
+    uRoof = uRoof_[k];
+    uRound = uRound_[k];
+    uRing = uRing_[k];
+    uH = uH_[k];
+    uTwist = uTwist_[k];
+    uBend = uBend_[k];
+    uTaper = uTaper_[k];
+    uShear = uShear_[k];
+    uScoopOn = uScoopOn_[k];
+    uScoopShape = uScoopShape_[k];
+    uScoopDepth = uScoopDepth_[k];
+    uScoopR = uScoopR_[k];
+    uScoopAng = uScoopAng_[k];
+    uScoopPos = uScoopPos_[k];
+    uHoleOn = uHoleOn_[k];
+    uHoleShape = uHoleShape_[k];
+    uHoleSize = uHoleSize_[k];
+    uHolePos = uHolePos_[k];
+    uShellOn = uShellOn_[k];
+    uShell = uShell_[k];
+    uTopCut = uTopCut_[k];
+    uWindows = uWindows_[k];
+    uSection = uSection_[k];
+    uSectionAng = uSectionAng_[k];
+    uCopyOn = uCopyOn_[k];
+    uCopyAng = uCopyAng_[k];
+    uCopyScale = uCopyScale_[k];
+    uCopyOff = uCopyOff_[k];
+    uSplitOn = uSplitOn_[k];
+    uSplitAng = uSplitAng_[k];
+    uSplitShift = uSplitShift_[k];
+    uSplitLift = uSplitLift_[k];
+    uStack = uStack_[k];
+    uStackScale = uStackScale_[k];
+    uStackRot = uStackRot_[k];
+    uStackGap = uStackGap_[k];
+    uStackShift = uStackShift_[k];
+    uBlend = uBlend_[k];
+    uSink = uSink_[k];
+    uPit = uPit_[k];
+    uLift = uLift_[k];
+    uCols = uCols_[k];
+    uColShape = uColShape_[k];
+    uColSp = uColSp_[k];
+    uColTop = uColTop_[k];
+    uFaceN = uFaceN_[k];
+    uConvex = uConvex_[k];
+    uWinRound = uWinRound_[k];
+    uWinSp = uWinSp_[k];
+    uWinFl = uWinFl_[k];
+    uWinK = uWinK_[k];
+    uWinN = uWinN_[k];
+    uRoofPl = uRoofPl_[k];
+    uHoleWall = uHoleWall_[k];
+    uSkBox = uSkBox_[k];
+    uSkRoof = uSkRoof_[k];
+    uSkScale = uSkScale_[k];
+    uInR = uInR_[k];
+    for (int j = 0; j < 6; j++){ uFA[j] = uFA_[k*6 + j]; uFB[j] = uFB_[k*6 + j]; uFC[j] = uFC_[k*6 + j]; uFS[j] = uFS_[k*6 + j];
+      uWA[j] = uWA_[k*6 + j]; uWB[j] = uWB_[k*6 + j]; uWU[j] = uWU_[k*6 + j]; }
+    vec3 q = p - uFPos_[k]; q.xz = rot(uFRot_[k])*q.xz;
+    float d;
+    if (gPit == 1){
+      if (uSink <= 0.0 || uPit <= 0.0) d = 1e5;
+      else d = max(objOne(vec3(q.x, max(uLift - uSink + 0.05, -0.3), q.z)) - uPit, -(p.y - (uLift - uSink)));
+    } else d = objOne(q);
+    if (k == 0) dA = d; else dB = d;
+  }
+  gWhich = 0.0; gNear = dB < dA ? 1 : 0;
+  if (uFormN < 2 || gPit == 1) return min(dA, dB);
+  if (uRel == 0){ gWhich = dB < dA ? 1.0 : 0.0; return min(dA, dB); }    // join: one mass, each part keeps its form's colour
+  if (uRel == 1){ gWhich = dB < dA ? 1.0 : 0.0; return smin(dA, dB, uRelK); }   // soft join
+  if (uRel == 2){ float keep = uCutter == 1 ? dA : dB, cut = uCutter == 1 ? dB : dA;   // cut: the cutter carves the other
+    gWhich = uCutter == 1 ? 0.0 : 1.0; return max(keep, -cut); }
+  if (uRel == 3){ gWhich = dB > dA ? 1.0 : 0.0; return max(dA, dB); }    // intersect
+  gWhich = dB < dA ? 1.0 : 0.0; return min(dA, dB);                      // collide: two masses, two colours
 }
 float figure(vec3 p){
   float b = length(p.xz);
@@ -427,46 +728,127 @@ float figure(vec3 p){
   float head = length(p - vec3(0.0,1.65,0.0)) - 0.11;
   return min(min(body,legs), min(arms,head));
 }
+// ── entourage: simplified 3D people (poses from the silhouette sheet) and 6 tree types ──
+float ellip(vec3 p, vec3 r){ float k0 = length(p/r), k1 = length(p/(r*r)); return k0*(k0 - 1.0)/k1; }
+// code: pose (0 arms down, 1 both arms up, 2 hands on head, 3 one arm up, 4 hands on hips, 5 arms crossed) + 6*dress + 12*ponytail
+float person(vec3 p, float code){
+  float b = length(p.xz);
+  if (b > 0.9 || p.y > 2.3) return max(b - 0.5, p.y - 2.1);
+  float pose = mod(code, 6.0), dress = mod(floor(code/6.0), 2.0), hair = floor(code/12.0);
+  vec3 m = vec3(abs(p.x), p.y, p.z);
+  float d = length(p - vec3(0.0, 1.62, 0.0)) - 0.11;                          // head
+  d = min(d, sdCap(p, vec3(0.0, 0.98, 0.0), vec3(0.0, 1.38, 0.0), 0.16));     // torso
+  if (dress > 0.5){
+    d = min(d, sdCap(m, vec3(0.07, 0.06, 0.0), vec3(0.07, 0.6, 0.0), 0.055));
+    float y = clamp((p.y - 0.52)/0.45, 0.0, 1.0);
+    d = min(d, 0.8*max(b - mix(0.27, 0.15, y), abs(p.y - 0.75) - 0.23));      // skirt
+  } else d = min(d, sdCap(m, vec3(0.09, 0.06, 0.0), vec3(0.09, 0.92, 0.0), 0.075));
+  if (hair > 0.5) d = min(d, sdCap(p, vec3(0.0, 1.66, -0.09), vec3(0.0, 1.42, -0.15), 0.045));
+  // one arm, mirrored; pose 3 raises only the right arm
+  float ps = (pose > 2.5 && pose < 3.5) ? (p.x > 0.0 ? 1.0 : 0.0) : pose;
+  vec3 E = vec3(0.25, 1.15, 0.02), H = vec3(0.26, 0.86, 0.04);
+  if (ps > 0.5 && ps < 1.5){ E = vec3(0.28, 1.72, 0.0); H = vec3(0.33, 2.02, 0.0); }
+  else if (ps > 1.5 && ps < 2.5){ E = vec3(0.42, 1.58, 0.0); H = vec3(0.08, 1.78, 0.0); }
+  else if (ps > 3.5 && ps < 4.5){ E = vec3(0.4, 1.2, 0.0); H = vec3(0.2, 1.0, 0.04); }
+  else if (ps > 4.5){ E = vec3(0.24, 1.15, 0.12); H = vec3(0.02, 1.26, 0.2); }
+  vec3 S = vec3(0.2, 1.4, 0.0);
+  d = min(d, min(sdCap(m, S, E, 0.05), sdCap(m, E, H, 0.045)));
+  return d;
+}
+// type: 0 round, 1 conifer, 2 cypress, 3 umbrella pine, 4 palm, 5 cluster
+float tree(vec3 p, float type){
+  float b = length(p.xz);
+  if (b > 4.0 || p.y > 9.5) return max(b - 3.5, p.y - 9.0);
+  float d;
+  if (type < 0.5){ d = min(sdCap(p, vec3(0.0), vec3(0.0, 2.6, 0.0), 0.15), length(p - vec3(0.0, 4.2, 0.0)) - 2.1); }
+  else if (type < 1.5){
+    float c = max(dot(vec2(b, p.y - 8.5), normalize(vec2(7.2, 2.0))), 1.3 - p.y);
+    d = min(sdCap(p, vec3(0.0), vec3(0.0, 1.6, 0.0), 0.16), c);
+  }
+  else if (type < 2.5){ d = min(sdCap(p, vec3(0.0), vec3(0.0, 1.0, 0.0), 0.14), ellip(p - vec3(0.0, 4.6, 0.0), vec3(0.85, 4.0, 0.85))); }
+  else if (type < 3.5){ d = min(sdCap(p, vec3(0.0), vec3(0.0, 4.6, 0.0), 0.2), ellip(p - vec3(0.0, 5.0, 0.0), vec3(3.0, 0.9, 3.0))); }
+  else if (type < 4.5){ d = min(sdCap(p, vec3(0.0), vec3(0.45, 6.6, 0.0), 0.17), ellip(p - vec3(0.45, 6.7, 0.0), vec3(2.3, 0.32, 2.3))); }
+  else {
+    d = min(length(p - vec3(0.0, 4.4, 0.0)) - 1.6, min(length(p - vec3(1.1, 3.4, 0.5)) - 1.25, length(p - vec3(-1.0, 3.6, -0.6)) - 1.3));
+    d = min(d, sdCap(p, vec3(0.0), vec3(0.0, 3.0, 0.0), 0.16));
+  }
+  return d;
+}
+// nearest item gets its full shape; the others only count by their bounding cylinders, so the march stays safe and cheap
+vec3 ent(vec3 p){
+  float d1 = 1e5, d2 = 1e5; vec4 E = uEnt[0];
+  for (int i = 0; i < 28; i++){
+    if (i >= uEntN) break;
+    vec4 e = uEnt[i]; bool tr = e.w > 99.0;
+    // bounding cylinder of each item (sized per tree type); the layout keeps these from overlapping
+    float ty = floor(e.w - 100.0), k = 0.8 + 0.9*fract(e.w);
+    float rr = !tr ? 0.65 : k*(ty < 0.5 ? 2.2 : ty < 1.5 ? 2.1 : ty < 2.5 ? 0.95 : ty < 3.5 ? 3.1 : ty < 4.5 ? 2.85 : 2.55);
+    float bb = max(length(p.xz - e.xy) - rr, p.y - (tr ? 9.2*k : 2.4));
+    if (bb < d1){ d2 = d1; d1 = bb; E = e; } else if (bb < d2) d2 = bb;
+  }
+  vec3 q = p - vec3(E.x, 0.0, E.y); q.xz = rot(E.z)*q.xz;
+  bool tr = E.w > 99.0;
+  float code = tr ? E.w - 100.0 : E.w;
+  float sc = (tr ? 0.8 + 0.9*fract(code) : 0.92 + 0.16*fract(code)*2.0);
+  float d = (tr ? tree(q/sc, floor(code)) : person(q/sc, floor(code)))*sc;
+  // flagged 2: soft shadows and occlusion skip entourage (inexact shapes would leave rings); its shadows are crisp
+  return vec3(min(d, d2), tr ? 3.0 : 2.0, 2.0);
+}
 float cols(vec3 p){
   if (uCols == 0) return 1e5;
   vec2 q = mod(p.xz + 0.5*uColSp, uColSp) - 0.5*uColSp;
-  float c = length(q) - 0.13;
-  if (uCols == 1){
-    c = max(c, p.y - (uLift - uSink + uColTop));
-    c = max(c, sdBox2(p.xz, vec2(uSize.x*0.5 - 0.45, uSize.z*0.5 - 0.45)));
-  } else {
-    c = max(c, p.y - (uLift + uH + 3.0));
-    c = max(c, length(p.xz) - uField);
+  float c;
+  if (uColShape == 1) c = length(q) - 0.16;                                   // round
+  else if (uColShape == 2) c = min(sdBox2(vec2(abs(q.x) - 0.15, q.y), vec2(0.035, 0.18)), sdBox2(q, vec2(0.15, 0.03)));  // H section
+  else c = sdBox2(q, vec2(0.15));                                             // square
+  c = max(c, sdBox2(p.xz, vec2(uSize.x*0.5 - 0.45, uSize.z*0.5 - 0.45)));
+  gColB = 1;
+  if (c > 0.6) return max(c, p.y - (uLift - uSink + max(uColTop, 0.6*uH) + 0.25));   // far from any column (sideways): skip the form test
+  gColB = 0;
+  // only columns that meet the form: find the lowest slice of the form standing over this column
+  vec2 cc = p.xz - q;
+  float top = -1.0;
+  for (int i = 0; i < 6; i++){
+    float y = (i == 0) ? 0.03 : (i == 1) ? uColTop : uH*float(i - 1)*0.12;
+    if (base(vec3(cc.x, y, cc.y)) < -0.25){ top = y; break; }
   }
+  if (top < 0.0) return 1e5;                              // nothing above: no column
+  c = max(c, p.y - (uLift - uSink + top + 0.1));          // reaches up into the form's underside, never through it
   return max(c, -(p.y + uSink));
 }
 vec3 map(vec3 p){
   float bd = length(p - vec3(0.0, uBoundY, 0.0)) - uBound;
   float o = (bd > 1.0) ? bd : obj(p);
-  vec3 res = vec3(o, 1.0, bd > 1.0 ? 1.0 : 0.0);
-  float g = p.y;
-  if (uSink > 0.0 && uPit > 0.0 && bd < uPit + 1.0){
-    float f = obj(vec3(p.x, 0.25 - uSink + uLift, p.z)) - uPit;
-    float pit = max(f, -(p.y - (uLift - uSink)));
+  vec3 res = vec3(o, 1.0 + 0.25*gWhich + ((uHL > 0.5 && gNear == uSel) ? 0.1 : 0.0), (bd > 1.0 || (gCP == 1 && o > 0.05)) ? 1.0 : 0.0);
+  float g = p.y + uNoGnd;   // the facade view hides the ground plane (seen edge-on)
+  if (uAnyPit > 0 && bd < uPitMax + 1.0){
+    gPit = 1; float pit = obj(p); gPit = 0;
     g = max(g, -pit);
   }
   if (g < res.x) res = vec3(g, 0.0, 0.0);
-  if (uCols > 0){ float c = cols(p); if (c < res.x) res = vec3(c, 1.0, 0.0); }
-  if (uFigures > 0.5){
-    float f = min(figure(p - uFig0), min(figure(p - uFig1), figure(p - uFig2)));
-    if (f < res.x) res = vec3(f, 2.0, f > 0.5 ? 1.0 : 0.0);
+  if (uEntN > 0){
+    float eb = max(length(p.xz) - uEntR, p.y - 13.0);
+    if (eb > 1.0){ if (eb < res.x) res = vec3(eb, 2.0, 1.0); }
+    else { vec3 e = ent(p); if (e.x < res.x) res = e; }
   }
   return res;
 }
 vec3 calcNormal(vec3 p){
-  const vec2 e = vec2(1.0,-1.0)*0.0025;
-  return normalize(e.xyy*map(p+e.xyy).x + e.yyx*map(p+e.yyx).x + e.yxy*map(p+e.yxy).x + e.xxx*map(p+e.xxx).x);
+  // a loop (not four calls) so the model code is compiled once here: keeps the shader light on iPad
+  vec3 n = vec3(0.0);
+  for (int i = 0; i < 4; i++){
+    if (i > uFour) break;
+    vec3 e = (i == 0) ? vec3(1.0,-1.0,-1.0) : (i == 1) ? vec3(-1.0,-1.0,1.0) : (i == 2) ? vec3(-1.0,1.0,-1.0) : vec3(1.0);
+    n += e*map(p + e*0.0025).x;
+  }
+  return normalize(n);
 }
 float softShadow(vec3 ro, vec3 rd){
   float res = 1.0, t = 0.05;
   for (int i = 0; i < 48; i++){
     vec3 m = map(ro + rd*t); float h = m.x;
     if (m.z < 0.5) res = min(res, 7.0*h/t);
+    else if (m.z > 1.5 && h < 0.03) res = 0.0;      // entourage: crisp shadow, no rings
     t += clamp(h, 0.06, 2.5);
     if (res < 0.002 || t > 90.0) break;
   }
@@ -484,35 +866,34 @@ float calcAO(vec3 p, vec3 n){
 }
 float solid(vec3 p){
   float bd = length(p - vec3(0.0, uBoundY, 0.0)) - uBound;
-  float d = (bd > 1.0) ? bd : obj(p);
-  return min(d, cols(p));
+  return (bd > 1.0) ? bd : obj(p);
 }
 float pitD(vec3 p){
-  if (uSink <= 0.0 || uPit <= 0.0) return 1e5;
-  float f = obj(vec3(p.x, 0.25 - uSink + uLift, p.z)) - uPit;
-  return max(f, -(p.y - (uLift - uSink)));
+  if (uAnyPit == 0) return 1e5;
+  gPit = 1; float f = obj(p); gPit = 0;
+  return f;
 }
 vec3 drawing(){
   vec2 w = uDrawC + (gl_FragCoord.xy - 0.5*uRes)*uPx;
   float px = uPx;
   float cut, sil = 1e5, gnd = 1e5, fig = 1e5, extra = 1e5;
+  // one loop for the cut and the silhouette samples, so the model code is compiled once here
+  vec2 t = vec2(cos(uSecAng), sin(uSecAng)); vec2 nr = vec2(-t.y, t.x);
+  vec2 xz = t*w.x + nr*uSecOff;
+  vec3 p = (uMode == 1) ? vec3(w.x, uCut, -w.y) : vec3(xz.x, w.y, xz.y);
+  cut = 1e5;
+  for (int k = 0; k < 19; k++){
+    vec3 q = p;
+    if (k > 0){
+      if (uMode == 1){ if (k > 14) break; q.y = mix(uYmin, uYmax, (float(k) - 0.5)/14.0); }
+      else { vec2 r = t*w.x + nr*(uSecOff + uDepth*float(k)/18.0); q = vec3(r.x, w.y, r.y); }
+    }
+    float dd = solid(q);
+    if (k == 0) cut = dd; else sil = min(sil, dd);
+  }
   if (uMode == 1){
-    vec3 p = vec3(w.x, uCut, -w.y);
-    cut = solid(p);
-    for (int i = 0; i < 14; i++){
-      float y = mix(uYmin, uYmax, (float(i) + 0.5)/14.0);
-      sil = min(sil, solid(vec3(p.x, y, p.z)));
-    }
-    if (uSink > 0.0 && uPit > 0.0) extra = obj(vec3(p.x, 0.25 - uSink + uLift, p.z)) - uPit;
+    if (uAnyPit > 0){ gPit = 1; extra = obj(p); gPit = 0; }
   } else {
-    vec2 t = vec2(cos(uSecAng), sin(uSecAng)); vec2 nr = vec2(-t.y, t.x);
-    vec2 xz = t*w.x + nr*uSecOff;
-    vec3 p = vec3(xz.x, w.y, xz.y);
-    cut = solid(p);
-    for (int k = 0; k < 18; k++){
-      vec2 q = t*w.x + nr*(uSecOff + uDepth*(float(k) + 1.0)/18.0);
-      sil = min(sil, solid(vec3(q.x, w.y, q.y)));
-    }
     gnd = max(w.y, -(w.y + uBand));
     gnd = max(gnd, -pitD(p));
     if (uFigures > 0.5) fig = min(figure(vec3(w.x - uSecFig.x, w.y, 0.0)), figure(vec3(w.x - uSecFig.y, w.y, 0.0)));
@@ -540,7 +921,7 @@ void main(){
   vec3 ro, rd;
   if (uOrtho > 0.5){ ro = uCamPos + (uCamR*uv.x + uCamU*uv.y)*uZoom; rd = uCamF; }
   else { ro = uCamPos; rd = normalize(uCamF*1.8 + uCamR*uv.x + uCamU*uv.y); }
-  vec3 L = normalize(vec3(-0.55, 0.85, 0.4));
+  vec3 L = uSun;
   float sunI = 0.6, ambI = 1.0;
   float gAlb = 0.86;
   float bgv = gAlb*(sunI*L.y + ambI + 0.12);
@@ -554,6 +935,11 @@ void main(){
     if (t > 700.0) break;
   }
   if (hit && h.y < 0.5 && length((ro + rd*t).xz) > uBound*5.0) hit = false;
+  if (uOut > 0.5){   // renderer data pass: surface kind and depth
+    float idc = hit ? (h.y < 0.5 ? 0.25 : (h.y < 1.5 ? (h.y > 1.2 ? 0.5625 : 0.5) : (h.y < 2.5 ? 0.75 : 1.0))) : 0.0;
+    float dd = hit ? clamp(t/400.0, 0.0, 0.999) : 0.999;
+    gl_FragColor = vec4(idc, floor(dd*255.0)/255.0, fract(dd*255.0), 1.0); return;
+  }
   if (hit){
     vec3 pos = ro + rd*t;
     vec3 n = calcNormal(pos);
@@ -561,7 +947,8 @@ void main(){
     float ao = calcAO(pos, n);
     float dif = clamp(dot(n, L), 0.0, 1.0)*sh;
     float amb = 0.75 + 0.25*n.y;
-    vec3 alb = h.y < 0.5 ? vec3(gAlb) : (h.y < 1.5 ? uCol : vec3(0.4));
+    vec3 alb = h.y < 0.5 ? vec3(gAlb) : (h.y < 1.5 ? (h.y > 1.2 ? uCol2 : uCol) : (h.y < 2.5 ? vec3(0.4) : vec3(0.9)));
+    if (h.y > 0.5 && h.y < 1.5 && ((h.y > 1.05 && h.y < 1.2) || h.y > 1.3)) alb = mix(alb, vec3(0.3, 0.52, 1.0), 0.3);   // the selected form
     float bounce = 0.08*clamp(-n.y, 0.0, 1.0);
     vec3 c = alb*(sunI*dif + ambI*amb*ao + 0.12*ao) + bounce;
     if (uLines > 0.5 && h.y > 0.5 && h.y < 1.5 && n.y > 0.22 && n.y < 0.985){
@@ -621,19 +1008,96 @@ const DEFAULTS = {
   sketch:null, skScale:1, skRoof:'flat', skInR:1,
   twist:0, bend:0, taper:0, shear:0,
   scoop:false, scoopShape:'cyl', scoopDepth:6.5, scoopR:10, scoopAng:0, scoopPos:0,
-  hole:false, holeShape:'circle', holeSize:3, holeX:0, holeZ:0,
+  hole:false, holeShape:'circle', holeSize:3, holeX:0, holeZ:0, holeWall:false,
+  fX:0, fZ:0, fRot:0, sel:0, other:null, rel:'collide', relK:2, cutter:1,
   shell:false, shellT:0.5, topCut:100, windows:false,
   section:'none', sectionAng:0,
   copy:false, copyAng:90, copyX:0, copyY:0, copyZ:0, copyScale:1,
   split:false, splitAng:20, splitShift:3, splitLift:0,
   stack:1, stackScale:0.8, stackRot:0, stackGap:1, stackShift:0,
   blend:0,
-  sink:0, pit:0, lift:0, cols:'off', colSp:4,
-  ortho:true, lines:true, figures:true, quality:'normal'
+  sink:0, pit:0, lift:0, cols:'off', colShape:'square', colSp:4,
+  ortho:true, lines:true, quality:'normal', sunAz:144, sunEl:51, people:3, mix:1, trees:0, treeType:0
 };
 let S = {...DEFAULTS};
 // display settings and colour survive a fresh start
-const keep = () => ({ortho:S.ortho, lines:S.lines, figures:S.figures, quality:S.quality, color:S.color});
+const keep = () => ({ortho:S.ortho, lines:S.lines, quality:S.quality, color:S.color, sunAz:S.sunAz, sunEl:S.sunEl, people:S.people, mix:S.mix, trees:S.trees, treeType:S.treeType,
+  sel:S.sel, other:S.other, rel:S.rel, relK:S.relK, cutter:S.cutter, fX:S.fX, fZ:S.fZ, fRot:S.fRot});
+// ── two forms: S holds the selected form's settings plus the scene; S.other holds the other form ──
+const SCENE_KEYS = ['ortho', 'lines', 'quality', 'sunAz', 'sunEl', 'people', 'mix', 'trees', 'treeType', 'rel', 'relK', 'cutter', 'sel', 'other', 'figures'];
+let PER_KEYS = null;
+const perKeys = () => PER_KEYS || (PER_KEYS = Object.keys(DEFAULTS).filter(k => !SCENE_KEYS.includes(k)));
+const pickForm = s => Object.fromEntries(perKeys().map(k => [k, s[k]]));
+const formCount = () => S.other ? 2 : 1;
+function formAt(k){ return (k === (S.sel || 0)) ? S : {...DEFAULTS, ...S.other, ...Object.fromEntries(SCENE_KEYS.map(q => [q, S[q]]))}; }
+// world <-> form-local (matches the shader: local = rot(a)*(world - pos))
+function toLocal(fs, P){ const a = rad(fs.fRot || 0), c = Math.cos(a), sn = Math.sin(a), x = P[0] - (fs.fX || 0), z = P[2] - (fs.fZ || 0); return [c*x + sn*z, P[1], -sn*x + c*z]; }
+function toWorld(fs, P){ const a = rad(fs.fRot || 0), c = Math.cos(a), sn = Math.sin(a); return [(fs.fX || 0) + c*P[0] - sn*P[2], P[1], (fs.fZ || 0) + sn*P[0] + c*P[2]]; }
+function dirLocal(fs, v){ const a = rad(fs.fRot || 0), c = Math.cos(a), sn = Math.sin(a); return [c*v[0] + sn*v[2], v[1], -sn*v[0] + c*v[2]]; }
+// the scene's extents: both forms, around the origin
+function sceneDerive(){
+  const dS = derive(S);
+  if (!S.other) return dS;
+  let r = 0, W = 0, D = 0, H = 0, stackH = 0, cy = 0;
+  for (let k = 0; k < 2; k++){
+    const fs = formAt(k), d = derive(fs), ext = Math.hypot(d.W, d.D)/2;
+    r = Math.max(r, Math.hypot(fs.fX || 0, fs.fZ || 0) + d.r);
+    W = Math.max(W, 2*(Math.abs(fs.fX || 0) + ext)); D = Math.max(D, 2*(Math.abs(fs.fZ || 0) + ext));
+    H = Math.max(H, d.H + (fs.lift || 0)); stackH = Math.max(stackH, d.stackH); cy = Math.max(cy, d.cy);
+  }
+  return {...dS, r, W, D, H, stackH, cy};
+}
+function formBox(k){            // a form's bounding box in its own coordinates
+  const fs = formAt(k), d = derive(fs), base = (fs.lift || 0) - (fs.sink || 0);
+  const ex = (fs.copy ? Math.hypot(fs.copyX, fs.copyZ) : 0) + (fs.split ? Math.abs(fs.splitShift) : 0);
+  return {fs, d, lo:[-d.W/2 - ex, base, -d.D/2 - ex], hi:[d.W/2 + ex, base + d.H + d.stackH + Math.abs(fs.splitLift || 0) + d.fi.rise, d.D/2 + ex]};
+}
+function hitForm(ro, rd){        // nearest form under a ray: {k, t} or null
+  let best = null;
+  for (let k = 0; k < formCount(); k++){
+    const b = formBox(k), o = toLocal(b.fs, ro), v = dirLocal(b.fs, rd);
+    let t0 = 0, t1 = 1e9;
+    for (let i = 0; i < 3; i++){
+      if (Math.abs(v[i]) < 1e-9){ if (o[i] < b.lo[i] || o[i] > b.hi[i]){ t0 = 1e9; break; } continue; }
+      let a = (b.lo[i] - o[i])/v[i], c = (b.hi[i] - o[i])/v[i]; if (a > c) [a, c] = [c, a];
+      t0 = Math.max(t0, a); t1 = Math.min(t1, c);
+    }
+    if (t0 <= t1 && t0 < 1e8 && (!best || t0 < best.t)) best = {k, t:t0};
+  }
+  return best;
+}
+function selectForm(k){
+  if (!S.other || k === (S.sel || 0)) return;
+  const cur = pickForm(S);
+  S = {...S, ...S.other, other:cur, sel:k};
+  PICK.on = false; PICK.face = null; WPICK.on = false;
+  onChange(true);
+}
+function addForm(dup){
+  if (S.other) return;
+  const cur = pickForm(S), dc = derive(S);
+  const nf = dup ? {...cur} : pickForm({...DEFAULTS, form:'cube', color:S.color});
+  const dn = derive({...DEFAULTS, ...nf});
+  nf.fX = (S.fX || 0) + dc.W/2 + dn.W/2; nf.fZ = S.fZ || 0; nf.fRot = dup ? (S.fRot || 0) : 0;
+  nf.faces = dup ? {...(cur.faces || {})} : FACE0; nf.winFaces = dup ? (cur.winFaces || []).slice() : [];
+  S = {...S, ...nf, other:cur, sel:1, rel:S.rel || 'collide'};
+  PICK.on = false; PICK.face = null; WPICK.on = false;
+  onChange(true); fit();
+}
+function removeForm(){
+  if (!S.other) return;
+  S = {...S, ...S.other, other:null, sel:0};
+  PICK.on = false; PICK.face = null; WPICK.on = false;
+  onChange(true); fit();
+}
+function placeForm(how){       // quick placements of the selected form against the other one
+  if (!S.other) return;
+  const o = formAt((S.sel || 0) === 0 ? 1 : 0), dO = derive(o), dS = derive(S);
+  if (how === 'beside'){ S.fX = (o.fX || 0) + dO.W/2 + dS.W/2; S.fZ = o.fZ || 0; S.lift = o.lift || 0; S.sink = o.sink || 0; }
+  else if (how === 'top'){ S.fX = o.fX || 0; S.fZ = o.fZ || 0; S.sink = 0; S.lift = (o.lift || 0) - (o.sink || 0) + dO.H + dO.stackH; }
+  else { S.fX = o.fX || 0; S.fZ = o.fZ || 0; S.lift = o.lift || 0; S.sink = o.sink || 0; }
+  onChange(true);
+}
 // the presets were designed on the original scooped-gable starting model
 const PRESET_BASE = {form:'gable', width:10, depth:26, height:5, roof:4, scoop:true, windows:true};
 
@@ -643,7 +1107,7 @@ const PRESETS = [
   ['Bowl courtyard', {depth:22, width:14, scoopShape:'sph', scoopDepth:6.5, scoopR:9, hole:true, holeSize:2, windows:false, holeX:0, holeZ:0}],
   ['Sunken pitch', {scoop:false, windows:false, width:16, depth:16, form:'pyramid', height:6, sink:3, pit:3, hole:true, holeShape:'square', holeSize:3.2, holeX:2.5, holeZ:2.5}],
   ['Fault line', {scoop:false, depth:28, split:true, splitAng:28, splitShift:4.5, splitLift:0, windows:true}],
-  ['Stilt plate', {form:'plate', scoop:false, windows:false, width:22, depth:20, height:7, hole:true, holeShape:'square', holeSize:2.6, holeX:-4, holeZ:3, cols:'field', colSp:7, bend:1.2}],
+  ['Stilt plate', {form:'plate', scoop:false, windows:false, width:22, depth:20, height:7, hole:true, holeShape:'square', holeSize:2.6, holeX:-4, holeZ:3, cols:'under', colSp:7, bend:1.2}],
   ['Spiral rings', {form:'ring', scoop:false, windows:false, width:16, ring:4, height:2.4, stack:5, stackScale:0.88, stackRot:0, stackGap:1, stackShift:1.2, section:'half', sectionAng:-30}],
   ['Hollow cut', {form:'box', scoop:false, windows:true, width:14, depth:10, height:9, shell:true, shellT:0.45, section:'half', sectionAng:10, topCut:100}],
   ['Twisted slab', {form:'box', scoop:false, windows:false, width:14, depth:6, height:30, twist:110, round:1}],
@@ -653,6 +1117,17 @@ const PRESETS = [
 // ───────────────────────────── UI schema ─────────────────────────────
 const isForm = (...f) => s => f.includes(s.form);
 const SECTIONS = [
+  {t:'Relationships', open:true, show:s => !!s.other, items:[
+    {k:'rel', l:'How the two forms meet', type:'seg', opts:[['join','Join'],['soft','Soft'],['cut','Cut'],['intersect','Intersect'],['collide','Collide']]},
+    {type:'relnote'},
+    {k:'relK', l:'Softness', min:0.2, max:8, step:0.1, u:'m', show:s => s.rel === 'soft'},
+    {type:'cutter', show:s => s.rel === 'cut'},
+    {type:'places'},
+    {k:'fX', l:'Position X (selected form)', min:-60, max:60, step:0.1, u:'m'},
+    {k:'fZ', l:'Position Z (selected form)', min:-60, max:60, step:0.1, u:'m'},
+    {k:'fRot', l:'Rotate (selected form)', min:-180, max:180, step:1, u:'°'},
+    {k:'lift', l:'Lift (selected form)', min:0, max:20, step:0.1, u:'m'},
+  ]},
   {t:'Base form', open:true, items:[
     {type:'colors'},
     {type:'basic'},
@@ -679,13 +1154,14 @@ const SECTIONS = [
     {k:'holeSize', l:'Size', min:0.5, max:20, step:0.1, u:'m', dep:'hole'},
     {k:'holeX', l:'Position X', min:-25, max:25, step:0.1, u:'m', dep:'hole'},
     {k:'holeZ', l:'Position Z', min:-25, max:25, step:0.1, u:'m', dep:'hole'},
+    {k:'holeWall', l:'Walls around the void (closes the hollow shell)', type:'toggle', dep:'hole', show:s => s.shell},
     {k:'section', l:'Section cut', type:'seg', opts:[['none','None'],['half','Half']]},
     {k:'sectionAng', l:'Cut angle', min:-180, max:180, step:1, u:'°', show:s=>s.section!=='none'},
     {k:'topCut', l:'Slice height', min:5, max:100, step:1, u:'%'},
   ]},
   {t:'Shell & openings', items:[
     {k:'shell', l:'Hollow shell', type:'toggle'},
-    {k:'shellT', l:'Wall thickness', min:0.15, max:3, step:0.05, u:'m', dep:'shell'},
+    {k:'shellT', l:'Wall thickness', min:0.15, max:3, step:0.05, u:'m', show:s => s.shell || s.windows},
     {type:'note', text:'Pair the shell with a section cut or slice to see inside.', dep:'shell'},
     {k:'windows', l:'Window punctures', type:'toggle'},
     {type:'winplanes', dep:'windows'},
@@ -712,17 +1188,25 @@ const SECTIONS = [
     {k:'stackShift', l:'Level shift', min:-8, max:8, step:0.1, u:'m', show:s=>s.stack>1},
     {k:'blend', l:'Soft blend', min:0, max:6, step:0.1, u:'m'},
   ]},
-  {t:'Ground', items:[
+  {t:'Ground and Columns', items:[
     {k:'sink', l:'Sink into ground', min:0, max:30, step:0.1, u:'m'},
     {k:'pit', l:'Pit margin', min:0, max:10, step:0.1, u:'m', show:s=>s.sink>0},
     {k:'lift', l:'Lift off ground', min:0, max:15, step:0.1, u:'m'},
-    {k:'cols', l:'Columns', type:'seg', opts:[['off','Off'],['under','Under'],['field','Field']]},
+    {k:'cols', l:'Columns', type:'seg', opts:[['off','Off'],['under','On']]},
+    {k:'colShape', l:'Column shape', type:'seg', opts:[['square','Square'],['round','Round'],['h','H shape']], show:s=>s.cols!=='off'},
     {k:'colSp', l:'Column spacing', min:1.5, max:12, step:0.1, u:'m', show:s=>s.cols!=='off'},
+  ]},
+  {t:'Entourage', items:[
+    {k:'people', l:'People', min:0, max:16, step:1},
+    {k:'trees', l:'Trees', min:0, max:12, step:1},
+    {k:'treeType', l:'Tree type', min:0, max:6, step:1, fmt:v => TREE_NAMES[v]},
+    {k:'mix', l:'Shuffle people & trees', min:1, max:60, step:1},
   ]},
   {t:'Display', items:[
     {k:'ortho', l:'Axonometric view', type:'toggle'},
     {k:'lines', l:'Roof cladding lines', type:'toggle'},
-    {k:'figures', l:'Scale figures', type:'toggle'},
+    {k:'sunAz', l:'Sun direction', min:0, max:359, step:1, u:'°'},
+    {k:'sunEl', l:'Sun height', min:5, max:89, step:1, u:'°'},
     {k:'quality', l:'Render quality', type:'seg', opts:[['draft','Draft'],['normal','Normal'],['fine','Fine']]},
   ]},
 ];
@@ -730,6 +1214,7 @@ const SECTIONS = [
 // ───────────────────────────── build panel ─────────────────────────────
 const $ = id => document.getElementById(id);
 const rowsByKey = {};
+const SEC_SHOW = [];
 const ctrlEls = [];
 function fmtVal(it, v){
   if (it.fmt) return it.fmt(v) + (it.u ? ' ' + it.u : '');
@@ -741,6 +1226,7 @@ function buildPanel(){
   SECTIONS.forEach(sec => {
     const det = document.createElement('details');
     if (sec.open) det.open = true;
+    if (sec.show) SEC_SHOW.push([det, sec.show]);
     det.innerHTML = `<summary>${sec.t}</summary>`;
     const body = document.createElement('div'); body.className = 'body';
     sec.items.forEach(it => {
@@ -782,7 +1268,7 @@ function buildPanel(){
           const fi = derive(S).fi, info = PICK.face ? fi.list.find(x => x.id === PICK.face) : null;
           if (PICK.face && !info) PICK.face = null;
           const f = PICK.face;
-          el.querySelector('#pickHint').textContent = !fi.list.length ? 'This form has no flat surfaces to pick. Flat-faced forms: Cube, Pyramid, Prism, Wedge, Vault, Cylinder (top) and sketches.'
+          el.querySelector('#pickHint').textContent = !fi.list.length ? 'This form has no flat surfaces to pick. Flat-faced forms: Cube, Pyramid, Prism, Wedge, Vault, Cylinder (top), the Spiral rings top, the Stilt plate (top and edges) and sketches.'
             : !PICK.on ? 'Tap Pick plane, then tap any flat surface of the model to tilt or twist it.'
             : f ? info.name + ' selected. Drag the sliders; tap another surface to switch.' + (fi.over ? ' Only 6 surfaces can be shaped at once on this form.' : '')
             : 'Tap a flat surface of the model (' + fi.list.length + ' on this form). Dragging still orbits.';
@@ -802,18 +1288,34 @@ function buildPanel(){
         const wb = el.querySelector('button'), wh = el.querySelector('.note');
         wb.onclick = () => {
           if (!WPICK.on){ WPICK.on = true; WPICK.sel = new Set(S.winFaces || []); PICK.on = false; PICK.face = null; }
-          else { WPICK.on = false; S.winFaces = WALLS.filter(k => WPICK.sel.has(k)); }
+          else { WPICK.on = false; const ids = derive(S).fi.list.map(f => f.id); S.winFaces = ids.filter(k => WPICK.sel.has(k)); }
           onChange(true);
         };
         it.sync = () => {
           wb.classList.toggle('on', WPICK.on);
-          const n = WPICK.sel.size, cur = S.winFaces || [];
-          const names = ks => ks.map(k => FACE_INFO[k].name.split(' ')[0]).join(', ');
-          wb.querySelector('span').textContent = WPICK.on ? (n ? `Apply windows to ${n} wall${n > 1 ? 's' : ''}` : 'Done: windows on all walls')
-            : (cur.length ? `Window walls: ${names(cur)}` : 'Select window planes');
-          wh.textContent = WPICK.on ? 'Tap walls in the model to select or deselect them, then tap the button again. Nothing selected means all walls.'
-            : cur.length ? 'Windows only on the selected walls. Tap to change.' : 'Windows go on all walls. Tap to choose specific walls.';
+          const list = derive(S).fi.list, ids = new Set(list.map(f => f.id));
+          const n = [...WPICK.sel].filter(k => ids.has(k)).length, cur = (S.winFaces || []).filter(k => ids.has(k));
+          const names = ks => ks.map(k => list.find(f => f.id === k).name).join(', ');
+          wb.querySelector('span').textContent = WPICK.on ? (n ? `Apply windows to ${n} surface${n > 1 ? 's' : ''}` : 'Done: windows on all walls')
+            : (cur.length ? `Windows on: ${names(cur)}` : 'Select window planes');
+          wh.textContent = !list.length ? 'This form has no flat surfaces to pick; windows go on all sides.'
+            : WPICK.on ? 'Tap flat surfaces in the model (walls, slopes, ends or a flat roof) to select or deselect them, then tap the button again. Nothing selected means all walls.' + (n > 6 ? ' Up to 6 surfaces get windows.' : '')
+            : cur.length ? 'Windows only on the selected surfaces. Tap to change.' : 'Windows go on all walls. Tap to choose specific surfaces.';
         };
+      } else if (it.type === 'relnote'){
+        el = document.createElement('p'); el.className = 'note';
+        it.sync = () => { el.textContent = ({join:'One mass: the two forms fuse together, each keeping its own colour.', soft:'One mass with a rounded, softened seam; each part keeps its own colour.',
+          cut:'One form carves itself out of the other; the cutter shows as a dashed outline.', intersect:'Only the part where both forms overlap is kept.',
+          collide:'Two masses that touch or overlap, each keeping its own colour.'})[S.rel] || ''; };
+      } else if (it.type === 'cutter'){
+        el = document.createElement('div'); el.className = 'row';
+        el.innerHTML = '<div class="rl"><span class="cutlab"></span></div><button class="btn" type="button" style="width:100%">Swap who cuts whom</button>';
+        el.querySelector('button').onclick = () => { S.cutter = S.cutter === 1 ? 0 : 1; onChange(true); };
+        it.sync = () => { el.querySelector('.cutlab').textContent = `Form ${S.cutter === 1 ? 2 : 1} cuts Form ${S.cutter === 1 ? 1 : 2}`; };
+      } else if (it.type === 'places'){
+        el = document.createElement('div'); el.className = 'row';
+        el.innerHTML = '<div class="rl"><span>Place the selected form</span></div><div class="places"><button class="btn" data-p="beside">Beside</button><button class="btn" data-p="top">On top</button><button class="btn" data-p="inside">Centred inside</button></div><p class="note">Or drag the selected form in the 3D view to move it.</p>';
+        el.querySelectorAll('button').forEach(b => b.onclick = () => placeForm(b.dataset.p));
       } else if (it.type === 'presets'){
         el = document.createElement('div');
         el.innerHTML = '<div class="flab">Architectural presets</div><div class="presets" id="presets"></div>';
@@ -856,6 +1358,7 @@ function buildPanel(){
         el = document.createElement('div'); el.className = 'row';
         el.innerHTML = `<div class="rl"><span>${it.l}</span><span></span></div><input type="range" min="${it.min}" max="${it.max}" step="${it.step}">`;
         const inp = el.querySelector('input'), out = el.querySelector('.rl span:last-child');
+        if (it.k === 'taper') inp.dataset.scale = 100;   // taper shows as a percent
         inp.addEventListener('input', () => { S[it.k] = parseFloat(inp.value); out.textContent = fmtVal(it, S[it.k]); interacting(); onChange(false); });
         inp.addEventListener('dblclick', () => { S[it.k] = DEFAULTS[it.k]; onChange(true); });
         it.sync = () => { inp.value = S[it.k]; out.textContent = fmtVal(it, S[it.k]); };
@@ -876,6 +1379,8 @@ function buildPanel(){
 }
 function syncPanel(){
   if (!S.windows && WPICK.on) WPICK.on = false;
+  SEC_SHOW.forEach(([det, fn]) => { det.style.display = fn(S) ? '' : 'none'; });
+  syncForms();
   ctrlEls.forEach(it => {
     if (it.sync) it.sync();
     let vis = true;
@@ -885,6 +1390,18 @@ function syncPanel(){
     if (it.type === 'note') it.el.style.display = vis ? '' : 'none';
   });
   $('tag').innerHTML = recipe();
+}
+function syncForms(){
+  const fb = $('formbar'); if (!fb) return;
+  const col = k => (COLORS.find(c => c[0] === formAt(k).color) || COLORS[0])[1];
+  if (!S.other){
+    fb.innerHTML = `<span class="lab">Form</span><button class="act" data-a="add" title="Add a cube beside this form">+ New form</button><button class="act" data-a="dup" title="Add a copy of this form beside it">Duplicate</button>`;
+  } else {
+    fb.innerHTML = `<span class="lab">Editing</span>` + [0, 1].map(k => `<button class="tab${k === (S.sel || 0) ? ' on' : ''}" data-k="${k}"><i style="background:${col(k)}"></i>Form ${k + 1}</button>`).join('') +
+      `<button class="act" data-a="rm" title="Remove the selected form">Remove</button>`;
+  }
+  fb.querySelectorAll('[data-k]').forEach(b => b.onclick = () => selectForm(+b.dataset.k));
+  fb.querySelectorAll('[data-a]').forEach(b => b.onclick = () => b.dataset.a === 'add' ? addForm(false) : b.dataset.a === 'dup' ? addForm(true) : removeForm());
 }
 function recipe(){
   const name = S.form === 'sketch' ? 'Sketch' : ALL_FORMS().find(f => f[0] === S.form)[1];
@@ -906,8 +1423,8 @@ function recipe(){
   if (S.lift > 0) ops.push('lifted');
   if (S.cols !== 'off') ops.push('columns');
   { const n = Object.values(S.faces || {}).filter(a => a.some(v => v)).length; if (n) ops.push(n > 1 ? n + ' shaped planes' : 'shaped plane'); }
-  if (S.windows) ops.push((S.winShape === 'round' ? 'round' : '') + ' windows' + (S.winFaces && S.winFaces.length ? ' (' + S.winFaces.length + ' wall' + (S.winFaces.length > 1 ? 's' : '') + ')' : ''));
-  return `<b>${name}</b>${ops.join(' · ') || 'primitive'}`;
+  if (S.windows) ops.push((S.winShape === 'round' ? 'round' : '') + ' windows' + (S.winFaces && S.winFaces.length ? ' (' + S.winFaces.length + ' surface' + (S.winFaces.length > 1 ? 's' : '') + ')' : ''));
+  return (S.other ? `<b>Form ${(S.sel || 0) + 1} of 2 · ${({join:'joined', soft:'soft join', cut:'cut', intersect:'intersect', collide:'collide'})[S.rel]}</b>` : '') + `<b>${name}</b>${ops.join(' · ') || 'primitive'}`;
 }
 
 // ───────────────────────────── WebGL ─────────────────────────────
@@ -1012,6 +1529,12 @@ function formFaces(s, W, D){
     add('xp', [[[w, 0, -dd], [w, 0, dd], [w, H, dd], [w, H, -dd]]], [1, 0, 0], {name:'Back wall'});
     add('zp', [[[-w, 0, dd], [w, 0, dd], [w, H, dd]]], [0, 0, 1]); add('zn', [[[-w, 0, -dd], [w, 0, -dd], [w, H, -dd]]], [0, 0, -1]);
   }
+  else if (id === 6) box(H - 0.8, H);   // plate: top and its four edges
+  else if (id === 5){                      // ring: flat top (an annulus)
+    const t = Math.min(s.ring, w*0.95), outer = [], inner = [];
+    for (let i = 0; i < 40; i++){ const a = i/40*Math.PI*2; outer.push([Math.cos(a)*w, H, Math.sin(a)*w]); inner.push([Math.cos(a)*(w - t), H, Math.sin(a)*(w - t)]); }
+    add('top', [outer, inner], [0, 1, 0], {name:'Ring top', extendTop:true});
+  }
   else if (id === 2){                      // cylinder: flat top
     const ring = []; for (let i = 0; i < 32; i++){ const a = i/32*Math.PI*2; ring.push([Math.cos(a)*w, H, Math.sin(a)*dd]); }
     add('top', [ring], [0, 1, 0], {extendTop:true});
@@ -1097,9 +1620,88 @@ function camVectors(d){
   return {F, R, U, T, dir};
 }
 
+// one form's uniforms into slot k of the shader's per-form arrays
+function setFormUniforms(s, k){
+  const d = derive(s);
+  const slot = n => (n === 'uCol' ? (k ? 'uCol2' : 'uCol') : PER_UNI.has(n) ? `${n}_[${k}]` : n);
+  const f1 = (n, v) => gl.uniform1f(L(slot(n)), v), f2 = (n, a, b) => gl.uniform2f(L(slot(n)), a, b), f3 = (n, a, b, c) => gl.uniform3f(L(slot(n)), a, b, c), i1 = (n, v) => gl.uniform1i(L(slot(n)), v);
+  i1('uForm', FORM_ID[s.form]);
+  f3('uSize', d.W, s.height + d.fi.ext, d.D);
+  i1('uFaceN', d.fi.n); i1('uConvex', d.fi.convex ? 1 : 0);
+  if (d.fi.n){ gl.uniform4fv(L(`uFA_[${k*6}]`), d.fi.A); gl.uniform4fv(L(`uFB_[${k*6}]`), d.fi.B); gl.uniform4fv(L(`uFC_[${k*6}]`), d.fi.C); gl.uniform4fv(L(`uFS_[${k*6}]`), d.fi.Sp); }
+  f3('uCol', ...colAlbedo(s.color));
+  i1('uWinRound', s.winShape === 'round' ? 1 : 0); f1('uWinFl', s.winFl);
+  { // roof plane for windows: a tilted top surface lowers the window limit along its slope
+    let rf = [d.H, 0, 0];
+    const tops = d.fi.on ? d.fi.list.filter(f => f.n[1] > 0.7 && d.fi.coefs[f.id]) : [];
+    if (tops.length){
+      const f = tops[0], [ta, tb, , off] = d.fi.coefs[f.id];
+      const c2 = v3.sub(f.c, v3.mul(f.n, off)), N2 = v3.sub(v3.sub(f.n, v3.mul(f.u, ta)), v3.mul(f.v, tb));
+      if (N2[1] > 0.2){ const kx = N2[0]/N2[1], kz = N2[2]/N2[1]; rf = [c2[1] + kx*c2[0] + kz*c2[2], kx, kz]; }
+    }
+    f3('uRoofPl', ...rf);
+  }
+  { const wf = (s.winFaces || []).map(id => d.fi.list.find(f => f.id === id)).filter(Boolean).slice(0, 6);
+    const A = new Float32Array(24), B = new Float32Array(24), U = new Float32Array(24);
+    if (wf.length){
+      wf.forEach((f, i) => {
+        let s0 = 1e9, s1 = -1e9, t0 = 1e9, t1 = -1e9;
+        f.polys.flat().forEach(pt => { const q = v3.sub(pt, f.c), ss = v3.dot(q, f.u), tt = v3.dot(q, f.v);
+          s0 = Math.min(s0, ss); s1 = Math.max(s1, ss); t0 = Math.min(t0, tt); t1 = Math.max(t1, tt); });
+        const c = v3.add(f.c, v3.add(v3.mul(f.u, (s0 + s1)/2), v3.mul(f.v, t0)));
+        const cr = [f.n[1]*f.u[2] - f.n[2]*f.u[1], f.n[2]*f.u[0] - f.n[0]*f.u[2], f.n[0]*f.u[1] - f.n[1]*f.u[0]];
+        const sg = v3.dot(cr, f.v) < 0 ? -1 : 1;       // the shader rebuilds v as cross(n, u)
+        A.set([...c, (s1 - s0)/2], i*4); B.set([...f.n, t1 - t0], i*4); U.set([...v3.mul(f.u, sg), 0], i*4);
+      });
+    } else {                                 // nothing picked: the four outer walls, as before
+      const hw = d.W/2, hd = d.D/2, top = d.H - 0.2;
+      // straight-walled forms: the outer walls are real planes, so depth is measured from them; others keep the old depth rule
+      const flat = [0, 1, 6, 8].includes(FORM_ID[s.form]) && !(s.twist || s.bend || s.taper || s.shear || s.blend || d.fi.on);
+      [[[hw,0,0],[1,0,0],[0,0,-1]], [[-hw,0,0],[-1,0,0],[0,0,1]], [[0,0,hd],[0,0,1],[1,0,0]], [[0,0,-hd],[0,0,-1],[-1,0,0]]].forEach(([c, n, u], i) => {
+        A.set([...c, 1e4], i*4); B.set([...n, top], i*4); U.set([...u, flat ? 0 : 1e4], i*4); });
+    }
+    i1('uWinN', wf.length || 4);
+    gl.uniform4fv(L(`uWA_[${k*6}]`), A); gl.uniform4fv(L(`uWB_[${k*6}]`), B); gl.uniform4fv(L(`uWU_[${k*6}]`), U);
+  }
+
+  f1('uWinK', s.winK); f1('uWinSp', Math.max(s.winSp, (s.winShape === 'round' ? 1.24 : 1.0)*s.winK + 0.3));
+  if (s.form === 'sketch'){
+    const segs = sketchSegs(s.sketch, k);
+    gl.uniform4f(L(`uSkBox_[${k}]`), ...segs.box);
+    f1('uSkScale', s.skScale); f1('uInR', s.skInR*s.skScale); i1('uSkRoof', {flat:0, hip:1, soft:2}[s.skRoof]);
+  }
+  f1('uRoof', s.roof); f1('uRound', s.round); f1('uRing', s.ring); f1('uH', d.H);
+  f1('uTwist', rad(s.twist)); f1('uBend', s.bend*0.01); f1('uTaper', s.taper); f1('uShear', s.shear);
+  f1('uScoopOn', s.scoop?1:0); i1('uScoopShape', s.scoopShape==='cyl'?0:1);
+  f1('uScoopDepth', s.scoopDepth); f1('uScoopR', s.scoopR); f1('uScoopAng', rad(s.scoopAng)); f1('uScoopPos', s.scoopPos);
+  f1('uHoleOn', s.hole?1:0); i1('uHoleShape', {circle:0,square:1,diamond:2}[s.holeShape]); f1('uHoleSize', s.holeSize); f2('uHolePos', s.holeX, s.holeZ); f1('uHoleWall', s.holeWall ? 1 : 0);
+  f1('uShellOn', s.shell?1:0); f1('uShell', s.shellT); f1('uTopCut', s.topCut/100); f1('uWindows', s.windows?1:0);
+  i1('uSection', {none:0,half:1,quarter:2}[s.section]); f1('uSectionAng', rad(s.sectionAng));
+  f1('uCopyOn', s.copy?1:0); f1('uCopyAng', rad(s.copyAng)); f1('uCopyScale', s.copyScale); f3('uCopyOff', s.copyX, s.copyY, s.copyZ);
+  f1('uSplitOn', s.split?1:0); f1('uSplitAng', rad(s.splitAng)); f1('uSplitShift', s.splitShift); f1('uSplitLift', s.splitLift);
+  i1('uStack', s.stack); f1('uStackScale', s.stackScale); f1('uStackRot', rad(s.stackRot)); f1('uStackGap', s.stackGap); f1('uStackShift', s.stackShift);
+  f1('uBlend', s.blend); f1('uSink', s.sink); f1('uPit', s.pit); f1('uLift', s.lift);
+  i1('uCols', s.cols === 'off' ? 0 : 1); i1('uColShape', {square:0, round:1, h:2}[s.colShape] || 0); f1('uColSp', s.colSp); f1('uColTop', s.form==='plate' ? s.height-0.4 : 0.3);
+}
+const PER_UNI = new Set(['uForm','uSize','uRoof','uRound','uRing','uH','uTwist','uBend','uTaper','uShear','uScoopOn','uScoopShape','uScoopDepth','uScoopR','uScoopAng','uScoopPos',
+  'uHoleOn','uHoleShape','uHoleSize','uHolePos','uShellOn','uShell','uTopCut','uWindows','uSection','uSectionAng','uCopyOn','uCopyAng','uCopyScale','uCopyOff',
+  'uSplitOn','uSplitAng','uSplitShift','uSplitLift','uStack','uStackScale','uStackRot','uStackGap','uStackShift','uBlend','uSink','uPit','uLift',
+  'uCols','uColShape','uColSp','uColTop','uFaceN','uConvex','uWinRound','uWinSp','uWinFl','uWinK','uWinN','uRoofPl','uHoleWall','uSkBox','uSkRoof','uSkScale','uInR']);
 function setUniforms(w, h){
-  const s = S, d = derive(s);
-  f2('uRes', w, h); i1('uMode', 0);
+  const s = S, d = sceneDerive();
+  { // scene-level: how many forms, how they meet, where they stand, the ground pit, sketch textures
+    const n = formCount(), fs = [0, 1].map(k => k < n ? formAt(k) : DEFAULTS);
+    i1('uFormN', n); i1('uRel', {join:0, soft:1, cut:2, intersect:3, collide:4}[s.rel] ?? 4); f1('uRelK', s.relK || 2); i1('uCutter', s.cutter === 0 ? 0 : 1);
+    i1('uSel', s.sel || 0); f1('uHL', n > 1 && !NO_HL ? 1 : 0);
+    gl.uniform3fv(L('uFPos_[0]'), new Float32Array([fs[0].fX || 0, 0, fs[0].fZ || 0, fs[1].fX || 0, 0, fs[1].fZ || 0]));
+    gl.uniform1fv(L('uFRot_[0]'), new Float32Array([rad(fs[0].fRot || 0), rad(fs[1].fRot || 0)]));
+    const pits = fs.slice(0, n).filter(f => f.sink > 0 && f.pit > 0);
+    i1('uAnyPit', pits.length ? 1 : 0); f1('uPitMax', Math.max(0, ...pits.map(f => f.pit)));
+    ensureSegTex(); i1('uSegTex', 0); i1('uSegTex2', 1);
+  }
+  f2('uRes', w, h); i1('uMode', 0); f1('uNoGnd', 0); f1('uOut', 0);
+  { const az = rad(s.sunAz ?? 144), el = rad(s.sunEl ?? 51);   // sun: direction round the model, and height above the horizon
+    f3('uSun', Math.cos(el)*Math.cos(az), Math.sin(el), Math.cos(el)*Math.sin(az)); }
   const {F, R, U, T, dir} = camVectors(d);
   if (s.ortho){
     const back = d.r*4 + 150;
@@ -1110,38 +1712,58 @@ function setUniforms(w, h){
     f1('uZoom', 1); f1('uOrtho', 0);
   }
   f3('uCamF', ...F); f3('uCamR', ...R); f3('uCamU', ...U);
-  i1('uForm', FORM_ID[s.form]);
-  f3('uSize', d.W, s.height + d.fi.ext, d.D);
-  i1('uFaceN', d.fi.n); i1('uConvex', d.fi.convex ? 1 : 0);
-  if (d.fi.n){ gl.uniform4fv(L('uFA[0]'), d.fi.A); gl.uniform4fv(L('uFB[0]'), d.fi.B); gl.uniform4fv(L('uFC[0]'), d.fi.C); gl.uniform4fv(L('uFS[0]'), d.fi.Sp); }
-  f3('uCol', ...colAlbedo(s.color));
-  i1('uWinRound', s.winShape === 'round' ? 1 : 0); f1('uWinFl', s.winFl);
-  { const wf = s.winFaces || []; gl.uniform4f(L('uWinMask'), ...WALLS.map(k => (!wf.length || wf.includes(k)) ? 1 : 0)); }
-  f1('uWinK', s.winK); f1('uWinSp', Math.max(s.winSp, (s.winShape === 'round' ? 1.24 : 1.0)*s.winK + 0.3));
-  if (s.form === 'sketch'){
-    const segs = sketchSegs(s.sketch);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, segTex); i1('uSegTex', 0);
-    gl.uniform4f(L('uSkBox'), ...segs.box);
-    f1('uSkScale', s.skScale); f1('uInR', s.skInR*s.skScale); i1('uSkRoof', {flat:0, hip:1, soft:2}[s.skRoof]);
-  } else { if (segTex){ gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, segTex); } i1('uSegTex', 0); }
-  f1('uRoof', s.roof); f1('uRound', s.round); f1('uRing', s.ring); f1('uH', d.H);
-  f1('uTwist', rad(s.twist)); f1('uBend', s.bend*0.01); f1('uTaper', s.taper); f1('uShear', s.shear);
-  f1('uScoopOn', s.scoop?1:0); i1('uScoopShape', s.scoopShape==='cyl'?0:1);
-  f1('uScoopDepth', s.scoopDepth); f1('uScoopR', s.scoopR); f1('uScoopAng', rad(s.scoopAng)); f1('uScoopPos', s.scoopPos);
-  f1('uHoleOn', s.hole?1:0); i1('uHoleShape', {circle:0,square:1,diamond:2}[s.holeShape]); f1('uHoleSize', s.holeSize); f2('uHolePos', s.holeX, s.holeZ);
-  f1('uShellOn', s.shell?1:0); f1('uShell', s.shellT); f1('uTopCut', s.topCut/100); f1('uWindows', s.windows?1:0);
-  i1('uSection', {none:0,half:1,quarter:2}[s.section]); f1('uSectionAng', rad(s.sectionAng));
-  f1('uCopyOn', s.copy?1:0); f1('uCopyAng', rad(s.copyAng)); f1('uCopyScale', s.copyScale); f3('uCopyOff', s.copyX, s.copyY, s.copyZ);
-  f1('uSplitOn', s.split?1:0); f1('uSplitAng', rad(s.splitAng)); f1('uSplitShift', s.splitShift); f1('uSplitLift', s.splitLift);
-  i1('uStack', s.stack); f1('uStackScale', s.stackScale); f1('uStackRot', rad(s.stackRot)); f1('uStackGap', s.stackGap); f1('uStackShift', s.stackShift);
-  f1('uBlend', s.blend); f1('uSink', s.sink); f1('uPit', s.pit); f1('uLift', s.lift);
-  i1('uCols', {off:0,under:1,field:2}[s.cols]); f1('uColSp', s.colSp); f1('uColTop', s.form==='plate' ? s.height-0.4 : 0.3); f1('uField', d.field);
-  f1('uLines', s.lines?1:0); f1('uFigures', s.figures?1:0);
+  for (let k = 0; k < formCount(); k++) setFormUniforms(formAt(k), k);
+  i1('uFour', 3);
+  f1('uLines', s.lines?1:0); f1('uFigures', (s.people ?? 3) > 0 ? 1 : 0);
   f1('uBound', d.r); f1('uBoundY', d.cy);
-  const deformed = s.twist||s.bend||s.taper||s.shear||s.blend;
-  f1('uStepK', (deformed || d.fi.on || (s.form === 'sketch' && s.skRoof !== 'flat')) ? 0.6 : 0.9);
-  const a = Math.max(d.W, d.D)/2*1.1 + 2.5 + (s.sink>0 ? s.pit : 0) + (s.split ? Math.abs(s.splitShift) : 0);
+  const deformed = [0, 1].slice(0, formCount()).some(k => { const q = formAt(k), dq = derive(q); return q.twist||q.bend||q.taper||q.shear||q.blend||dq.fi.on||(q.form === 'sketch' && q.skRoof !== 'flat'); }) || (S.other && S.rel === 'soft');
+  f1('uStepK', deformed ? 0.6 : 0.9);
+  const a = Math.max(d.W, d.D)/2*1.1 + 2.5 + (s.sink>0 ? s.pit : 0) + (s.split ? Math.abs(s.splitShift) : 0);   // (d covers both forms)
   f3('uFig0', a*0.92, 0, a*0.32); f3('uFig1', -a*0.28, 0, a*1.02); f3('uFig2', a*0.6, 0, a*0.8);
+  const en = entLayout(s, d, a);
+  i1('uEntN', en.n); f1('uEntR', en.R);
+  if (en.n) gl.uniform4fv(L('uEnt[0]'), en.data);
+}
+const TREE_NAMES = ['Mixed', 'Round', 'Conifer', 'Cypress', 'Umbrella pine', 'Palm', 'Cluster'];
+// places people and trees around the model; the Shuffle number seeds the layout, poses and tree mix
+let entCache = {key:'', v:null};
+function entLayout(s, d, a){
+  const np = s.people ?? 3, nt = s.trees || 0;
+  const key = [np, nt, s.treeType, s.mix, d.W.toFixed(1), d.D.toFixed(1), a.toFixed(1)].join();
+  if (entCache.key === key) return entCache.v;
+  let seed = (s.mix || 1)*2654435761 >>> 0;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0)/4294967296; };
+  const hx = d.W/2 + 1.2, hz = d.D/2 + 1.2, pts = [], data = new Float32Array(28*4);
+  const TR = [2.2, 2.1, 0.95, 3.1, 2.85, 2.55];          // tree footprint radius per type (matches the shader)
+  // a spot whose footprint clears the model and every item already placed
+  const place = (r0, r1, rad) => {
+    for (let k = 0; k < 120; k++){
+      const ang = rnd()*Math.PI*2, rr = r0 + (r1 - r0)*Math.sqrt(rnd());
+      const x = Math.cos(ang)*rr, z = Math.sin(ang)*rr;
+      if (Math.abs(x) < hx + rad && Math.abs(z) < hz + rad) continue;
+      if (pts.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + rad + 0.15)) continue;
+      return [x, z];
+    }
+    return null;
+  };
+  let n = 0, R = 0;
+  // with Shuffle at 1 the first three people keep the familiar spots next to the model
+  const fixed = [[a*0.92, a*0.32], [-a*0.28, a*1.02], [a*0.6, a*0.8]];
+  for (let i = 0; i < np; i++){
+    const p = (i < 3 && (s.mix || 1) === 1) ? fixed[i] : place(a*0.75, a + 8, 0.65);
+    if (!p) continue;
+    pts.push([p[0], p[1], 0.65]);
+    const pose = Math.floor(rnd()*6), dress = rnd() < 0.5 ? 1 : 0, hair = dress && rnd() < 0.6 ? 1 : 0;
+    data.set([p[0], p[1], rnd()*Math.PI*2, pose + 6*dress + 12*hair + rnd()*0.49], n*4); n++; R = Math.max(R, Math.hypot(...p) + 1);
+  }
+  for (let i = 0; i < nt && n < 28; i++){
+    const type = s.treeType ? s.treeType - 1 : Math.floor(rnd()*6), f = rnd()*0.55, rad = TR[type]*(0.8 + 0.9*f);
+    const p = place(a + 1, a + 20, rad); if (!p) continue;
+    pts.push([p[0], p[1], rad]);
+    data.set([p[0], p[1], rnd()*Math.PI*2, 100 + type + f], n*4); n++; R = Math.max(R, Math.hypot(...p) + rad);
+  }
+  entCache = {key, v:{n, data, R:R + 1}};
+  return entCache.v;
 }
 
 const BUDGET = {draft:2.2e5, normal:6e5, fine:1.5e6};
@@ -1159,9 +1781,9 @@ function render(budget, ignoreDpr){
   drawOverlay();
 }
 function camState(){
-  const d = derive(S), {F, R, U, T, dir} = camVectors(d);
+  const sd = sceneDerive(), d = derive(S), {F, R, U, T, dir} = camVectors(sd);
   let pos, zoom = 1;
-  if (S.ortho){ const back = d.r*4 + 150; pos = [T[0]-F[0]*back, T[1]-F[1]*back, T[2]-F[2]*back]; zoom = cam.dist*0.555; }
+  if (S.ortho){ const back = sd.r*4 + 150; pos = [T[0]-F[0]*back, T[1]-F[1]*back, T[2]-F[2]*back]; zoom = cam.dist*0.555; }
   else pos = [T[0]+dir[0]*cam.dist, T[1]+dir[1]*cam.dist, T[2]+dir[2]*cam.dist];
   return {d, F, R, U, pos, zoom};
 }
@@ -1205,8 +1827,9 @@ function inPolys(polys, f, q){                       // even-odd test in the fac
   return inside;
 }
 function pickSurface(cx, cy){
-  const cs = camState(), {ro, rd} = camRay(cx, cy, cs), oy = S.lift - S.sink;
-  const o = [ro[0], ro[1] - oy, ro[2]];
+  const cs = camState(), r0 = camRay(cx, cy, cs), oy = S.lift - S.sink;
+  const lo = toLocal(S, r0.ro), rd = dirLocal(S, r0.rd);
+  const o = [lo[0], lo[1] - oy, lo[2]];
   let best = null, bt = 1e9;
   cs.d.fi.list.forEach(f => { const den = v3.dot(f.n, rd); if (den >= -1e-4) return;
     const t = v3.dot(v3.sub(f.c, o), f.n)/den; if (t <= 0 || t >= bt) return;
@@ -1218,24 +1841,35 @@ const ov = $('ov'), ox = ov.getContext('2d'); let ovDrawn = false;
 function drawOverlay(){
   const r = ov.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   if (ov.width !== Math.round(r.width*dpr) || ov.height !== Math.round(r.height*dpr)){ ov.width = Math.round(r.width*dpr); ov.height = Math.round(r.height*dpr); }
-  const wkeys = WPICK.on ? WALLS.filter(k => WPICK.sel.has(k)) : [];
+  const wkeys = WPICK.on ? [...WPICK.sel] : [];
   const sface = (!WPICK.on && PICK.on && PICK.face) ? PICK.face : null;
-  if (!wkeys.length && !sface && !ovDrawn) return;
+  const ghost = S.other && S.rel === 'cut';
+  if (!wkeys.length && !sface && !ghost && !ovDrawn) return;
   ox.setTransform(dpr, 0, 0, dpr, 0, 0); ox.clearRect(0, 0, r.width, r.height); ovDrawn = false;
-  if (!wkeys.length && !sface) return;
+  if (!wkeys.length && !sface && !ghost) return;
   ovDrawn = true;
+  if (ghost){                   // the cutter: a dashed outline of its bounding box, since the form itself is carved away
+    const cs0 = camState(), b = formBox(S.cutter === 0 ? 0 : 1);
+    const pj = P => { const v = P.map((p, j) => p - cs0.pos[j]); let x = dot3(v, cs0.R), y = dot3(v, cs0.U);
+      if (S.ortho){ x /= cs0.zoom; y /= cs0.zoom; } else { const z = dot3(v, cs0.F); x *= 1.8/z; y *= 1.8/z; }
+      return [r.width/2 + x*r.height, r.height/2 - y*r.height]; };
+    const C = [0, 1, 2, 3, 4, 5, 6, 7].map(i => toWorld(b.fs, [i & 1 ? b.hi[0] : b.lo[0], i & 2 ? b.hi[1] : b.lo[1], i & 4 ? b.hi[2] : b.lo[2]])).map(pj);
+    ox.setLineDash([6, 5]); ox.lineWidth = 1.4; ox.strokeStyle = 'rgba(40,40,40,.55)'; ox.beginPath();
+    [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]].forEach(([a, c]) => { ox.moveTo(...C[a]); ox.lineTo(...C[c]); });
+    ox.stroke(); ox.setLineDash([]);
+    if (!wkeys.length && !sface) return;
+  }
   const cs = camState(), oy = S.lift - S.sink;
-  const proj = P => { const v = P.map((p, j) => p - cs.pos[j]);
+  const proj = P0 => { const P = toWorld(S, P0), v = P.map((p, j) => p - cs.pos[j]);
     let x = dot3(v, cs.R), y = dot3(v, cs.U);
     if (S.ortho){ x /= cs.zoom; y /= cs.zoom; } else { const z = dot3(v, cs.F); x *= 1.8/z; y *= 1.8/z; }
     return [r.width/2 + x*r.height, r.height/2 - y*r.height]; };
   const paint = (rings, fill, line) => {
     ox.beginPath(); rings.forEach(pts => { pts.forEach(([x, y], j) => j ? ox.lineTo(x, y) : ox.moveTo(x, y)); ox.closePath(); });
     ox.fillStyle = fill; ox.fill('evenodd'); ox.setLineDash([7, 5]); ox.lineWidth = 2; ox.strokeStyle = line; ox.stroke(); ox.setLineDash([]); };
-  if (wkeys.length){            // window walls: bounding-box walls, blue
-    const frames = faceFrames(cs.d);
-    wkeys.forEach(key => { const f = frames[key];
-      paint([[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a, b]) => proj([0, 1, 2].map(k => f.c[k] + f.u[k]*a*f.hu + f.v[k]*b*f.hv)))], 'rgba(54,110,255,.12)', '#366eff'); });
+  if (wkeys.length){            // window surfaces: the form's own flat surfaces, blue
+    wkeys.forEach(key => { const f = cs.d.fi.list.find(x => x.id === key); if (!f) return;
+      paint(f.polys.map(pl => pl.map(p => proj([p[0], p[1] + oy, p[2]]))), 'rgba(54,110,255,.12)', '#366eff'); });
     return;
   }
   const f = cs.d.fi.list.find(x => x.id === sface); if (!f) return;
@@ -1247,6 +1881,7 @@ function drawOverlay(){
 }
 
 // ───────────────────────────── loop & interaction ─────────────────────────────
+let NO_HL = false;
 let dirty = true, hiPending = false, lastInteract = 0, lastT = performance.now(), autorot = false;
 function interacting(){ lastInteract = performance.now(); }
 let moveK = 0.3, lastMoveFrame = 0;
@@ -1264,19 +1899,56 @@ function tick(now){
   dirty = false;
   requestAnimationFrame(tick);
 }
-function onChange(sync){ syncPanel(); dirty = true; }
-function fit(){ cam.dist = derive(S).r*4.2; dirty = true; }
+// undo: up to 2 steps. A burst of changes (e.g. one slider drag) counts as one step.
+const UNDO_MAX = 2, undoStack = [];
+let committed = null, changeOpen = false, commitTimer = 0, undoing = false;
+const snapS = () => JSON.stringify(S);
+function syncUndo(){
+  const b = $('bUndo'); if (!b) return;
+  b.disabled = !undoStack.length; $('uCount').textContent = undoStack.length ? undoStack.length : '';
+}
+function recordChange(){
+  if (undoing) return;
+  if (committed === null) committed = snapS();
+  if (!changeOpen){ undoStack.push(committed); if (undoStack.length > UNDO_MAX) undoStack.shift(); changeOpen = true; }
+  clearTimeout(commitTimer);
+  commitTimer = setTimeout(() => {
+    const now = snapS();
+    if (now === undoStack[undoStack.length - 1]) undoStack.pop();   // nothing actually changed
+    committed = now; changeOpen = false; syncUndo();
+  }, 450);
+  syncUndo();
+}
+function undo(){
+  if (!undoStack.length) return;
+  clearTimeout(commitTimer); changeOpen = false;
+  const prev = undoStack.pop();
+  undoing = true; S = JSON.parse(prev); committed = prev;
+  syncPanel(); dirty = true; undoing = false; syncUndo();
+}
+function onChange(sync){ recordChange(); syncPanel(); dirty = true; }
+function fit(){ cam.dist = sceneDerive().r*4.2; dirty = true; }
 
 const ptrs = new Map(); let pinch0 = 0, dist0 = 0, tapStart = null;
+let FDRAG = null;
+function groundAt(cx, cy, y0){ const cs = camState(), {ro, rd} = camRay(cx, cy, cs); if (Math.abs(rd[1]) < 1e-4) return null; const t = (y0 - ro[1])/rd[1]; return t > 0 ? [ro[0] + rd[0]*t, y0, ro[2] + rd[2]*t] : null; }
 canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
   tapStart = ptrs.size === 1 ? {x:e.clientX, y:e.clientY, t:performance.now(), moved:0} : null;
+  FDRAG = null;
+  if (S.other && ptrs.size === 1 && !PICK.on && !WPICK.on){        // pressing on the selected form drags it
+    const cs = camState(), {ro, rd} = camRay(e.clientX, e.clientY, cs), h = hitForm(ro, rd);
+    if (h && h.k === (S.sel || 0)){ const y0 = (S.lift || 0) - (S.sink || 0), g = groundAt(e.clientX, e.clientY, y0); if (g) FDRAG = {g, x0:S.fX || 0, z0:S.fZ || 0, y0}; }
+  }
   if (ptrs.size === 2){ const [a,b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x-b.x, a.y-b.y); dist0 = cam.dist; } });
 canvas.addEventListener('pointermove', e => {
   if (!ptrs.has(e.pointerId)) return;
   const p = ptrs.get(e.pointerId); const dx = e.clientX - p.x, dy = e.clientY - p.y;
   p.x = e.clientX; p.y = e.clientY;
   if (tapStart) tapStart.moved += Math.abs(dx) + Math.abs(dy);
-  if (ptrs.size === 1){
+  if (FDRAG && ptrs.size === 1 && tapStart && tapStart.moved > 6){
+    const g = groundAt(e.clientX, e.clientY, FDRAG.y0);
+    if (g){ S.fX = +(FDRAG.x0 + g[0] - FDRAG.g[0]).toFixed(2); S.fZ = +(FDRAG.z0 + g[2] - FDRAG.g[2]).toFixed(2); onChange(false); }
+  } else if (ptrs.size === 1 && !FDRAG){
     cam.yaw -= dx*0.008;
     cam.pitch = Math.min(1.5, Math.max(0.04, cam.pitch + dy*0.006));
   } else if (ptrs.size === 2){
@@ -1287,14 +1959,21 @@ canvas.addEventListener('pointermove', e => {
 });
 const endPtr = e => {
   const tap = e.type === 'pointerup' && tapStart && ptrs.size === 1 && tapStart.moved < 8 && performance.now() - tapStart.t < 600;
-  if (tap && WPICK.on){ const k = pickFace(e.clientX, e.clientY, WALLS); if (k){ if (WPICK.sel.has(k)) WPICK.sel.delete(k); else WPICK.sel.add(k); } onChange(true); }
+  if (tap && WPICK.on){ const k = pickSurface(e.clientX, e.clientY); if (k){ if (WPICK.sel.has(k)) WPICK.sel.delete(k); else WPICK.sel.add(k); } onChange(true); }
   else if (tap && PICK.on){ PICK.face = pickSurface(e.clientX, e.clientY); onChange(true); }
+  else if (tap && S.other){ const cs = camState(), {ro, rd} = camRay(e.clientX, e.clientY, cs), h = hitForm(ro, rd); if (h) selectForm(h.k); }
+  if (FDRAG && tapStart && tapStart.moved > 6) onChange(true);
+  FDRAG = null;
   ptrs.delete(e.pointerId); pinch0 = 0; tapStart = null; };
 canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
 canvas.addEventListener('wheel', e => { e.preventDefault(); cam.dist = Math.min(600, Math.max(8, cam.dist*Math.exp(e.deltaY*0.0012))); interacting(); dirty = true; }, {passive:false});
 new ResizeObserver(() => { dirty = true; }).observe(canvas);
 
 $('bRot').onclick = () => { autorot = !autorot; $('bRot').classList.toggle('on', autorot); dirty = true; };
+$('bUndo').onclick = undo;
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !$('sketch').classList.contains('show')){ e.preventDefault(); undo(); }
+});
 $('bFit').onclick = fit;
 $('bReset').onclick = () => { S = {...DEFAULTS, ...keep()}; PICK.face = null; onChange(true); fit(); };
 $('bShot').onclick = () => {
@@ -1321,7 +2000,7 @@ async function savePNG(dataURL, name, btn){
 function enableDL(){
   if (!(window.claude && window.claude.use)) return false;
   window.claude.use('downloads').then(d => { if (!d) return; DL = d;
-    document.querySelectorAll('.dl').forEach(b => b.hidden = false); drawBook(); }).catch(() => {});
+    document.querySelectorAll('.dl').forEach(b => b.hidden = false); drawBook(); drawRBook(); }).catch(() => {});
   return true;
 }
 function stamp(){ const d = new Date(); return d.toISOString().slice(0,16).replace(/[-:T]/g, ''); }
@@ -1335,11 +2014,12 @@ function studyPNG(s, c){
 }
 
 // ───────────────────────────── plan & section drawings
-const DR = {mode:'plan', style:'poche', cut:1.5, secAng:0, secOff:0};
+const DR = {mode:'plan', style:'poche', cut:1.5, secAng:0, secOff:0, ent:true};
 let drawQueued = false;
 function lvl(v){ return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2); }
 function renderDrawing(){
-  const d = derive(S);
+  const d = sceneDerive();
+  NO_HL = true;
   const W = 1600, H = 1100;
   canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H);
   setUniforms(W, H);
@@ -1353,7 +2033,13 @@ function renderDrawing(){
     px = Math.max(d.r*2.1/W, (hi - lo + 6)/H); cx = 0; cy = (lo + hi)/2;
   }
   const ext = Math.max(d.W, d.D)/2 + 2 + (S.sink > 0 ? S.pit : 0);
-  i1('uMode', DR.mode === 'plan' ? 1 : 2);
+  const fac = DR.mode === 'facade';
+  if (fac){                                 // an orthographic elevation, rendered by the model renderer
+    const a = rad(DR.secAng), t = [Math.cos(a), 0, Math.sin(a)], nr = [-t[2], 0, t[0]], back = d.r*2 + 10;
+    i1('uMode', 0); f1('uOrtho', 1); f1('uZoom', px*H); f1('uNoGnd', 1e4); i1('uEntN', 0);
+    f3('uCamPos', t[0]*cx + nr[0]*back, cy, t[2]*cx + nr[2]*back);
+    f3('uCamF', -nr[0], 0, -nr[2]); f3('uCamR', t[0], 0, t[2]); f3('uCamU', 0, 1, 0);
+  } else i1('uMode', DR.mode === 'plan' ? 1 : 2);
   i1('uStyle', {poche:0, inverse:1, line:2}[DR.style]);
   f1('uPx', px); f2('uDrawC', cx, cy);
   f1('uCut', base + DR.cut); f1('uSecAng', rad(DR.secAng)); f1('uSecOff', DR.secOff); f1('uDepth', d.r*2);
@@ -1363,11 +2049,13 @@ function renderDrawing(){
   const oc = document.createElement('canvas'); oc.width = W; oc.height = H;
   const c = oc.getContext('2d');
   c.drawImage(canvas, 0, 0);
+  if (fac) facadeInk(c, W, H, toScrY(cy, px, H), band/px);
+  if (fac && DR.ent) facadeEntourage(c, W, H, d, px, cx, toScrY(cy, px, H));
   const ink = DR.style === 'inverse' ? '#f4f4f4' : '#171717';
   c.fillStyle = ink; c.strokeStyle = ink;
   const toScr = (wx, wy) => [W/2 + (wx - cx)/px, H/2 - (wy - cy)/px];
   c.font = '500 30px "IBM Plex Mono", ui-monospace, monospace';
-  c.fillText(DR.mode === 'plan' ? `PLAN  ${lvl(base + DR.cut)}` : 'SECTION A–A', 56, 76);
+  c.fillText(DR.mode === 'plan' ? `PLAN  ${lvl(base + DR.cut)}` : fac ? `FACADE  ${DR.secAng}°` : 'SECTION A–A', 56, 76);
   c.font = '400 19px "IBM Plex Mono", ui-monospace, monospace';
   c.fillText($('tag').innerText.replace(/\n/, ' — ').toUpperCase(), 56, 108);
   // scale bar
@@ -1393,6 +2081,7 @@ function renderDrawing(){
     });
   } else {
     const [, gy] = toScr(0, 0);
+    if (fac) c.fillStyle = DR.style === 'inverse' ? '#f4f4f4' : '#171717';
     c.font = '400 18px "IBM Plex Mono", ui-monospace, monospace';
     c.fillText('±0.00', 56, gy - 10);
     if (Math.abs(base) > 0.01){ const [, by2] = toScr(0, base); c.fillText(lvl(base), 56, by2 + 24);
@@ -1401,17 +2090,110 @@ function renderDrawing(){
   $('dImg').src = oc.toDataURL('image/png');
   dirty = true;
 }
+const toScrY = (cy, px, H) => H/2 + cy/px;   // screen row of ground level (y = 0)
+// turn the clay render into a drawing: outlines from tone changes, toned faces, hatched ground band
+function facadeInk(c, W, H, gy, bandPx){
+  const im = c.getImageData(0, 0, W, H), a = im.data, L = new Float32Array(W*H);
+  for (let i = 0; i < W*H; i++) L[i] = a[i*4]*0.3 + a[i*4 + 1]*0.59 + a[i*4 + 2]*0.11;
+  const line = DR.style === 'line', inv = DR.style === 'inverse';
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+    const i = y*W + x, o = i*4;
+    let e = 0;
+    if (x > 0 && y > 0 && x < W - 1 && y < H - 1){
+      const gx = L[i + 1] - L[i - 1] + 0.5*(L[i - W + 1] - L[i - W - 1] + L[i + W + 1] - L[i + W - 1]);
+      const gy2 = L[i + W] - L[i - W] + 0.5*(L[i + W - 1] - L[i - W - 1] + L[i + W + 1] - L[i - W + 1]);
+      e = Math.min(1, Math.max(0, (Math.hypot(gx, gy2) - 9)/22));
+    }
+    const below = y > gy + 1;
+    let v = line ? 255 : Math.min(255, L[i]*1.04);           // toned faces, or white paper
+    if (below) v = (y < gy + bandPx && (x + y) % 14 < 2) ? 120 : 255;   // ground band, hatched
+    v = v*(1 - e) + 23*e;                                    // ink outlines
+    if (inv) v = 255 - v*0.92;
+    a[o] = a[o + 1] = a[o + 2] = v; a[o + 3] = 255;
+  }
+  c.putImageData(im, 0, 0);
+  c.fillStyle = inv ? '#f4f4f4' : '#171717'; c.fillRect(0, gy - 1.5, W, 3);
+}
+// entourage on the facade: flat 2D silhouettes, hatched with 45° pencil lines and left see-through
+const ARMS = [[[0.25,1.15],[0.26,0.86]], [[0.28,1.72],[0.33,2.02]], [[0.42,1.58],[0.08,1.78]], null, [[0.4,1.2],[0.2,1.0]], [[0.24,1.15],[0.02,1.26]]];
+function facadeEntourage(c, W, H, d, px, cx, gy){
+  const en = entCache.v; if (!en || !en.n) return;
+  const a = rad(DR.secAng), t = [Math.cos(a), Math.sin(a)], nr = [-t[1], t[0]];
+  const halfW = Math.abs(t[0])*d.W/2 + Math.abs(t[1])*d.D/2;
+  const items = [];
+  for (let i = 0; i < en.n; i++){
+    const x = en.data[i*4], z = en.data[i*4 + 1], code = en.data[i*4 + 3];
+    const u = x*t[0] + z*t[1], depth = x*nr[0] + z*nr[1];
+    if (depth < 0 && Math.abs(u) < halfW) continue;          // hidden behind the building
+    items.push({u, depth, code});
+  }
+  items.sort((p, q) => p.depth - q.depth);
+  const M = document.createElement('canvas'); M.width = W; M.height = H;
+  const m = M.getContext('2d');
+  m.fillStyle = m.strokeStyle = '#000'; m.lineCap = m.lineJoin = 'round';
+  const X = u => W/2 + (u - cx)/px, Y = y => gy - y/px;
+  const line = (x0, y0, x1, y1, w) => { m.lineWidth = w/px; m.beginPath(); m.moveTo(X(x0), Y(y0)); m.lineTo(X(x1), Y(y1)); m.stroke(); };
+  const ell = (x0, y0, rx, ry) => { m.beginPath(); m.ellipse(X(x0), Y(y0), rx/px, ry/px, 0, 0, Math.PI*2); m.fill(); };
+  const poly = pts => { m.beginPath(); pts.forEach(([x, y], k) => k ? m.lineTo(X(x), Y(y)) : m.moveTo(X(x), Y(y))); m.closePath(); m.fill(); };
+  items.forEach(({u, code}) => {
+    if (code > 99){                                          // trees
+      const type = Math.floor(code - 100), k = 0.8 + 0.9*(code - 100 - type);
+      const L = (x0, y0, x1, y1, w) => line(u + x0*k, y0*k, u + x1*k, y1*k, w*k), E = (x0, y0, rx, ry) => ell(u + x0*k, y0*k, rx*k, ry*k);
+      if (type === 0){ L(0, 0, 0, 2.6, 0.3); E(0, 4.2, 2.1, 2.1); }
+      else if (type === 1){ L(0, 0, 0, 1.6, 0.32); poly([[u - 2*k, 1.3*k], [u + 2*k, 1.3*k], [u, 8.5*k]]); }
+      else if (type === 2){ L(0, 0, 0, 1.2, 0.28); E(0, 4.6, 0.85, 4); }
+      else if (type === 3){ L(0, 0, 0, 4.6, 0.4); E(0, 5, 3, 0.9); }
+      else if (type === 4){ L(0, 0, 0.45, 6.6, 0.34); E(0.45, 6.7, 2.3, 0.32); [-1, 1].forEach(sg => L(0.45, 6.7, 0.45 + sg*1.9, 5.7, 0.22)); }
+      else { L(0, 0, 0, 3, 0.32); E(0, 4.4, 1.6, 1.6); E(1.1, 3.4, 1.25, 1.25); E(-1, 3.6, 1.3, 1.3); }
+    } else {                                                 // people
+      const cd = Math.floor(code), k = 0.92 + 0.32*(code - cd), pose = cd % 6, dress = Math.floor(cd/6) % 2, hair = Math.floor(cd/12);
+      const L = (x0, y0, x1, y1, w) => line(u + x0*k, y0*k, u + x1*k, y1*k, w*k);
+      ell(u, 1.62*k, 0.11*k, 0.12*k);
+      L(0, 0.98, 0, 1.38, 0.32);
+      if (dress){ L(-0.07, 0.06, -0.07, 0.6, 0.11); L(0.07, 0.06, 0.07, 0.6, 0.11); poly([[u - 0.27*k, 0.52*k], [u + 0.27*k, 0.52*k], [u + 0.15*k, 0.98*k], [u - 0.15*k, 0.98*k]]); }
+      else { L(-0.09, 0.06, -0.09, 0.92, 0.15); L(0.09, 0.06, 0.09, 0.92, 0.15); }
+      if (hair) L(0.06, 1.68, 0.14, 1.44, 0.08);
+      [-1, 1].forEach(sg => {
+        const arm = ARMS[pose] || (sg > 0 ? ARMS[1] : ARMS[0]);
+        L(sg*0.2, 1.4, sg*arm[0][0], arm[0][1], 0.1); L(sg*arm[0][0], arm[0][1], sg*arm[1][0], arm[1][1], 0.09);
+      });
+    }
+  });
+  const inv = DR.style === 'inverse', ink = inv ? 'rgba(240,240,240,' : 'rgba(30,30,30,';
+  // hatch: 45° pencil lines, kept only inside the silhouettes
+  const Hc = document.createElement('canvas'); Hc.width = W; Hc.height = H;
+  const h = Hc.getContext('2d');
+  h.strokeStyle = ink + '0.62)'; h.lineWidth = 1.3;
+  const gap = 7; h.beginPath();
+  for (let o = -H; o < W; o += gap){ h.moveTo(o, H); h.lineTo(o + H, 0); }
+  h.stroke();
+  h.globalCompositeOperation = 'destination-in'; h.drawImage(M, 0, 0);
+  // outline: the silhouette grown by a pencil width, minus the silhouette itself
+  const O = document.createElement('canvas'); O.width = W; O.height = H;
+  const o = O.getContext('2d');
+  for (let k = 0; k < 8; k++){ const an = k/8*Math.PI*2; o.drawImage(M, Math.cos(an)*1.6, Math.sin(an)*1.6); }
+  o.globalCompositeOperation = 'source-in'; o.fillStyle = ink + '0.9)'; o.fillRect(0, 0, W, H);
+  o.globalCompositeOperation = 'destination-out'; o.drawImage(M, 0, 0);
+  c.drawImage(Hc, 0, 0); c.drawImage(O, 0, 0);
+  NO_HL = false;
+}
 function queueDrawing(){ if (drawQueued) return; drawQueued = true; requestAnimationFrame(() => { drawQueued = false; renderDrawing(); }); }
 function syncDrawingUI(){
-  const d = derive(S);
+  const d = sceneDerive();
   const totalH = d.H + d.stackH;
   $('dMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === DR.mode));
   $('dStyle').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === DR.style));
   $('rCut').style.display = DR.mode === 'plan' ? '' : 'none';
-  $('rAng').style.display = $('rOff').style.display = DR.mode === 'section' ? '' : 'none';
+  $('rAng').style.display = DR.mode !== 'plan' ? '' : 'none';
+  $('rOff').style.display = DR.mode === 'section' ? '' : 'none';
+  $('rEnt').style.display = DR.mode === 'facade' ? '' : 'none';
+  $('dEnt').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === DR.ent));
+  $('lAng').textContent = DR.mode === 'facade' ? 'Facade direction' : 'Section direction';
   const ic = $('iCut'); ic.min = 0.1; ic.max = Math.max(0.5, totalH - 0.1).toFixed(1);
   DR.cut = Math.min(DR.cut, +ic.max); ic.value = DR.cut; $('vCut').textContent = DR.cut.toFixed(1) + ' m';
-  $('iAng').value = DR.secAng; $('vAng').textContent = DR.secAng + '°';
+  const ia = $('iAng'); ia.max = DR.mode === 'facade' ? 359 : 180;   // facades go all the way round
+  if (DR.mode !== 'facade' && DR.secAng > 180) DR.secAng -= 180;       // a section line is the same either way
+  ia.value = DR.secAng; $('vAng').textContent = DR.secAng + '°';
   const io = $('iOff'); const lim = Math.ceil(Math.max(d.W, d.D)/2 + 2); io.min = -lim; io.max = lim;
   DR.secOff = Math.max(-lim, Math.min(lim, DR.secOff)); io.value = DR.secOff; $('vOff').textContent = DR.secOff.toFixed(1) + ' m';
 }
@@ -1424,8 +2206,28 @@ function openDrawing(mode){
 }
 $('bPlan').onclick = () => openDrawing('plan');
 $('bSec').onclick = () => openDrawing('section');
+$('bFac').onclick = () => openDrawing('facade');
+$('cYear').textContent = new Date().getFullYear();
+// tap a slider's value to type an exact number (Enter or tap away to apply, Esc to cancel)
+document.addEventListener('click', e => {
+  const out = e.target.closest('.rl span:last-child'); if (!out || out.querySelector('input')) return;
+  const row = out.closest('.row'), rng = row && row.querySelector('input[type=range]'); if (!rng) return;
+  const k = +(rng.dataset.scale || 1), old = out.textContent;
+  const num = parseFloat(old.replace('−', '-')); if (isNaN(num)) return;
+  const ed = document.createElement('input');
+  ed.type = 'text'; ed.inputMode = 'decimal'; ed.className = 'vedit'; ed.value = num;
+  out.textContent = ''; out.appendChild(ed); ed.focus(); ed.select();
+  let done = false;
+  const finish = apply => { if (done) return; done = true;
+    const v = parseFloat(ed.value.replace(',', '.').replace('−', '-'));
+    out.textContent = old;
+    if (apply && !isNaN(v)){ rng.value = v/k; rng.dispatchEvent(new Event('input', {bubbles:true})); if (typeof onChange === 'function' && row.closest('#controls')) onChange(true); } };
+  ed.addEventListener('keydown', ev => { if (ev.key === 'Enter'){ ev.preventDefault(); finish(true); } else if (ev.key === 'Escape') finish(false); ev.stopPropagation(); });
+  ed.addEventListener('blur', () => finish(true));
+});
 $('dMode').querySelectorAll('button').forEach(b => b.onclick = () => { DR.mode = b.dataset.v; syncDrawingUI(); queueDrawing(); });
 $('dStyle').querySelectorAll('button').forEach(b => b.onclick = () => { DR.style = b.dataset.v; syncDrawingUI(); queueDrawing(); });
+$('dEnt').querySelectorAll('button').forEach(b => b.onclick = () => { DR.ent = b.dataset.v === '1'; syncDrawingUI(); queueDrawing(); });
 $('iCut').addEventListener('input', e => { DR.cut = +e.target.value; $('vCut').textContent = DR.cut.toFixed(1) + ' m'; queueDrawing(); });
 $('iAng').addEventListener('input', e => { DR.secAng = +e.target.value; $('vAng').textContent = DR.secAng + '°'; queueDrawing(); });
 $('iOff').addEventListener('input', e => { DR.secOff = +e.target.value; $('vOff').textContent = DR.secOff.toFixed(1) + ' m'; queueDrawing(); });
@@ -1438,10 +2240,12 @@ $('dmodal').onclick = e => { if (e.target === $('dmodal')) $('dmodal').classList
 const SK = {strokes:[], cur:null, penSeen:false, ppm:10, cw:0, ch:0};
 const skc = $('skc'), skx = skc.getContext('2d');
 const MAX_SEG = 64, SDF_N = 256;
-let segCache = {ref:undefined, box:[0, 0, 1, 1]}, segTex = null;
+let segCache = [{ref:undefined, box:[0, 0, 1, 1]}, {ref:undefined, box:[0, 0, 1, 1]}], segTex = [null, null];
+function ensureSegTex(){ [0, 1].forEach(k => { if (!segTex[k]){ segTex[k] = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, segTex[k]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 0, 0, 255])); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); } gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, segTex[k]); }); }
 function encC(v){ const q = Math.round((Math.max(-64, Math.min(64, v)) + 64)/128*65535); return [q >> 8, q & 255]; }
-function sketchSegs(polys){
-  if (segCache.ref === polys) return segCache;
+function sketchSegs(polys, k){
+  k = k || 0;
+  if (segCache[k].ref === polys) return segCache[k];
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
   (polys || []).forEach(pl => pl.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }));
   if (x1 < x0){ x0 = z0 = -1; x1 = z1 = 1; }
@@ -1452,13 +2256,13 @@ function sketchSegs(polys){
     const d = (polys && polys.length) ? polyDist(polys, gx0 + (i + 0.5)*sx, gz0 + (j + 0.5)*sz) : 5;
     const [hi, lo] = encC(d), k = (j*SDF_N + i)*4; px[k] = hi; px[k + 1] = lo; px[k + 3] = 255;
   }
-  if (!segTex) segTex = gl.createTexture();
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, segTex);
+  if (!segTex[k]) segTex[k] = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, segTex[k]);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SDF_N, SDF_N, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  segCache = {ref:polys, box}; return segCache;
+  segCache[k] = {ref:polys, box}; return segCache[k];
 }
 function polyDist(polys, x, z){
   let d = 1e9, inside = false;
@@ -1666,11 +2470,891 @@ $('bSave').onclick = () => {
   const btn = $('bSave'); btn.classList.add('on'); setTimeout(() => btn.classList.remove('on'), 500);
 };
 
+// ───────────────────────────── Render ─────────────────────────────
+// Keeps the current form, camera and sun. The GPU draws three passes of the same view (lighting, surface ids + depth,
+// depth without windows); the page then paints environment, materials, glass and entourage in the chosen style.
+const RS_KEY = 'concept-sculpt-render-opts';
+const RS = Object.assign({style:'pencil', look:'colour', mat:'concrete'},
+  (() => { try { return JSON.parse(localStorage.getItem(RS_KEY) || '{}'); } catch(e){ return {}; } })());
+const saveRS = () => { try { localStorage.setItem(RS_KEY, JSON.stringify(RS)); } catch(e){} };
+const STYLES = [['pencil','White pencil'], ['misty','Misty grey'], ['sandy','Misty sand'], ['lush','Lush green'], ['pastel','Pastel axon'], ['site','Site axon']];
+if (!STYLES.some(x => x[0] === RS.style)) RS.style = 'pencil';
+
+
+// ── materials typed by name ──
+const MATS = [
+  [/charred|shou sugi|burnt wood|black wood|blackened/, 'charred', [0.11, 0.11, 0.12], 'charred black wood'],
+  [/corten|cor-ten|weathering steel|rust/, 'corten', [0.55, 0.29, 0.15], 'corten steel'],
+  [/terracotta|terra cotta|clay tile/, 'tile', [0.78, 0.45, 0.33], 'terracotta'],
+  [/brick/, 'brick', [0.62, 0.31, 0.23], 'brick'],
+  [/marble/, 'marble', [0.94, 0.93, 0.91], 'marble'],
+  [/stone|granite|limestone|travertine|rock/, 'stone', [0.75, 0.71, 0.63], 'stone'],
+  [/concrete|cement|beton/, 'concrete', [0.7, 0.69, 0.66], 'concrete'],
+  [/timber|wood|cedar|larch|oak|pine|plank|board/, 'boards', [0.64, 0.46, 0.3], 'timber'],
+  [/metal|alumin|steel|zinc|copper|tin|cladding panel/, 'seam', [0.76, 0.78, 0.8], 'metal'],
+  [/plaster|stucco|render|paint|lime/, 'plaster', [0.93, 0.92, 0.89], 'plaster'],
+];
+const CWORDS = {pink:[0.94, 0.72, 0.74], red:[0.74, 0.24, 0.21], black:[0.1, 0.1, 0.11], white:[0.95, 0.95, 0.93], grey:[0.6, 0.6, 0.6], gray:[0.6, 0.6, 0.6],
+  sand:[0.86, 0.78, 0.62], beige:[0.86, 0.8, 0.68], cream:[0.95, 0.91, 0.8], blue:[0.38, 0.53, 0.75], navy:[0.16, 0.2, 0.34], green:[0.4, 0.57, 0.4],
+  olive:[0.5, 0.5, 0.3], yellow:[0.94, 0.82, 0.34], orange:[0.9, 0.54, 0.29], brown:[0.48, 0.34, 0.24], teal:[0.22, 0.45, 0.48], purple:[0.52, 0.4, 0.62],
+  lilac:[0.75, 0.68, 0.85], gold:[0.8, 0.66, 0.3], copper:[0.72, 0.43, 0.28], terracotta:[0.78, 0.45, 0.33]};
+function parseMat(txt){
+  const t = (txt || '').toLowerCase();
+  let m = MATS.find(r => r[0].test(t));
+  const known = !!m;
+  if (!m) m = MATS[MATS.length - 1];
+  let col = m[2].slice(), cname = '';
+  for (const k in CWORDS) if (new RegExp('\\b' + k + '\\b').test(t) && !(m[1] === 'tile' && k === 'terracotta') && !(m[1] === 'seam' && k === 'copper' && false)){
+    col = m[1] === 'plaster' || !known ? CWORDS[k].slice() : col.map((c, i) => c*0.35 + CWORDS[k][i]*0.65); cname = k; break; }
+  if (/\bcopper\b/.test(t) && m[1] === 'seam'){ col = [0.72, 0.43, 0.28]; cname = 'copper'; }
+  if (/\bdark\b/.test(t)) col = col.map(c => c*0.55);
+  if (/\blight\b|\bpale\b/.test(t)) col = col.map(c => 1 - (1 - c)*0.6);
+  const horiz = /horizontal/.test(t);
+  const label = (cname && m[1] !== 'tile' ? cname + ' ' : '') + (m[1] === 'boards' ? (horiz ? 'horizontal ' : 'vertical ') + 'timber' : m[3]);
+  return {pat:m[1], col, horiz, known, label};
+}
+
+// ── noise ──
+let RSEED = 1;
+function hash2(x, y){ let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(RSEED, 1442695041)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0)/4294967296; }
+function vnoise(x, y){
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf*xf*(3 - 2*xf), v = yf*yf*(3 - 2*yf);
+  const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
+  return a + (b - a)*u + (c - a)*v + (a - b - c + d)*u*v;
+}
+function fbm(x, y, o){ let s = 0, a = 0.5, f = 1, n = 0; for (let i = 0; i < (o || 4); i++){ s += a*vnoise(x*f + i*17.3, y*f - i*9.1); n += a; f *= 2.03; a *= 0.5; } return s/n; }
+const mix3 = (a, b, t) => [a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t, a[2] + (b[2] - a[2])*t];
+const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const sstep = (a, b, x) => { const t = clamp01((x - a)/(b - a)); return t*t*(3 - 2*t); };
+const hexRGB = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)/255);
+
+// ── surface pattern of a material at surface coords (u along the wall, v up) ──
+function matCol(m, u, v, px){
+  const b = m.col;
+  let k = 1, c = null;
+  // details smaller than ~2.5 pixels are averaged out, so distant walls don't shimmer
+  const fine = {boards:0.14, brick:0.075, stone:0.42, tile:0.25, seam:0.45, charred:0.15, concrete:0.6, corten:1, marble:1, plaster:1}[m.pat] || 1;
+  if (px && fine < px*2.5){
+    const tone = 0.93 + 0.12*(fbm(u*0.25, v*0.25, 2) - 0.5);
+    const avg = {boards:0.92, brick:0.9, stone:0.95, tile:0.95, seam:0.96, charred:1.15, concrete:0.97}[m.pat] || 1;
+    return [b[0]*avg*tone, b[1]*avg*tone, b[2]*avg*tone];
+  }
+  switch (m.pat){
+    case 'concrete': {
+      k = 0.9 + 0.16*fbm(u*0.5, v*0.5, 3) + 0.05*(vnoise(u*9, v*9) - 0.5);
+      const fu = ((u % 2.4) + 2.4) % 2.4, fv = ((v % 1.2) + 1.2) % 1.2;
+      if (fu < 0.015 || fv < 0.015) k *= 0.86;
+      const hu = ((u % 0.6) + 0.6) % 0.6 - 0.3, hv = ((v % 0.6) + 0.6) % 0.6 - 0.3;
+      if (hu*hu + hv*hv < 0.0006) k *= 0.7;
+      break; }
+    case 'boards': {
+      const a = m.horiz ? v : u, w = 0.14, i = Math.floor(a/w), f = a/w - i;
+      k = 0.82 + 0.32*hash2(i, 7) + 0.08*(vnoise((m.horiz ? u : v)*2.5 + i*3, i*1.7) - 0.5);
+      if (f < 0.07) k *= 0.5;
+      break; }
+    case 'brick': {
+      const row = Math.floor(v/0.075), off = (row & 1)*0.5, cu = u/0.225 + off, col = Math.floor(cu);
+      if ((v/0.075 - row) < 0.14 || (cu - col) < 0.045) c = [0.8, 0.78, 0.74];
+      else k = 0.78 + 0.38*hash2(col, row);
+      break; }
+    case 'stone': {
+      const row = Math.floor(v/0.42), wdt = 0.45 + 0.5*hash2(row, 3), cu = u/wdt + hash2(row, 5)*3, col = Math.floor(cu);
+      if ((v/0.42 - row) < 0.05 || (cu - col) < 0.035) c = b.map(x => x*0.72);
+      else k = 0.84 + 0.26*hash2(col, row) + 0.08*(fbm(u*2, v*2, 2) - 0.5);
+      break; }
+    case 'plaster': k = 0.97 + 0.06*(fbm(u*1.5, v*1.5, 3) - 0.5); break;
+    case 'corten': {
+      k = 0.72 + 0.5*fbm(u*0.7, v*0.7, 4);
+      const fu = ((u % 1) + 1) % 1, fv = ((v % 2.5) + 2.5) % 2.5;
+      if (fu < 0.012 || fv < 0.012) k *= 0.65;
+      break; }
+    case 'seam': {
+      k = 0.92 + 0.08*vnoise(u*0.15, v*0.15);
+      const f = ((u % 0.45) + 0.45) % 0.45;
+      if (f < 0.018) k *= 1.18; else if (f < 0.04) k *= 0.78;
+      break; }
+    case 'marble': {
+      const w = Math.abs(Math.sin((u + v)*1.3 + fbm(u*0.5, v*0.5, 4)*7));
+      c = mix3(b, [0.62, 0.62, 0.64], (1 - sstep(0, 0.1, w))*0.7);
+      break; }
+    case 'tile': {
+      const row = Math.floor(v/0.25), off = (row & 1)*0.5, cu = u/0.6 + off, col = Math.floor(cu);
+      if ((v/0.25 - row) < 0.06 || (cu - col) < 0.02) c = [0.86, 0.8, 0.72];
+      else k = 0.85 + 0.25*hash2(col, row);
+      break; }
+    case 'charred': {
+      const i = Math.floor(u/0.15), f = u/0.15 - i;
+      const cr = Math.abs(vnoise(u*14 + i*5, v*5) - 0.5);
+      k = 1 + (cr < 0.05 ? 1.6 : 0) + 0.4*hash2(i, 2);
+      if (f < 0.06) k *= 0.4;
+      break; }
+  }
+  return c || [b[0]*k, b[1]*k, b[2]*k];
+}
+
+// ── style setup: each style brings its own surroundings ──
+const PAPER = [0.955, 0.948, 0.93];
+const STYLE_CFG = {
+  pencil:{bg:PAPER, island:'rect', T:0.9, line:[0.38, 0.38, 0.38], ctx:0, extraTrees:4, extraPeople:0, haze:0},
+  misty:{bg:[0.86, 0.87, 0.88], island:null, line:null, ctx:'low', extraTrees:10, extraPeople:44, haze:1},
+  sandy:{bg:[0.9, 0.86, 0.79], island:null, line:null, ctx:'low', extraTrees:10, extraPeople:44, haze:1, tone:[1.08, 0.98, 0.82]},
+  lush:{bg:[0.72, 0.84, 0.95], island:null, line:null, ctx:'tall', extraTrees:22, extraPeople:30, haze:0.35},
+  pastel:{bg:[0.985, 0.985, 0.985], island:null, line:null, ctx:0, extraTrees:0, extraPeople:0, haze:0},
+  collage:{bg:[0.99, 0.99, 0.985], island:'round', T:7, line:[0.28, 0.2, 0.18], ctx:'faded', extraTrees:9, extraPeople:12, haze:0},
+  site:{bg:[0.995, 0.995, 0.995], island:'blob', T:1.4, line:[0.3, 0.3, 0.32], ctx:0, extraTrees:30, extraPeople:44, haze:0, cars:22},
+};
+const rgbS = (c, a) => `rgba(${Math.round(clamp01(c[0])*255)},${Math.round(clamp01(c[1])*255)},${Math.round(clamp01(c[2])*255)},${a == null ? 1 : a})`;
+const shade = (c, k) => [c[0]*k, c[1]*k, c[2]*k];
+
+// ── detailed trees (2D, drawn at the base point; units = pixels, up is negative y) ──
+function treeSprite(ctx, type, st, h, rnd, sunX){
+  const pencil = st === 'pencil', misty = st === 'misty' || st === 'sandy', lush = st === 'lush', pastel = st === 'pastel', collage = st === 'collage', site = st === 'site';
+  const leafCols = pencil ? [[0.55, 0.55, 0.53], [0.68, 0.68, 0.66], [0.42, 0.42, 0.41]] : misty ? [[0.16, 0.2, 0.18], [0.22, 0.27, 0.24], [0.12, 0.15, 0.14]]
+    : pastel ? [[0.62, 0.62, 0.62], [0.74, 0.74, 0.74], [0.5, 0.5, 0.5]] : collage ? [[0.42, 0.6, 0.36], [0.55, 0.7, 0.42], [0.35, 0.5, 0.32]]
+    : site ? [[0.36, 0.62, 0.26], [0.5, 0.74, 0.32], [0.26, 0.48, 0.22]] : [[0.3, 0.5, 0.2], [0.46, 0.62, 0.26], [0.2, 0.36, 0.16]];
+  const barkC = pencil ? 'rgba(80,80,80,0.75)' : misty ? 'rgba(25,30,28,0.95)' : pastel ? 'rgba(110,110,110,0.9)' : collage ? 'rgba(80,60,50,0.55)' : 'rgba(78,60,45,1)';
+  const alpha = collage ? 0.5 : pencil ? 0.55 : 1;
+  const leaves = [];                 // [x, y, r] in px
+  const branch = (x, y, ang, len, w, depth) => {
+    const x2 = x + Math.sin(ang)*len, y2 = y - Math.cos(ang)*len;
+    ctx.strokeStyle = barkC; ctx.lineWidth = Math.max(0.6, w); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo((x + x2)/2 + (rnd() - 0.5)*len*0.2, (y + y2)/2, x2, y2); ctx.stroke();
+    if (depth <= 0){ leaves.push([x2, y2, len*1.1]); return; }
+    const n = 2 + (rnd() < 0.45 ? 1 : 0);
+    for (let i = 0; i < n; i++) branch(x2, y2, ang + (i - (n - 1)/2)*(0.5 + rnd()*0.35) + (rnd() - 0.5)*0.3, len*(0.66 + rnd()*0.14), w*0.66, depth - 1);
+    if (depth <= 2 && rnd() < 0.5) leaves.push([x2, y2, len*0.8]);
+  };
+  const dots = (cx, cy, rx, ry, n, size) => {   // leaf mass: many small leaves, lit from the sun side
+    for (let i = 0; i < n; i++){
+      const a = rnd()*6.283, rr = Math.sqrt(rnd());
+      const x = cx + Math.cos(a)*rx*rr, y = cy + Math.sin(a)*ry*rr;
+      const lit = clamp01(0.5 + 0.5*((x - cx)/rx*sunX - (y - cy)/ry*0.6));
+      const c = leafCols[lit > 0.62 ? 1 : lit < 0.3 ? 2 : 0].map(v => v*(0.9 + rnd()*0.2));
+      ctx.fillStyle = rgbS(c, alpha);
+      const sz = size*(0.6 + rnd()*0.8);
+      if (pencil){ ctx.strokeStyle = rgbS(c, 0.5); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(x, y, sz, rnd()*6, rnd()*6 + 3.5); ctx.stroke(); }
+      else if (pastel){ ctx.fillRect(x, y, sz*0.8, sz*0.8); }
+      else { ctx.beginPath(); ctx.ellipse(x, y, sz, sz*(0.7 + rnd()*0.3), rnd()*3, 0, 6.283); ctx.fill(); }
+    }
+  };
+  const ls = Math.max(0.9, h*0.016);       // leaf size
+  const N = Math.min(1800, Math.max(90, Math.round(h*h*0.14)));
+  if (type === 1){                          // conifer: layered boughs
+    ctx.strokeStyle = barkC; ctx.lineWidth = Math.max(1, h*0.025); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -h); ctx.stroke();
+    const tiers = 9;
+    for (let i = 0; i < tiers; i++){
+      const y = -h*0.12 - (h*0.85)*i/tiers, w = h*0.3*(1 - i/tiers) + h*0.03;
+      dots(0, y, w, h*0.06, Math.round(N/tiers*1.2), ls);
+    }
+    return;
+  }
+  if (type === 2){                          // cypress: tall and narrow
+    ctx.strokeStyle = barkC; ctx.lineWidth = Math.max(1, h*0.03); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -h*0.2); ctx.stroke();
+    dots(0, -h*0.55, h*0.12, h*0.42, N, ls*0.9); return;
+  }
+  if (type === 4){                          // palm: curved trunk and fronds
+    const tx = h*0.12;
+    ctx.strokeStyle = barkC; ctx.lineWidth = Math.max(1.2, h*0.035); ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(tx*0.2, -h*0.5, tx, -h*0.86); ctx.stroke();
+    for (let i = 0; i < 11; i++){
+      const a = -Math.PI/2 + (i/10 - 0.5)*3.4 + (rnd() - 0.5)*0.2, L = h*(0.28 + rnd()*0.08);
+      const ex = tx + Math.cos(a)*L, ey = -h*0.86 + Math.sin(a)*L*0.6 + L*0.25;
+      ctx.strokeStyle = rgbS(leafCols[i % 3], alpha); ctx.lineWidth = Math.max(0.8, h*0.012);
+      ctx.beginPath(); ctx.moveTo(tx, -h*0.86); ctx.quadraticCurveTo(tx + Math.cos(a)*L*0.6, -h*0.86 + Math.sin(a)*L*0.6 - L*0.1, ex, ey); ctx.stroke();
+      for (let k = 1; k < 9; k++){ const t = k/9, px = tx + (ex - tx)*t, py = -h*0.86 + (ey + h*0.86)*t - Math.sin(t*3.14)*L*0.12;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(a + 1.2)*L*0.12, py + Math.sin(a + 1.2)*L*0.12 + L*0.05); ctx.stroke(); }
+    }
+    return;
+  }
+  if (type === 3){                          // umbrella pine: tall bare trunk, flat canopy
+    branch(0, 0, (rnd() - 0.5)*0.15, h*0.45, h*0.035, 0);
+    const top = leaves.pop();
+    for (let i = 0; i < 4; i++) branch(top[0], top[1], (i - 1.5)*0.45, h*0.18, h*0.02, 1);
+    leaves.forEach(([x, y]) => dots(x, y - h*0.03, h*0.16, h*0.07, Math.round(N/leaves.length*1.3), ls));
+    return;
+  }
+  if (type === 5){                          // cluster: low multi-stem bush tree
+    for (let i = 0; i < 3; i++) branch((i - 1)*h*0.05, 0, (i - 1)*0.35, h*0.22, h*0.025, 2);
+    leaves.forEach(([x, y, r]) => dots(x, y, r*1.3, r*1.0, Math.round(N/leaves.length), ls));
+    return;
+  }
+  // 0 round deciduous: real branching with leaf clusters at the twigs
+  branch(0, 0, (rnd() - 0.5)*0.1, h*0.3, h*0.04, 3);
+  const nl = leaves.length || 1;
+  dots(0, -h*0.62, h*0.3, h*0.26, Math.round(N*0.35), ls*1.1);       // the crown's mass
+  leaves.forEach(([x, y, r]) => dots(x, y, r*1.45, r*1.15, Math.round(N*0.65/nl), ls));
+}
+
+// ── detailed people (2D). h = height in px; base at (0,0) ──
+const PERSON_POSES = ['stand', 'walk', 'walkb', 'bag', 'armsup', 'head', 'wave', 'hips', 'cross', 'phone', 'child'];
+function personSprite(ctx, pose, st, h, rnd, flip){
+  if (flip){ ctx.scale(-1, 1); }
+  const pencil = st === 'pencil', misty = st === 'misty' || st === 'sandy', pastel = st === 'pastel', collage = st === 'collage', site = st === 'site', lush = st === 'lush';
+  if (pose === 'child') h *= 0.62;
+  const u = h;            // body unit
+  const tops = collage || site ? [[0.91, 0.3, 0.24], [0.95, 0.76, 0.19], [0.25, 0.64, 0.42], [0.23, 0.44, 0.85], [0.94, 0.54, 0.14], [0.95, 0.6, 0.69], [0.98, 0.98, 0.98]]
+    : [[0.22, 0.27, 0.36], [0.8, 0.77, 0.72], [0.58, 0.2, 0.18], [0.9, 0.86, 0.78], [0.32, 0.42, 0.32], [0.86, 0.6, 0.24], [0.55, 0.58, 0.64], [0.12, 0.12, 0.14]];
+  const bots = [[0.16, 0.17, 0.22], [0.3, 0.38, 0.55], [0.82, 0.78, 0.68], [0.1, 0.1, 0.1], [0.5, 0.45, 0.4]];
+  const skins = [[0.82, 0.64, 0.52], [0.58, 0.4, 0.3], [0.93, 0.78, 0.67], [0.72, 0.52, 0.4]];
+  const hairs = [[0.15, 0.1, 0.08], [0.35, 0.24, 0.14], [0.6, 0.45, 0.25], [0.08, 0.08, 0.08], [0.7, 0.7, 0.68]];
+  const pick = a => a[Math.floor(rnd()*a.length)];
+  let top = pick(tops), bot = pick(bots), skin = pick(skins), hair = pick(hairs);
+  const dress = rnd() < 0.35, longHair = rnd() < 0.45, coat = !dress && rnd() < 0.3;
+  if (misty){ top = bot = skin = hair = [0.18, 0.19, 0.2]; }
+  if (pastel){ top = bot = skin = hair = [0.93, 0.93, 0.93]; }
+  if (pencil){ top = bot = skin = hair = [0.98, 0.98, 0.97]; }
+  const ink = pencil ? 'rgba(60,60,60,0.85)' : pastel ? 'rgba(120,120,120,0.55)' : null;
+  const fill = (c, darker) => rgbS(shade(c, darker ? (pastel ? 0.82 : lush ? 0.78 : 0.9) : 1));
+  const poly = (pts, c, darker) => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x*u, -y*u) : ctx.moveTo(x*u, -y*u)); ctx.closePath(); ctx.fillStyle = fill(c, darker); ctx.fill(); if (ink){ ctx.strokeStyle = ink; ctx.lineWidth = Math.max(0.5, u*0.006); ctx.stroke(); } };
+  const limb = (a, b, w, c, darker) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy/l*w/2, ny = dx/l*w/2;
+    poly([[a[0] + nx, a[1] + ny], [b[0] + nx*0.8, b[1] + ny*0.8], [b[0] - nx*0.8, b[1] - ny*0.8], [a[0] - nx, a[1] - ny]], c, darker); };
+  const circ = (x, y, r, c) => { ctx.beginPath(); ctx.ellipse(x*u, -y*u, r*u, r*u*1.12, 0, 0, 6.283); ctx.fillStyle = fill(c); ctx.fill(); if (ink){ ctx.strokeStyle = ink; ctx.lineWidth = Math.max(0.5, u*0.006); ctx.stroke(); } };
+  // legs (walking poses stride)
+  const stride = pose === 'walk' || pose === 'walkb' ? 0.11 : pose === 'bag' ? 0.03 : 0.025;
+  const hipY = 0.52, kneeY = 0.28;
+  const lf = [-0.035 - stride, 0.0], rf = [0.035 + stride*0.7, 0.0];
+  const lk = [-0.035 - stride*0.5, kneeY], rk = [0.035 + stride*0.45, kneeY];
+  const legC = dress ? skin : bot;
+  limb([-0.04, hipY], lk, 0.075, legC, true); limb(lk, lf, 0.06, legC, true);
+  limb([0.04, hipY], rk, 0.078, legC); limb(rk, rf, 0.062, legC);
+  // shoes
+  poly([[lf[0] - 0.02, 0.0], [lf[0] + 0.07, 0.0], [lf[0] + 0.06, 0.03], [lf[0] - 0.02, 0.03]], [0.1, 0.1, 0.1]);
+  poly([[rf[0] - 0.02, 0.0], [rf[0] + 0.07, 0.0], [rf[0] + 0.06, 0.03], [rf[0] - 0.02, 0.03]], [0.1, 0.1, 0.1]);
+  // body: dress, coat or shirt + trousers
+  if (dress) poly([[-0.14, 0.36], [0.15, 0.36], [0.1, 0.62], [0.11, 0.82], [-0.11, 0.82], [-0.1, 0.62]], top);
+  else { poly([[-0.085, 0.5], [0.09, 0.5], [0.1, 0.56], [-0.095, 0.56]], bot);
+    poly(coat ? [[-0.12, 0.4], [0.12, 0.4], [0.115, 0.82], [-0.115, 0.82]] : [[-0.1, 0.52], [0.105, 0.52], [0.115, 0.82], [-0.115, 0.82]], top); }
+  // shading on the far side of the torso
+  poly([[0.03, 0.54], [0.11, 0.54], [0.115, 0.82], [0.05, 0.82]], top, true);
+  // arms per pose: [shoulder, elbow, hand] for left (-) and right (+)
+  const S0 = [-0.115, 0.8], S1 = [0.115, 0.8];
+  const A = {
+    stand:[[-0.14, 0.62], [-0.15, 0.45], [0.14, 0.62], [0.15, 0.45]], walk:[[-0.16, 0.63], [-0.12, 0.47], [0.14, 0.64], [0.19, 0.5]],
+    walkb:[[-0.13, 0.63], [-0.2, 0.5], [0.16, 0.63], [0.12, 0.47]], bag:[[-0.14, 0.62], [-0.15, 0.45], [0.15, 0.63], [0.16, 0.47]],
+    armsup:[[-0.2, 0.98], [-0.24, 1.16], [0.2, 0.98], [0.24, 1.16]], head:[[-0.24, 0.92], [-0.06, 1.02], [0.24, 0.92], [0.06, 1.02]],
+    wave:[[-0.14, 0.62], [-0.15, 0.45], [0.22, 0.95], [0.26, 1.13]], hips:[[-0.22, 0.66], [-0.11, 0.54], [0.22, 0.66], [0.11, 0.54]],
+    cross:[[-0.13, 0.64], [0.06, 0.68], [0.13, 0.64], [-0.06, 0.7]], phone:[[-0.14, 0.62], [-0.15, 0.45], [0.13, 0.63], [0.03, 0.78]],
+    child:[[-0.14, 0.62], [-0.16, 0.46], [0.14, 0.62], [0.17, 0.46]]}[pose] || [[-0.14, 0.62], [-0.15, 0.45], [0.14, 0.62], [0.15, 0.45]];
+  const armC = coat || rnd() < 0.5 ? top : skin;
+  limb(S0, A[0], 0.06, armC, true); limb(A[0], A[1], 0.05, armC === top && rnd() < 0.5 ? skin : armC, true);
+  limb(S1, A[2], 0.062, armC); limb(A[2], A[3], 0.052, armC);
+  circ(A[1][0], A[1][1], 0.025, skin); circ(A[3][0], A[3][1], 0.025, skin);
+  if (pose === 'bag') poly([[0.13, 0.5], [0.24, 0.5], [0.23, 0.33], [0.12, 0.33]], [0.4, 0.28, 0.2]);
+  if (pose === 'phone') poly([[0.0, 0.78], [0.04, 0.78], [0.04, 0.84], [0.0, 0.84]], [0.1, 0.1, 0.12]);
+  // neck, head, hair
+  limb([0, 0.82], [0, 0.87], 0.05, skin);
+  circ(0, 0.93, 0.065, skin);
+  if (longHair) poly([[-0.07, 0.97], [0.07, 0.97], [0.075, 0.82], [-0.075, 0.82]], hair, true);
+  ctx.beginPath(); ctx.ellipse(0, -0.955*u, 0.068*u, 0.045*u, 0, Math.PI, 0); ctx.fillStyle = fill(hair); ctx.fill();
+  if (site){ /* tiny: the shapes above already read as a figure */ }
+}
+
+// ── the compositor ──
+async function composeRender(opt, W, H, B, D1, D2, C, progress){
+  const st = opt.style, cfg = STYLE_CFG[st] || STYLE_CFG.pencil;
+  const pencil = st === 'pencil', misty = st === 'misty' || st === 'sandy', lush = st === 'lush', pastel = st === 'pastel', collage = st === 'collage', site = st === 'site';
+  RSEED = 1 + (S.mix || 1)*7 + Object.keys(STYLE_CFG).indexOf(st)*131;
+  const d = sceneDerive(), r0 = d.r;
+  const N = W*H, out = new Uint8ClampedArray(N*4);
+  const cls = new Uint8Array(N), FI = new Uint8Array(N), Z = new Float32Array(N), T2 = new Float32Array(N), LUM = new Float32Array(N), NR = new Int8Array(N*3);
+  const sun = C.sun, el = Math.asin(sun[1])*180/Math.PI, warm = clamp01((32 - el)/26);
+  const sunTint = mix3([1.02, 1, 0.97], [1, 0.84, 0.64], warm), ambTint = [0.84, 0.86, 0.92];
+  const mat = opt.look === 'material' ? parseMat(opt.mat) : null;
+  const mcols = [0, 1].map(k => hexRGB((COLORS.find(c => c[0] === formAt(Math.min(k, formCount() - 1)).color) || COLORS[0])[1]));
+  const thr = Math.max(0.12, 0.45*(S.shellT || 0.5));
+  const en = entCache.v || {n:0, data:[], R:0};
+  const keepR = Math.max(d.W, d.D)/2;
+  const siteR = Math.max(keepR + 8, (en.R || 0) + 3, r0*1.15);
+  const bg = cfg.bg;
+  // ray for a pixel
+  const ray = (x, y) => {
+    const ux = (x + 0.5 - W/2)/H, uy = (H/2 - (y + 0.5))/H;
+    if (C.ortho) return [[C.pos[0] + (C.R[0]*ux + C.U[0]*uy)*C.zoom, C.pos[1] + (C.R[1]*ux + C.U[1]*uy)*C.zoom, C.pos[2] + (C.R[2]*ux + C.U[2]*uy)*C.zoom], C.F];
+    const v = [C.F[0]*1.8 + C.R[0]*ux + C.U[0]*uy, C.F[1]*1.8 + C.R[1]*ux + C.U[1]*uy, C.F[2]*1.8 + C.R[2]*ux + C.U[2]*uy], l = Math.hypot(...v);
+    return [C.pos, [v[0]/l, v[1]/l, v[2]/l]];
+  };
+  // the site island (plinth / earth block / cut-out site)
+  const islandD = (x, z) => {
+    if (cfg.island === 'rect') return Math.max(Math.abs(x) - (d.W/2 + 7), Math.abs(z) - (d.D/2 + 7));
+    const a = Math.atan2(z, x), R = cfg.island === 'round' ? siteR*(1 + 0.05*Math.sin(2*a + 1)) : siteR*0.95*(1 + 0.13*Math.sin(3*a + 0.7) + 0.07*Math.sin(5*a + 2.1));
+    return Math.hypot(x, z) - R;
+  };
+  // pass 1: classify
+  for (let y = 0; y < H; y++){
+    const gy = H - 1 - y;
+    for (let x = 0; x < W; x++){
+      const i = y*W + x, g = (gy*W + x)*4;
+      const idb = D1[g], t = (D1[g + 1] + D1[g + 2]/255)/255*400;
+      let c = idb < 32 ? 0 : idb < 96 ? 1 : idb < 160 ? 2 : 0;
+      FI[i] = (idb > 136 && idb < 160) ? 1 : 0;
+      Z[i] = c >= 2 ? t : 1e9;
+      LUM[i] = c ? (B[g]*0.3 + B[g + 1]*0.59 + B[g + 2]*0.11)/255 : 1;
+      if (c === 1) Z[i] = 1e9, T2[i] = t;
+      if (c === 2 && D2){ const t2 = (D2[g + 1] + D2[g + 2]/255)/255*400;
+        if (D2[g] > 96 && D2[g] < 160 && t - t2 > thr){ const [ro, rd] = ray(x, y); if (ro[1] + rd[1]*t2 > S.lift - S.sink + 0.5){ c = 5; T2[i] = t2; } } }
+      if (c === 2 || c === 5) T2[i] = c === 5 ? T2[i] : t;
+      cls[i] = c;
+    }
+    if (y % 200 === 199) await progress(0.3 + 0.06*y/H);
+  }
+  B = D1 = D2 = null;
+  // normals of the building from neighbouring depths (glass uses the wall behind it)
+  const P = (x, y, t) => { const [ro, rd] = ray(x, y); return [ro[0] + rd[0]*t, ro[1] + rd[1]*t, ro[2] + rd[2]*t]; };
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++){
+    const i = y*W + x, c = cls[i]; if (c !== 2 && c !== 5) continue;
+    const ok = j => (cls[j] === 2 || cls[j] === 5) && Math.abs(T2[j] - T2[i]) < 0.5;
+    const jx = ok(i + 1) ? 1 : 0, kx = ok(i - 1) ? 1 : 0, jy = ok(i + W) ? 1 : 0, ky = ok(i - W) ? 1 : 0;
+    const a1 = P(x + jx, y, T2[i + jx]), a0 = P(x - kx, y, T2[i - kx]), b1 = P(x, y + jy, T2[i + jy*W]), b0 = P(x, y - ky, T2[i - ky*W]);
+    const ax = [a1[0] - a0[0], a1[1] - a0[1], a1[2] - a0[2]], ay = [b1[0] - b0[0], b1[1] - b0[1], b1[2] - b0[2]];
+    let n = [ay[1]*ax[2] - ay[2]*ax[1], ay[2]*ax[0] - ay[0]*ax[2], ay[0]*ax[1] - ay[1]*ax[0]];
+    const l = Math.hypot(...n) || 1; n = n.map(v => v/l);
+    const rd = ray(x, y)[1]; if (n[0]*rd[0] + n[1]*rd[1] + n[2]*rd[2] > 0) n = n.map(v => -v);
+    NR[i*3] = n[0]*127; NR[i*3 + 1] = n[1]*127; NR[i*3 + 2] = n[2]*127;
+  }
+  await progress(0.42);
+  // paths for the misty plaza
+  const paths = [];
+  if (misty){ for (let k = 0; k < 9; k++){ const a = hash2(k, 3)*Math.PI, o = (hash2(k, 5) - 0.5)*r0*4; paths.push([Math.cos(a), Math.sin(a), o, 0.9 + hash2(k, 7)*1.6]); } }
+  const roadDir = [Math.cos(0.5 + hash2(1, 1)), Math.sin(0.5 + hash2(1, 1))], roadOff = siteR*0.72;
+  const fogD = Math.max(60, r0*(misty ? 3.2 : 9));
+  // colours
+  const groundAt = (x, z, dist, sf) => {
+    let c;
+    const ad = Math.hypot(x, z);
+    if (pencil){ c = [0.968, 0.963, 0.952]; if ((((x % 2) + 2) % 2 < 0.03 || ((z % 2) + 2) % 2 < 0.03) && ad < keepR + 5) c = [0.92, 0.915, 0.9]; }
+    else if (misty){
+      c = [0.6, 0.61, 0.62].map(v => v*(0.9 + 0.18*fbm(x*0.02, z*0.02, 3)));
+      for (const p of paths){ if (Math.abs(x*p[1] - z*p[0] - p[2]) < p[3]){ c = [0.82, 0.83, 0.83]; break; } }
+      const slab = Math.abs(((x*0.7 + z*0.3) % 23 + 23) % 23); if (slab < 0.15) c = shade(c, 0.85);
+    } else if (lush){
+      const plaza = ad < keepR + 6;
+      if (plaza){ c = [0.86, 0.84, 0.8]; if (((x % 1.2) + 1.2) % 1.2 < 0.04 || ((z % 1.2) + 1.2) % 1.2 < 0.04) c = shade(c, 0.9); }
+      else { c = mix3([0.38, 0.55, 0.22], [0.52, 0.64, 0.28], fbm(x*0.05, z*0.05, 3)); c = shade(c, 0.88 + 0.24*vnoise(x*6, z*6));
+        if (Math.abs(((Math.atan2(z, x)*3/Math.PI) % 1 + 1) % 1 - 0.5) < 0.04*12/Math.max(ad, 12)) c = [0.84, 0.82, 0.78]; }
+    } else if (pastel){ c = [0.985, 0.985, 0.985]; }
+    else if (collage){ c = ad < keepR + 4 ? [0.88, 0.86, 0.82] : mix3([0.6, 0.72, 0.45], [0.7, 0.78, 0.5], fbm(x*0.08, z*0.08, 2)); }
+    else {
+      const rd = Math.abs(x*roadDir[1] - z*roadDir[0] - roadOff);
+      if (rd < 4){ c = [0.8, 0.8, 0.8]; if (rd < 0.12 && ((x*roadDir[0] + z*roadDir[1]) % 4 + 4) % 4 < 2) c = [1, 1, 1]; }
+      else if (ad < keepR + 12){ const cx = Math.floor(x/1.6), cz = Math.floor(z/1.6), hsh = hash2(cx, cz);
+        c = hsh < 0.18 ? [0.99, 0.88, 0.5] : hsh < 0.3 ? [0.97, 0.74, 0.72] : hsh < 0.4 ? [0.72, 0.9, 0.78] : [0.95, 0.94, 0.92]; }
+      else c = mix3([0.5, 0.74, 0.36], [0.6, 0.8, 0.42], fbm(x*0.06, z*0.06, 2));
+    }
+    // shadows
+    const sh = pastel ? [0.84, 0.84, 0.87] : pencil ? [0.8, 0.79, 0.77] : misty ? [0.55, 0.57, 0.62] : collage ? [0.72, 0.7, 0.72] : site ? [0.72, 0.72, 0.8] : [0.55, 0.58, 0.68];
+    const t = pastel || pencil ? sstep(0, 1, sf) : sf;
+    c = [c[0]*(sh[0] + (1 - sh[0])*t), c[1]*(sh[1] + (1 - sh[1])*t), c[2]*(sh[2] + (1 - sh[2])*t)];
+    if (cfg.haze){ const f = 1 - Math.exp(-dist/fogD); c = mix3(c, bg, f*cfg.haze); }
+    if (pastel || pencil){ const f = sstep(r0*2.2, r0*5, ad); c = mix3(c, bg, f); }
+    return c;
+  };
+  const skyAt = (rd) => {
+    if (!misty && !lush) return bg;
+    const e = Math.asin(Math.max(-1, Math.min(1, rd[1]))), az = Math.atan2(rd[2], rd[0]);
+    if (misty){ const seg = Math.floor((az + Math.PI)*50), hgt = 0.01 + 0.035*Math.pow(hash2(seg, 4), 2);
+      const sky = mix3([0.88, 0.89, 0.9], [0.8, 0.82, 0.84], clamp01(e*3)); return e < hgt ? mix3([0.76, 0.78, 0.8], sky, 0.55) : sky; }
+    let c = mix3([0.86, 0.9, 0.94], [0.45, 0.66, 0.9], Math.pow(sstep(-0.02, 0.5, e), 0.7));
+    const q0 = rd[0]/(rd[1] + 0.12), q1 = rd[2]/(rd[1] + 0.12);
+    c = mix3(c, [1, 0.99, 0.97], sstep(0.52, 0.8, fbm(q0*0.9 + 3, q1*0.9, 5))*0.9*sstep(0, 0.08, e));
+    return c;
+  };
+  const GLASS = {pencil:[0.8, 0.83, 0.85], misty:[0.3, 0.32, 0.34], sandy:[0.3, 0.32, 0.34], lush:[0.25, 0.28, 0.3], pastel:[0.86, 0.9, 0.92], collage:[0.62, 0.74, 0.8], site:[0.7, 0.84, 0.9]}[st];
+  const FRAME = {pencil:[0.6, 0.6, 0.6], misty:[0.42, 0.43, 0.44], sandy:[0.42, 0.43, 0.44], lush:[0.24, 0.22, 0.2], pastel:[0.97, 0.97, 0.97], collage:[0.95, 0.94, 0.9], site:[0.35, 0.35, 0.37]}[st];
+  // pass 2: colour
+  for (let y = 0; y < H; y++){
+    for (let x = 0; x < W; x++){
+      const i = y*W + x, c = cls[i], o = i*4;
+      const [ro, rd] = ray(x, y);
+      let col;
+      if (c === 0 || c === 1){
+        // ground (GPU-lit near the model, otherwise the analytic plane)
+        let t = c === 1 ? T2[i] : (rd[1] < -1e-4 ? -ro[1]/rd[1] : -1);
+        if (t < 0) col = skyAt(rd);
+        else {
+          const px = ro[0] + rd[0]*t, py = ro[1] + rd[1]*t, pz = ro[2] + rd[2]*t;
+          const dist = C.ortho ? Math.hypot(px, pz)*0.5 : Math.hypot(px - C.pos[0], py - C.pos[1], pz - C.pos[2]);
+          if (cfg.island && islandD(px, pz) > 0){
+            // outside the site: background, unless this ray meets the island's side
+            col = bg;
+            for (let s = 1; s <= 10; s++){ const yy = -cfg.T*s/10, ts = (yy - ro[1])/rd[1], qx = ro[0] + rd[0]*ts, qz = ro[2] + rd[2]*ts;
+              if (islandD(qx, qz) <= 0){
+                const e = 0.05, gx = islandD(qx + e, qz) - islandD(qx - e, qz), gz = islandD(qx, qz + e) - islandD(qx, qz - e), gl2 = Math.hypot(gx, gz) || 1;
+                const li = clamp01(0.55 + 0.45*((gx*sun[0] + gz*sun[2])/gl2));
+                if (collage){ col = shade([0.42, 0.29, 0.27], 0.82 + 0.18*li); if (Math.sin(yy*9 + qx*0.3) > 0.94) col = shade(col, 0.9); }
+                else if (pencil) col = shade([0.93, 0.925, 0.91], 0.85 + 0.15*li);
+                else col = shade([0.88, 0.88, 0.89], 0.86 + 0.14*li);
+                break; } }
+          } else col = groundAt(px, pz, dist, c === 1 ? clamp01((LUM[i] - 0.5)/0.42) : 1);
+          if (py < -0.05 && !(cfg.island && islandD(px, pz) > 0)) col = shade(col, 0.92);
+        }
+      } else {
+        const t = T2[i], px = ro[0] + rd[0]*t, py = ro[1] + rd[1]*t, pz = ro[2] + rd[2]*t;
+        const dist = C.ortho ? Math.hypot(px, pz)*0.5 : Math.hypot(px - C.pos[0], py - C.pos[1], pz - C.pos[2]);
+        const n = [NR[i*3]/127, NR[i*3 + 1]/127, NR[i*3 + 2]/127];
+        const lf = Math.min(1.25, LUM[i]/0.93), tl = clamp01((lf - 0.45)/0.5);
+        const u = Math.abs(n[1]) > 0.7 ? px : (Math.abs(n[0]) > Math.abs(n[2]) ? pz : px), v = Math.abs(n[1]) > 0.7 ? pz : py;
+        if (c === 5){
+          // glass: frame at the opening's edge, mullions, a hint of the room behind
+          let edge = false; for (const j of [i - 2, i + 2, i - 2*W, i + 2*W]) if (j >= 0 && j < N && cls[j] !== 5){ edge = true; break; }
+          const mull = Math.abs((((u + 0.45) % 0.9) + 0.9) % 0.9 - 0.45) < 0.03 || Math.abs((((v - 0.3) % 1.5) + 1.5) % 1.5 - 0.75) < 0.025;
+          if (edge || mull) col = FRAME;
+          else {
+            const cell = hash2(Math.floor(u/1.8), Math.floor(v/3)), dn = rd[0]*n[0] + rd[1]*n[1] + rd[2]*n[2];
+            const fr = 0.25 + 0.6*Math.pow(1 - Math.abs(dn), 3);
+            let room = lush ? (cell < 0.55 ? [0.95, 0.72, 0.42] : [0.35, 0.3, 0.26]) : collage ? (cell < 0.4 ? [0.95, 0.86, 0.7] : [0.5, 0.6, 0.68]) : shade(GLASS, 0.75 + 0.3*cell);
+            if (site && cell < 0.25) room = [0.98, 0.78, 0.42];
+            const refl = lush ? mix3([0.86, 0.9, 0.94], [0.5, 0.68, 0.9], clamp01(-dn)) : GLASS;
+            col = mix3(room, refl, lush ? fr*0.8 : 0.45 + 0.3*fr);
+            const diag = ((x + y) % 60 + 60) % 60 < 6; if (diag && !misty) col = mix3(col, [1, 1, 1], 0.25);
+          }
+        } else {
+          let base;
+          if (mat) base = matCol(mat, u, v, C.ortho ? C.zoom/H : dist/(1.8*H));
+          else base = mcols[FI[i]];
+          const white = base[0] > 0.9 && base[1] > 0.9 && base[2] > 0.9;
+          if (pencil){ base = mix3(base, [0.97, 0.965, 0.955], mat ? 0.3 : 0.4); col = shade(base, 0.8 + 0.2*tl);
+            if (tl < 0.5 && ((x - y) % 7 + 7) % 7 === 0) col = shade(col, 0.93); }
+          else if (misty){ col = shade(mat ? base : mix3(base, [0.78, 0.78, 0.77], 0.6), 0.4 + 0.72*tl);
+            col = mix3(col, [1, 1, 1], 0.4*tl*tl); }   // sunlit faces catch a bright highlight
+          else if (lush){ const l2 = 0.32 + 0.72*lf, tint = mix3(ambTint, sunTint, tl); col = [base[0]*l2*tint[0], base[1]*l2*tint[1], base[2]*l2*tint[2]]; }
+          else if (pastel){ if (white && !mat) base = FI[i] ? [0.93, 0.74, 0.64] : [0.94, 0.86, 0.7]; base = mix3(base, [1, 1, 1], mat ? 0.2 : 0.38); col = shade(base, 0.82 + 0.18*tl); }
+          else if (collage){ col = shade(base, tl > 0.5 ? 1 : 0.86); }
+          else { col = shade(base, 0.78 + 0.22*tl); }
+        }
+        if (cfg.haze){ const f = 1 - Math.exp(-dist/(fogD*1.4)); col = mix3(col, bg, f*cfg.haze*(misty ? 0.45 : 0.8)); }   // main forms stand out of the haze
+      }
+      out[o] = col[0]*255; out[o + 1] = col[1]*255; out[o + 2] = col[2]*255; out[o + 3] = 255;
+    }
+    if (y % 120 === 119) await progress(0.42 + 0.3*y/H);
+  }
+  // pass 3: outlines on the building
+  if (cfg.line){
+    const lc = cfg.line.map(v => v*255);
+    const E = new Uint8Array(N);
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++){
+      const i = y*W + x, c = cls[i]; if (c !== 2 && c !== 5) continue;
+      for (const j of [i + 1, i - 1, i + W, i - W]){
+        const cj = cls[j];
+        if (cj !== 2 && cj !== 5){ E[i] = 1; break; }
+        if (Math.abs(T2[j] - T2[i]) > 0.03*T2[i] + 0.12){ E[i] = 1; break; }
+        if (NR[i*3]*NR[j*3] + NR[i*3 + 1]*NR[j*3 + 1] + NR[i*3 + 2]*NR[j*3 + 2] < 0.88*127*127){ E[i] = 1; break; }
+      }
+    }
+    for (let i = 0; i < N; i++) if (E[i]){ const o = i*4, a = 0.85; out[o] = out[o]*(1 - a) + lc[0]*a; out[o + 1] = out[o + 1]*(1 - a) + lc[1]*a; out[o + 2] = out[o + 2]*(1 - a) + lc[2]*a; }
+  }
+  await progress(0.75);
+  // pass 4: trees, people, cars and context, drawn with a depth test against the building
+  let seed = RSEED*977 + 13;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0)/4294967296; };
+  const proj = (Pp) => {
+    const v = [Pp[0] - C.pos[0], Pp[1] - C.pos[1], Pp[2] - C.pos[2]];
+    if (C.ortho){ const ux = (v[0]*C.R[0] + v[1]*C.R[1] + v[2]*C.R[2])/C.zoom, uy = (v[0]*C.U[0] + v[1]*C.U[1] + v[2]*C.U[2])/C.zoom;
+      return {x:W/2 + ux*H, y:H/2 - uy*H, z:v[0]*C.F[0] + v[1]*C.F[1] + v[2]*C.F[2], s:H/C.zoom}; }
+    const z = v[0]*C.F[0] + v[1]*C.F[1] + v[2]*C.F[2]; if (z < 0.5) return null;
+    const ux = (v[0]*C.R[0] + v[1]*C.R[1] + v[2]*C.R[2])*1.8/z, uy = (v[0]*C.U[0] + v[1]*C.U[1] + v[2]*C.U[2])*1.8/z;
+    return {x:W/2 + ux*H, y:H/2 - uy*H, z:Math.hypot(...v), s:1.8*H/z};
+  };
+  const onSite = (x, z) => !cfg.island || islandD(x, z) < -1.5;
+  const items = [];
+  // entourage from the scene settings
+  for (let k = 0; k < en.n; k++){
+    const x = en.data[k*4], z = en.data[k*4 + 1], code = en.data[k*4 + 3];
+    if (code > 99){ const type = Math.floor(code - 100); items.push({kind:'tree', x, z, type, h:(type === 1 || type === 2 ? 9 : type === 3 ? 7.5 : type === 4 ? 8 : type === 5 ? 5 : 7.5)*(0.8 + 0.9*(code - 100 - type))}); }
+    else { const cd = Math.floor(code), pose = ['walk', 'armsup', 'head', 'wave', 'hips', 'cross'][cd % 6];
+      items.push({kind:'person', x, z, pose:cd % 6 === 0 ? PERSON_POSES[Math.floor(hash2(k, 9)*4)] : pose, h:1.72*(0.92 + 0.32*(code - cd))}); }
+  }
+  // extra trees and people that each style brings
+  const avoid = Math.max(keepR + 3, 6);
+  const placeR = cfg.island ? siteR*1.1 : r0*(misty ? 5 : 3.2);
+  const free = (x, z, rad) => Math.hypot(x, z) > avoid + rad && onSite(x, z) && !items.some(q => Math.hypot(q.x - x, q.z - z) < (q.kind === 'tree' ? 3 : 0.8) + rad);
+  for (let k = 0; k < cfg.extraTrees; k++){
+    for (let tries = 0; tries < 30; tries++){
+      const a = rnd()*6.283, rr = avoid + 4 + rnd()*(placeR - avoid);
+      const x = Math.cos(a)*rr, z = Math.sin(a)*rr; if (!free(x, z, 3)) continue;
+      if (site && Math.abs(x*roadDir[1] - z*roadDir[0] - roadOff) < 6) continue;
+      const type = lush ? [0, 0, 0, 5, 2][Math.floor(rnd()*5)] : misty ? [0, 1, 0][Math.floor(rnd()*3)] : collage ? [0, 2, 5][Math.floor(rnd()*3)] : 0;
+      items.push({kind:'tree', x, z, type, h:(6 + rnd()*5)*(collage ? 1.2 : 1)}); break;
+    }
+  }
+  for (let k = 0; k < cfg.extraPeople; k++){
+    for (let tries = 0; tries < 20; tries++){
+      const a = rnd()*6.283, rr = keepR + 2 + rnd()*(placeR*0.85 - keepR);
+      const x = Math.cos(a)*rr, z = Math.sin(a)*rr; if (!onSite(x, z) || Math.hypot(x, z) < keepR + 1.5) continue;
+      items.push({kind:'person', x, z, pose:PERSON_POSES[Math.floor(rnd()*PERSON_POSES.length)], h:1.72*(0.9 + rnd()*0.2)}); break;
+    }
+  }
+  if (site) for (let k = 0; k < cfg.cars; k++){
+    const s0 = (rnd() - 0.5)*siteR*2.2, x = roadDir[0]*s0 + roadDir[1]*(roadOff + (rnd() < 0.5 ? -1.6 : 1.6)), z = roadDir[1]*s0 - roadDir[0]*(roadOff + (rnd() < 0.5 ? -1.6 : 1.6));
+    if (onSite(x, z) && !items.some(q => q.kind === 'car' && Math.hypot(q.x - x, q.z - z) < 6)) items.push({kind:'car', x, z, col:rnd() < 0.6 ? [0.95, 0.95, 0.94] : [0.1, 0.1, 0.11], fwd:(Math.abs(x*roadDir[1] - z*roadDir[0]) > roadOff) ? 1 : -1});
+  }
+  // context buildings
+  const boxes = [];
+  if (cfg.ctx){
+    const step = cfg.ctx === 'low' ? 30 : 44;
+    for (let bx = -5; bx <= 5; bx++) for (let bz = -5; bz <= 5; bz++){
+      const cx = bx*step + (hash2(bx, bz)*8 - 4), cz = bz*step + (hash2(bz, bx)*8 - 4);
+      const dd2 = Math.hypot(cx, cz); if (dd2 < keepR + (cfg.ctx === 'low' ? 26 : 34)) continue;
+      if (cfg.ctx !== 'low' && hash2(bx + 9, bz) < 0.45) continue;
+      if (!C.ortho){ const vc = [cx - C.pos[0], cz - C.pos[2]], vm = [-C.pos[0], -C.pos[2]], lm = Math.hypot(...vm), lc = Math.hypot(...vc);
+        const ang = Math.acos(Math.max(-1, Math.min(1, (vc[0]*vm[0] + vc[1]*vm[1])/(lc*lm || 1)))); if (lc < lm + 10 && ang < 1.2) continue; }
+      const w = (cfg.ctx === 'low' ? 14 : 16) + 12*hash2(bx*3, bz), dz = (cfg.ctx === 'low' ? 14 : 16) + 12*hash2(bx, bz*3);
+      const h = cfg.ctx === 'low' ? 4 + 10*hash2(bx + 1, bz - 1) : cfg.ctx === 'tall' ? (hash2(bx + 3, bz + 5) > 0.88 ? 36 + 34*hash2(bx - 2, bz + 7) : 6 + 26*Math.pow(hash2(bx + 1, bz - 1), 1.8)) : 10 + 20*hash2(bx + 1, bz - 1);
+      boxes.push({x0:cx - w/2, x1:cx + w/2, z0:cz - dz/2, z1:cz + dz/2, h, t:hash2(bx*7, bz*5)});
+    }
+  }
+  // shadows of everything on the ground first
+  const cvs = document.createElement('canvas'); cvs.width = W; cvs.height = H;
+  const sl = Math.max(0.18, sun[1]), sdx = -sun[0]/sl, sdz = -sun[2]/sl;
+  const shadowL = document.createElement('canvas'); shadowL.width = W; shadowL.height = H;
+  const sctx = shadowL.getContext('2d');
+  const shC = pastel ? 'rgba(40,40,60,0.16)' : pencil ? 'rgba(60,55,45,0.18)' : misty ? 'rgba(20,25,35,0.32)' : site ? 'rgba(40,40,80,0.2)' : collage ? 'rgba(60,50,60,0.18)' : 'rgba(25,35,60,0.33)';
+  const groundPoly = pts => { const pp = pts.map(p => proj([p[0], 0, p[1]])); if (pp.some(q => !q)) return; sctx.beginPath(); pp.forEach((q, k) => k ? sctx.lineTo(q.x, q.y) : sctx.moveTo(q.x, q.y)); sctx.closePath(); sctx.fill(); };
+  sctx.fillStyle = shC;
+  boxes.forEach(b => { const pts = [[b.x0, b.z0], [b.x1, b.z0], [b.x1, b.z1], [b.x0, b.z1]]; const all = pts.concat(pts.map(p => [p[0] + sdx*b.h, p[1] + sdz*b.h]));
+    const pp = all.map(p => proj([p[0], 0, p[1]])).filter(Boolean); if (pp.length < 3) return; const hull = convexHull(pp.map(p => [p.x, p.y]));
+    sctx.beginPath(); hull.forEach((p, k) => k ? sctx.lineTo(p[0], p[1]) : sctx.moveTo(p[0], p[1])); sctx.closePath(); sctx.fill(); });
+  items.forEach(it => {
+    if (it.kind === 'tree'){ const cr = it.h*(it.type === 2 ? 0.12 : it.type === 3 ? 0.4 : 0.3), ch = it.h*0.62, cx = it.x + sdx*ch, cz = it.z + sdz*ch;
+      const pc = proj([cx, 0, cz]), pe = proj([cx + cr, 0, cz]);
+      if (pc && pe){ const rr = Math.max(2, Math.hypot(pe.x - pc.x, pe.y - pc.y)*1.2), gr = sctx.createRadialGradient(pc.x, pc.y, rr*0.2, pc.x, pc.y, rr);
+        const base = shC.replace(/[\d.]+\)$/, ''); gr.addColorStop(0, shC); gr.addColorStop(1, base + '0)'); sctx.fillStyle = gr; }
+      groundPoly([...Array(12)].map((_, k) => { const a = k/12*6.283; return [cx + Math.cos(a)*cr*(1 + Math.abs(sdx)*0.3), cz + Math.sin(a)*cr*(1 + Math.abs(sdz)*0.3)]; }));
+      sctx.fillStyle = shC; groundPoly([[it.x - 0.15, it.z], [it.x + 0.15, it.z], [cx + 0.1, cz], [cx - 0.1, cz]]); }
+    else if (it.kind === 'person'){ groundPoly([[it.x - 0.18, it.z - 0.1], [it.x + 0.18, it.z + 0.1], [it.x + sdx*it.h + 0.12, it.z + sdz*it.h], [it.x + sdx*it.h - 0.12, it.z + sdz*it.h]]); }
+    else if (it.kind === 'car'){ const ca = Math.atan2(roadDir[1], roadDir[0]), cc = Math.cos(ca), cs2 = Math.sin(ca);
+      const fp = [[2.25, 0.9], [2.25, -0.9], [-2.25, -0.9], [-2.25, 0.9]].map(([a, b]) => [it.x + a*cc - b*cs2, it.z + a*cs2 + b*cc]);
+      const all = fp.concat(fp.map(p => [p[0] + sdx*1.3, p[1] + sdz*1.3])).map(p => proj([p[0], 0, p[1]])).filter(Boolean);
+      if (all.length > 3){ const hull = convexHull(all.map(p => [p.x, p.y])); sctx.beginPath(); hull.forEach((p, k) => k ? sctx.lineTo(p[0], p[1]) : sctx.moveTo(p[0], p[1])); sctx.closePath(); sctx.fill(); } }
+  });
+  { const sd = sctx.getImageData(0, 0, W, H).data;
+    for (let i = 0; i < N; i++){ const a = sd[i*4 + 3]; if (!a || cls[i] >= 2) continue; const f = a/255, o = i*4;
+      out[o] = out[o]*(1 - f) + sd[o]*f; out[o + 1] = out[o + 1]*(1 - f) + sd[o + 1]*f; out[o + 2] = out[o + 2]*(1 - f) + sd[o + 2]*f; } }
+  // sprites and boxes back to front
+  const tmp = document.createElement('canvas'), tctx = tmp.getContext('2d', {willReadFrequently:true});
+  let bx0 = 1e9, bx1 = -1e9, by0 = 1e9, by1 = -1e9, bzMax = 0;
+  for (let i = 0; i < N; i++){ const c = cls[i]; if (c !== 2 && c !== 5) continue; const x = i % W, y = (i - x)/W;
+    if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; if (Z[i] > bzMax) bzMax = Z[i]; }
+  let keepOff = false;      // context buildings never paint over the main forms
+  const blit = (ox, oy, w, h, depth, a0) => {
+    if (w < 1 || h < 1) return;
+    const src = tctx.getImageData(0, 0, w, h).data;
+    for (let yy = 0; yy < h; yy++){ const sy = oy + yy; if (sy < 0 || sy >= H) continue;
+      for (let xx = 0; xx < w; xx++){ const sx = ox + xx; if (sx < 0 || sx >= W) continue;
+        const s = (yy*w + xx)*4, a = src[s + 3]; if (!a) continue;
+        const i = sy*W + sx; if (Z[i] < depth) continue;
+        if (keepOff && (cls[i] === 2 || cls[i] === 5)) continue;
+        const f = a/255*(a0 == null ? 1 : a0), o = i*4; out[o] = out[o]*(1 - f) + src[s]*f; out[o + 1] = out[o + 1]*(1 - f) + src[s + 1]*f; out[o + 2] = out[o + 2]*(1 - f) + src[s + 2]*f; } }
+  };
+  const fogAt = z => cfg.haze ? (1 - Math.exp(-z/fogD))*cfg.haze : 0;
+  const sunScreen = (() => { const p0 = proj([0, 0, 0]), p1 = proj([sun[0]*5, sun[1]*5, sun[2]*5]); return p0 && p1 ? Math.sign(p1.x - p0.x) || 1 : 1; })();
+  function drawSprite(it, p){
+    const px = it.h*p.s;
+    if (px < 2) return;
+    const w = Math.ceil(px*(it.kind === 'tree' ? 1.1 : 0.7) + 10), h = Math.ceil(px*(it.kind === 'tree' ? 1.12 : 1.25) + 10);
+    tmp.width = w; tmp.height = h; tctx.clearRect(0, 0, w, h);
+    tctx.save(); tctx.translate(w/2, h - 4);
+    let s2 = Math.floor(hash2(Math.round(it.x*10), Math.round(it.z*10))*1e6) + 7; const r2 = () => { s2 = (s2*16807) % 2147483647; return s2/2147483647; };
+    if (it.kind === 'tree') treeSprite(tctx, it.type, st, px, r2, sunScreen);
+    else personSprite(tctx, it.pose, st, px, r2, r2() < 0.5);
+    tctx.restore();
+    const fg = fogAt(p.z);
+    if (fg > 0.02){ tctx.globalCompositeOperation = 'source-atop'; tctx.fillStyle = rgbS(bg, fg); tctx.fillRect(0, 0, w, h); tctx.globalCompositeOperation = 'source-over'; }
+    blit(Math.round(p.x - w/2), Math.round(p.y - h + 4), w, h, p.z, collage && it.far ? 0.5 : 1);
+  }
+  function drawBox(b, car){
+    const y0 = b.y0 || 0;
+    const cs = [[b.x0, y0, b.z0], [b.x1, y0, b.z0], [b.x1, y0, b.z1], [b.x0, y0, b.z1], [b.x0, y0 + b.h, b.z0], [b.x1, y0 + b.h, b.z0], [b.x1, y0 + b.h, b.z1], [b.x0, y0 + b.h, b.z1]].map(proj);
+    if (cs.some(q => !q)) return;
+    let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9; cs.forEach(q => { minx = Math.min(minx, q.x); maxx = Math.max(maxx, q.x); miny = Math.min(miny, q.y); maxy = Math.max(maxy, q.y); });
+    if (maxx < 0 || minx > W || maxy < 0 || miny > H || maxx - minx > W*3) return;
+    if (!car){   // skip context blocks standing in front of the main forms on screen
+      const near0 = Math.min(...cs.map(q => q.z)), m = 0.03*W;
+      if (bx1 >= bx0 && maxx > bx0 - m && minx < bx1 + m && maxy > by0 - m && miny < by1 + m && near0 < bzMax) return;
+    }
+    const w = Math.ceil(maxx - minx) + 4, h = Math.ceil(maxy - miny) + 4, ox = Math.floor(minx) - 2, oy = Math.floor(miny) - 2;
+    tmp.width = w; tmp.height = h; tctx.clearRect(0, 0, w, h);
+    const faces = [[[0, 1, 5, 4], [0, 0, -1]], [[1, 2, 6, 5], [1, 0, 0]], [[2, 3, 7, 6], [0, 0, 1]], [[3, 0, 4, 7], [-1, 0, 0]], [[4, 5, 6, 7], [0, 1, 0]]];
+    const cen = [(b.x0 + b.x1)/2, y0 + b.h/2, (b.z0 + b.z1)/2];
+    const vdir = C.ortho ? C.F : [cen[0] - C.pos[0], cen[1] - C.pos[1], cen[2] - C.pos[2]];
+    const base = car ? b.col : collage ? [0.93, 0.93, 0.92] : misty ? [0.66, 0.67, 0.68] : lush ? [0.93, 0.88, 0.84].map(v => v*(0.94 + 0.08*b.t)) : [0.86, 0.86, 0.87];
+    faces.forEach(([ix, n]) => {
+      if (n[0]*vdir[0] + n[1]*vdir[1] + n[2]*vdir[2] >= 0) return;
+      const li = Math.max(0, n[0]*sun[0] + n[1]*sun[1] + n[2]*sun[2]);
+      const k = collage && !car ? 0.94 + 0.06*li : 0.62 + 0.42*li;
+      tctx.beginPath(); ix.forEach((q, m) => m ? tctx.lineTo(cs[q].x - ox, cs[q].y - oy) : tctx.moveTo(cs[q].x - ox, cs[q].y - oy)); tctx.closePath();
+      tctx.fillStyle = rgbS(shade(base, k)); tctx.fill();
+      if (!car && n[1] === 0 && lush){   // window grid on the towers
+        const q = ix.map(j => cs[j]);   // 0-1 bottom, 2-3 top (in face order)
+        const nx = Math.max(2, Math.round(Math.hypot(q[1].x - q[0].x, q[1].y - q[0].y)/9)), ny = Math.max(2, Math.round(b.h/3.2));
+        if (nx*ny < 3000){
+          tctx.fillStyle = rgbS(shade([0.45, 0.55, 0.65], 0.75 + 0.3*li), 0.85);
+          const L = (a, c2, t) => [a.x + (c2.x - a.x)*t, a.y + (c2.y - a.y)*t];
+          for (let iy = 0; iy < ny; iy++) for (let ix2 = 0; ix2 < nx; ix2++){
+            const u0 = (ix2 + 0.22)/nx, u1 = (ix2 + 0.78)/nx, v0 = (iy + 0.3)/ny, v1 = (iy + 0.8)/ny;
+            const P4 = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([uu, vv]) => { const bt = L(q[0], q[1], uu), tp = L(q[3], q[2], uu); return [bt[0] + (tp[0] - bt[0])*vv - ox, bt[1] + (tp[1] - bt[1])*vv - oy]; });
+            tctx.beginPath(); P4.forEach((pp, m) => m ? tctx.lineTo(...pp) : tctx.moveTo(...pp)); tctx.closePath(); tctx.fill();
+          }
+        }
+      }
+      if (misty && n[1] === 0){ tctx.save(); tctx.clip(); tctx.strokeStyle = 'rgba(0,0,0,0.06)'; tctx.lineWidth = 1; for (let k2 = -h; k2 < w; k2 += 5){ tctx.beginPath(); tctx.moveTo(k2, 0); tctx.lineTo(k2, h); tctx.stroke(); } tctx.restore(); }
+    });
+    const near = Math.min(...cs.map(q => q.z));
+    const fg = fogAt(near);
+    if (fg > 0.02){ tctx.globalCompositeOperation = 'source-atop'; tctx.fillStyle = rgbS(bg, fg); tctx.fillRect(0, 0, w, h); tctx.globalCompositeOperation = 'source-over'; }
+    if (collage && !car){ tctx.strokeStyle = 'rgba(150,150,150,0.6)'; tctx.lineWidth = 1; tctx.stroke(); }
+    keepOff = !car; blit(ox, oy, w, h, near, collage && !car ? 0.7 : 1); keepOff = false;
+  }
+  // a small car: oriented body with rounded-in shoulders, glass cabin, wheels and lights
+  function drawCar(it){
+    const ca = Math.atan2(roadDir[1], roadDir[0]) + (it.fwd < 0 ? Math.PI : 0), cc = Math.cos(ca), cs2 = Math.sin(ca);
+    const W3 = (a, y, b) => [it.x + a*cc - b*cs2, y, it.z + a*cs2 + b*cc];
+    const pts = []; const faces = [];
+    // prism from a side profile (a along the car, y up), extruded across b = ±hw
+    const prism = (prof, hw, col, glassFaces) => {
+      const n = prof.length, base = pts.length;
+      prof.forEach(([a, y]) => pts.push(W3(a, y, hw))); prof.forEach(([a, y]) => pts.push(W3(a, y, -hw)));
+      faces.push({ix:[...Array(n).keys()].map(k => base + k), n:[-cs2, 0, cc], col:glassFaces ? 'side' : col, glass:!!glassFaces});
+      faces.push({ix:[...Array(n).keys()].map(k => base + n + k).reverse(), n:[cs2, 0, -cc], col:glassFaces ? 'side' : col, glass:!!glassFaces});
+      for (let k = 0; k < n; k++){ const k2 = (k + 1) % n, [a1, y1] = prof[k], [a2, y2] = prof[k2];
+        const ea = a2 - a1, ey = y2 - y1, l = Math.hypot(ea, ey) || 1, na = ey/l, ny = -ea/l;
+        const glass = glassFaces && glassFaces.includes(k);
+        faces.push({ix:[base + k, base + k2, base + n + k2, base + n + k], n:[na*cc, ny, na*cs2], col, glass}); }
+    };
+    const body = [[-2.25, 0.32], [2.25, 0.32], [2.3, 0.62], [2.1, 0.86], [-2.15, 0.9], [-2.3, 0.62]];
+    prism(body, 0.88, it.col);
+    const cab = [[-1.35, 0.88], [1.05, 0.88], [0.55, 1.38], [-1.15, 1.4]];
+    prism(cab, 0.78, it.col, [1, 3]);
+    const P = pts.map(proj); if (P.some(q => !q)) return;
+    let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9; P.forEach(q => { minx = Math.min(minx, q.x); maxx = Math.max(maxx, q.x); miny = Math.min(miny, q.y); maxy = Math.max(maxy, q.y); });
+    if (maxx < 0 || minx > W || maxy < 0 || miny > H) return;
+    const pad = 6, w = Math.ceil(maxx - minx) + pad*2, h = Math.ceil(maxy - miny) + pad*2, ox = Math.floor(minx) - pad, oy = Math.floor(miny) - pad;
+    tmp.width = w; tmp.height = h; tctx.clearRect(0, 0, w, h);
+    const vdir = C.ortho ? C.F : [it.x - C.pos[0], 0.7 - C.pos[1], it.z - C.pos[2]];
+    const glassC = [0.16, 0.2, 0.24];
+    // wheels first (they peek out under the body)
+    [[1.45, 0.9], [-1.45, 0.9], [1.45, -0.9], [-1.45, -0.9]].forEach(([a, b]) => { const c0 = proj(W3(a, 0.32, b)), r0 = proj(W3(a + 0.34, 0.32, b)); if (!c0 || !r0) return;
+      const rr = Math.max(1, Math.hypot(r0.x - c0.x, r0.y - c0.y)); tctx.fillStyle = '#141414'; tctx.beginPath(); tctx.ellipse(c0.x - ox, c0.y - oy, rr, rr*0.9, 0, 0, 6.283); tctx.fill(); });
+    faces.filter(f => f.n[0]*vdir[0] + f.n[1]*vdir[1] + f.n[2]*vdir[2] < 0).forEach(f => {
+      const li = Math.max(0, f.n[0]*sun[0] + f.n[1]*sun[1] + f.n[2]*sun[2]);
+      let col = f.glass || f.col === 'side' ? glassC : f.col;
+      const k = f.glass ? 0.8 + 0.5*li : 0.66 + 0.4*li;
+      tctx.beginPath(); f.ix.forEach((q, m) => m ? tctx.lineTo(P[q].x - ox, P[q].y - oy) : tctx.moveTo(P[q].x - ox, P[q].y - oy)); tctx.closePath();
+      tctx.fillStyle = rgbS(shade(col, k)); tctx.fill();
+      tctx.strokeStyle = it.col[0] > 0.5 ? 'rgba(120,120,125,0.5)' : 'rgba(0,0,0,0.4)'; tctx.lineWidth = 0.6; tctx.stroke();
+    });
+    // cabin side windows over the body colour: a glass band
+    const band = (b) => { const q = [W3(-1.2, 0.98, b), W3(0.95, 0.98, b), W3(0.5, 1.32, b), W3(-1.05, 1.33, b)].map(proj); const nn = b > 0 ? [-cs2, 0, cc] : [cs2, 0, -cc];
+      if (nn[0]*vdir[0] + nn[2]*vdir[2] >= 0) return; tctx.beginPath(); q.forEach((pp, m) => m ? tctx.lineTo(pp.x - ox, pp.y - oy) : tctx.moveTo(pp.x - ox, pp.y - oy)); tctx.closePath(); tctx.fillStyle = rgbS(shade(glassC, 1.2)); tctx.fill(); };
+    band(0.79); band(-0.79);
+    // lights
+    [[2.28, 0.6, 0.6], [2.28, 0.6, -0.6]].forEach(([a, y, b]) => { const q = proj(W3(a, y, b)); if (q){ tctx.fillStyle = 'rgba(255,250,225,0.95)'; tctx.beginPath(); tctx.arc(q.x - ox, q.y - oy, Math.max(0.6, P[0] ? 1 : 1), 0, 6.283); tctx.fill(); } });
+    [[-2.28, 0.66, 0.62], [-2.28, 0.66, -0.62]].forEach(([a, y, b]) => { const q = proj(W3(a, y, b)); if (q){ tctx.fillStyle = 'rgba(200,30,30,0.9)'; tctx.beginPath(); tctx.arc(q.x - ox, q.y - oy, 0.9, 0, 6.283); tctx.fill(); } });
+    blit(ox, oy, w, h, proj(W3(0, 0.7, 0)).z - 2.5);
+  }
+  const draws = [];
+  items.forEach(it => {
+    if (it.kind === 'car'){ const p = proj([it.x, 0, it.z]); if (p) draws.push({z:p.z, f:() => drawCar(it)}); return; }
+    const p = proj([it.x, 0, it.z]); if (p) draws.push({z:p.z, f:() => drawSprite(it, p)});
+  });
+  boxes.forEach(b => { const p = proj([(b.x0 + b.x1)/2, 0, (b.z0 + b.z1)/2]); if (p) draws.push({z:p.z + 5, f:() => drawBox(b)}); });
+  draws.sort((a, b) => b.z - a.z);
+  for (let k = 0; k < draws.length; k++){ draws[k].f(); if (k % 25 === 24) await progress(0.75 + 0.18*k/draws.length); }
+  // lush: framing foliage in the top corners
+  if (lush){
+    [[0, -1], [W, 1]].forEach(([cx, sgn]) => {
+      const sz = H*0.34; tmp.width = Math.ceil(sz); tmp.height = Math.ceil(sz); tctx.clearRect(0, 0, sz, sz);
+      tctx.save(); tctx.translate(sgn < 0 ? 0 : sz, 0);
+      let s3 = 77 + cx; const r3 = () => { s3 = (s3*16807) % 2147483647; return s3/2147483647; };
+      for (let k = 0; k < 2600; k++){ const a = r3()*1.57, rr = Math.pow(r3(), 0.8)*sz*0.95; const x = -sgn*Math.cos(a)*rr, y = Math.sin(a)*rr*0.75;
+        const c = [[0.18, 0.3, 0.12], [0.28, 0.42, 0.16], [0.4, 0.55, 0.2]][Math.floor(r3()*3)]; tctx.fillStyle = rgbS(c, 0.95);
+        tctx.beginPath(); tctx.ellipse(x, y, sz*0.012*(0.6 + r3()), sz*0.007*(0.6 + r3()), r3()*3, 0, 6.283); tctx.fill(); }
+      tctx.restore();
+      blit(sgn < 0 ? 0 : Math.floor(W - sz), 0, Math.ceil(sz), Math.ceil(sz), 0);
+    });
+  }
+  // finishing grade
+  for (let i = 0; i < N; i++){
+    const o = i*4, x = i % W, y = (i - x)/W;
+    let r = out[o], g = out[o + 1], b = out[o + 2];
+    if (misty){ const l = r*0.3 + g*0.59 + b*0.11, tn = cfg.tone || [0.94, 0.97, 1.02]; r = l*tn[0]*0.88 + r*0.12; g = l*tn[1]*0.88 + g*0.12; b = l*tn[2]*0.88 + b*0.12; const dx = (x - W/2)/W, dy = (y - H/2)/H, k = 1 - 0.28*(dx*dx + dy*dy)*1.8; r *= k; g *= k; b *= k; const gr = (hash2(x >> 1, y >> 1) - 0.5)*10; r += gr; g += gr; b += gr;
+      r = ((r - 128)*1.1 + 128)*1.1; g = ((g - 128)*1.1 + 128)*1.1; b = ((b - 128)*1.1 + 128)*1.1; }   // +10% contrast, +10% brightness
+    else if (lush){ const dx = (x - W/2)/W, dy = (y - H/2)/H, k = 1 - 0.16*(dx*dx + dy*dy)*1.6; r = r*k*1.02 + 2; g *= k; b = b*k*0.97; }
+    else if (pencil){ const gr = (hash2(x >> 1, y >> 1) - 0.5)*5; r += gr; g += gr; b += gr; }
+    out[o] = r; out[o + 1] = g; out[o + 2] = b;
+  }
+  const ctx = cvs.getContext('2d'); ctx.putImageData(new ImageData(out, W, H), 0, 0);
+  return cvs;
+}
+function convexHull(P){
+  P = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0] - o[0])*(b[1] - o[1]) - (a[1] - o[1])*(b[0] - o[0]);
+  const lo = [], up = [];
+  for (const p of P){ while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (let i = P.length - 1; i >= 0; i--){ const p = P[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+
+// ── GPU passes in tiles (keeps each draw short, so the iPad never times out), then compose ──
+let RENDERING = false, lastRender = null;
+const tick0 = () => new Promise(r => setTimeout(r, 0));
+async function doRender(){
+  if (RENDERING || !gl) return;
+  RENDERING = true;
+  const opt = {style:RS.style, look:RS.look, mat:RS.mat};
+  const prog$ = $('rProg'); prog$.hidden = false;
+  const setP = async f => { prog$.textContent = `Rendering… ${Math.round(f*100)}%`; await tick0(); };
+  $('rImg').style.opacity = 0.35; $('rKeep').disabled = true; $('rSave').disabled = true; $('rAgain').disabled = true;
+  await setP(0.02);
+  try {
+    const r = canvas.getBoundingClientRect(), asp = Math.max(0.3, Math.min(3.5, r.width/Math.max(1, r.height)));
+    const LONG = window.RENDER_LONG || 1200, SS = window.RENDER_SS || 2;          // final long side, supersampling factor
+    const FW = asp >= 1 ? LONG : Math.round(LONG*asp), FH = asp >= 1 ? Math.round(LONG/asp) : LONG;
+    const W = FW*SS, H = FH*SS;
+    const keepS = S;
+    S = {...S, lines:false, color:'white', other:S.other ? {...S.other, color:'white'} : null}; NO_HL = true;
+    canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H);
+    setUniforms(W, H);
+    i1('uEntN', 0);                                   // people and trees are drawn in detail afterwards
+    const get = n => gl.getUniform(prog, gl.getUniformLocation(prog, n));
+    const C = {ortho:get('uOrtho') > 0.5, pos:[...get('uCamPos')], F:[...get('uCamF')], R:[...get('uCamR')], U:[...get('uCamU')], zoom:get('uZoom'), sun:[...get('uSun')]};
+    const TILE = 384;
+    const pass = async (from, span) => {
+      const a = new Uint8Array(W*H*4), row = new Uint8Array(TILE*TILE*4);
+      gl.enable(gl.SCISSOR_TEST);
+      const nt = Math.ceil(W/TILE)*Math.ceil(H/TILE); let k = 0;
+      for (let ty = 0; ty < H; ty += TILE) for (let tx = 0; tx < W; tx += TILE){
+        const tw = Math.min(TILE, W - tx), th = Math.min(TILE, H - ty);
+        gl.scissor(tx, ty, tw, th); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        const buf = tw === TILE && th === TILE ? row : new Uint8Array(tw*th*4);
+        gl.readPixels(tx, ty, tw, th, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+        for (let yy = 0; yy < th; yy++) a.set(buf.subarray(yy*tw*4, (yy + 1)*tw*4), ((ty + yy)*W + tx)*4);
+        if (++k % 4 === 0) await setP(from + span*k/nt);
+      }
+      gl.disable(gl.SCISSOR_TEST);
+      return a;
+    };
+    f1('uOut', 0); const B = await pass(0.03, 0.1);
+    f1('uOut', 1); const D1 = await pass(0.13, 0.08);
+    let D2 = null;
+    if (S.windows || (S.other && S.other.windows)){ f1('uWindows_[0]', 0); f1('uWindows_[1]', 0); D2 = await pass(0.21, 0.08); }
+    f1('uOut', 0);
+    S = keepS; NO_HL = false; dirty = true;
+    await setP(0.3);
+    const big = await composeRender(opt, W, H, B, D1, D2, C, setP);
+    // smooth edges: scale the big image down
+    const cvs = document.createElement('canvas'); cvs.width = FW; cvs.height = FH;
+    const cx = cvs.getContext('2d'); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+    cx.drawImage(big, 0, 0, FW, FH);
+    const url = cvs.toDataURL('image/png');
+    lastRender = {img:url, opt, s:{...S}, cam:{...cam}, date:Date.now(), stored:false};
+    $('rImg').src = url;
+    $('rTitle').textContent = renderTitle(opt);
+  } catch(e){ prog$.textContent = 'Render failed: ' + (e && e.message || e); RENDERING = false; NO_HL = false; dirty = true; $('rAgain').disabled = false; return; }
+  prog$.hidden = true; $('rImg').style.opacity = 1;
+  $('rKeep').disabled = false; $('rKeep').textContent = 'Add to Renders'; $('rSave').disabled = false; $('rAgain').disabled = false; $('rLoad').hidden = true;
+  RENDERING = false;
+}
+const renderTitle = o => `${(STYLES.find(e => e[0] === o.style) || [, 'White pencil'])[1]} · ${o.look === 'material' ? parseMat(o.mat).label : 'model colour + glass'}`;
+
+// ── options UI ──
+function buildRenderOpts(){
+  $('rSty').innerHTML = STYLES.map(([k, l]) => `<button class="chip" data-v="${k}">${l}</button>`).join('');
+  $('rMatList').innerHTML = ['concrete', 'vertical timber', 'horizontal timber', 'brick', 'stone', 'pink plaster', 'white plaster', 'corten steel', 'metal', 'marble', 'terracotta', 'charred black wood'].map(v => `<option value="${v}">`).join('');
+  $('rSty').onclick = e => { const b = e.target.closest('button'); if (!b) return; RS.style = b.dataset.v; saveRS(); syncRenderOpts(); };
+  $('rLook').onclick = e => { const b = e.target.closest('button'); if (!b) return; RS.look = b.dataset.v; saveRS(); syncRenderOpts(); };
+  $('rMat').oninput = () => { RS.mat = $('rMat').value; saveRS(); syncRenderOpts(); };
+  $('rMat').value = RS.mat;
+  syncRenderOpts();
+}
+function syncRenderOpts(){
+  $('rSty').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === RS.style));
+  $('rLook').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === RS.look));
+  $('rMatRow').style.display = RS.look === 'material' ? '' : 'none';
+  const m = parseMat(RS.mat);
+  $('rMatNote').textContent = !RS.mat.trim() ? 'Type a material, e.g. concrete, vertical timber, pink plaster.' : m.known ? `Renders as: ${m.label}` : `Not a known material, so it renders as ${m.label}.`;
+}
+function openRenderPop(){
+  if ($('rpop').classList.contains('show')){ $('rpop').classList.remove('show'); return; }
+  $('rpopSlot').appendChild($('ropts')); $('rpop').classList.add('show');
+}
+function startRender(){
+  $('rpop').classList.remove('show');
+  $('rSlot').appendChild($('ropts'));
+  $('rmodal').classList.add('show');
+  doRender();
+}
+$('bRender').onclick = openRenderPop;
+$('rGo').onclick = startRender;
+$('rCancel').onclick = () => $('rpop').classList.remove('show');
+$('rAgain').onclick = () => doRender();
+$('rClose').onclick = () => { if (!RENDERING) $('rmodal').classList.remove('show'); };
+$('rSave').onclick = () => { if (lastRender) savePNG(lastRender.img, `concept-sculpt-render-${lastRender.opt.style}-${stamp()}`, $('rSave')); };
+$('rKeep').onclick = async () => {
+  if (!lastRender || lastRender.stored) return;
+  const ok = await rPut(lastRender);
+  if (ok){ lastRender.stored = true; $('rKeep').textContent = 'Added ✓'; drawRBook(); $('rbookSec').open = true; }
+  else $('rKeep').textContent = 'Could not store';
+};
+$('rLoad').onclick = () => {
+  if (!lastRender) return;
+  S = {...DEFAULTS, ...lastRender.s}; Object.assign(cam, lastRender.cam);
+  Object.assign(RS, lastRender.opt); saveRS(); $('rMat').value = RS.mat; syncRenderOpts();
+  onChange(true); $('rLoad').hidden = true;
+};
+
+// ── Renders sketchbook (IndexedDB, falls back to memory) ──
+let RDB = null; const RMEM = [];
+function rdb(){ return new Promise(res => { if (RDB) return res(RDB);
+  try { const q = indexedDB.open('concept-sculpt-renders', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('r', {keyPath:'id'});
+    q.onsuccess = () => res(RDB = q.result); q.onerror = () => res(null); } catch(e){ res(null); } }); }
+async function rAll(){
+  const db = await rdb(); if (!db) return RMEM.slice();
+  return new Promise(res => { const outA = []; try { const rq = db.transaction('r').objectStore('r').openCursor();
+    rq.onsuccess = () => { const c = rq.result; if (c){ outA.push(c.value); c.continue(); } else res(outA.sort((a, b) => b.id - a.id)); };
+    rq.onerror = () => res(RMEM.slice()); } catch(e){ res(RMEM.slice()); } });
+}
+async function rPut(it){
+  const thumb = await new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), sz = 240; c.width = sz; c.height = sz;
+    const m = Math.min(im.width, im.height); c.getContext('2d').drawImage(im, (im.width - m)/2, (im.height - m)/2, m, m, 0, 0, sz, sz); res(c.toDataURL('image/jpeg', 0.8)); }; im.onerror = () => res(''); im.src = it.img; });
+  const rec = {id:Date.now(), img:it.img, thumb, opt:it.opt, s:it.s, cam:it.cam};
+  const db = await rdb();
+  if (!db){ RMEM.unshift(rec); return true; }
+  return new Promise(res => { try { const tx = db.transaction('r', 'readwrite'); tx.objectStore('r').put(rec); tx.oncomplete = () => res(true); tx.onerror = () => res(false); } catch(e){ res(false); } });
+}
+async function rDel(id){
+  const db = await rdb();
+  if (!db){ const k = RMEM.findIndex(r => r.id === id); if (k >= 0) RMEM.splice(k, 1); return; }
+  return new Promise(res => { try { const tx = db.transaction('r', 'readwrite'); tx.objectStore('r').delete(id); tx.oncomplete = () => res(); tx.onerror = () => res(); } catch(e){ res(); } });
+}
+async function drawRBook(){
+  const all = await rAll(), el = $('rbook'); el.innerHTML = '';
+  $('rbookCnt').textContent = all.length ? all.length : '';
+  if (!all.length){ el.innerHTML = '<p class="note" style="grid-column:1/-1">No renders yet. Use Render at the top, then Add to Renders.</p>'; return; }
+  all.forEach(it => {
+    const t = document.createElement('div'); t.className = 'thumb';
+    t.innerHTML = `<img src="${it.thumb || it.img}" alt="Saved render"><button class="x" title="Remove">×</button>${DL ? '<button class="d" title="Save PNG">↓</button>' : ''}`;
+    t.onclick = async e => {
+      if (e.target.classList.contains('x')){ await rDel(it.id); drawRBook(); return; }
+      if (e.target.classList.contains('d')){ savePNG(it.img, `concept-sculpt-render-${it.opt.style}-${it.id}`); return; }
+      lastRender = {img:it.img, opt:it.opt, s:it.s, cam:it.cam, stored:true};
+      $('rImg').src = it.img; $('rImg').style.opacity = 1; $('rProg').hidden = true; $('rTitle').textContent = renderTitle(it.opt);
+      $('rSlot').appendChild($('ropts'));
+      $('rKeep').disabled = true; $('rKeep').textContent = 'In Renders'; $('rSave').disabled = false; $('rAgain').disabled = false; $('rLoad').hidden = false;
+      $('rmodal').classList.add('show');
+    };
+    el.appendChild(t);
+  });
+}
+buildRenderOpts();
+drawRBook();
+
 // ───────────────────────────── go ─────────────────────────────
 buildPanel();
+committed = snapS();
 syncPanel();
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); showErr('The graphics reset (this can happen on iPad when the view is very heavy). Restoring…'); });
-canvas.addEventListener('webglcontextrestored', () => { locs = {}; segTex = null; segCache = {ref:undefined, box:[0, 0, 1, 1]};
+canvas.addEventListener('webglcontextrestored', () => { locs = {}; segTex = [null, null]; segCache = [{ref:undefined, box:[0, 0, 1, 1]}, {ref:undefined, box:[0, 0, 1, 1]}];
   if (initGL()){ $('err').style.display = 'none'; dirty = true; } });
 if (initGL()){ fit(); drawBook(); requestAnimationFrame(tick); } else drawBook();
 if (!enableDL()) setTimeout(enableDL, 1500);
