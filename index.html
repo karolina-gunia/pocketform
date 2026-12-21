@@ -28,7 +28,7 @@
   .tag b{display:block;color:var(--ink);font-weight:500;font-size:12px}
   .hint{position:absolute;left:18px;top:14px;font:400 10.5px var(--mono);color:var(--mute);letter-spacing:.04em;pointer-events:none}
   .vbtns{position:absolute;right:12px;top:12px;display:flex;gap:6px}
-  .ibtn{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.85);backdrop-filter:blur(6px);display:grid;place-items:center;cursor:pointer;color:var(--ink);padding:0}
+  .ibtn{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.94);display:grid;place-items:center;cursor:pointer;color:var(--ink);padding:0}
   .ibtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
   .ibtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
   .ibtn{position:relative}
@@ -150,13 +150,249 @@
   .rcard #ropts{border-top:1px solid var(--line);padding-top:10px}
   .rcard .mbtns{flex-wrap:wrap}
   .btn:disabled{opacity:.45;cursor:default}
+  /* mobile redesign preview */
+  .mp{position:fixed;inset:0;z-index:90;background:var(--bg);overflow-y:auto;display:none;color:var(--ink)}
+  .mp.show{display:block}
+  .mp-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .mp-head div{flex:1}
+  .mp-head b{display:block;font-size:15px;font-weight:600}
+  .mp-head span{font-size:12px;color:var(--mute)}
+  .mp-nav{position:sticky;top:61px;z-index:2;display:flex;gap:6px;overflow-x:auto;padding:10px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .mp-nav a{flex:none;font:500 11px var(--sans);padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none}
+  .mp-grp{padding:20px 18px 4px}
+  .mp-grp h3{margin:0;font:500 11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+  .mp-row{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 18px 18px}
+  .mp-cell{flex:none;scroll-snap-align:start;width:270px}
+  .mp-ph{position:relative;width:270px;height:568px;border:8px solid #171717;border-radius:36px;overflow:hidden;background:#f1f1ef;font-family:var(--sans)}
+  .mp-ph svg.mp-model{position:absolute;left:0;right:0;top:96px;margin:auto;width:220px}
+  .mp-ph.tall svg.mp-model{top:38px;width:58px}
+  .mp-ph.dim::after{content:'';position:absolute;inset:0;background:rgba(241,241,239,.0)}
+  .mp-top{position:absolute;left:10px;right:10px;top:12px;display:flex;justify-content:space-between;align-items:center;gap:6px;z-index:2}
+  .mp-fs{display:flex;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:99px;padding:2px}
+  .mp-fs span{font:500 10px var(--sans);white-space:nowrap;padding:6px 7px;border-radius:99px;color:#555;display:flex;align-items:center;gap:4px}
+  .mp-fs span.on{background:var(--ink);color:#fff}
+  .mp-fs i{width:7px;height:7px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.25);font-style:normal}
+  .mp-ics{display:flex;gap:4px}
+  .mp-ic{position:relative;width:29px;height:29px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid var(--line);display:grid;place-items:center}
+  .mp-ic b{position:absolute;top:-3px;right:-3px;min-width:14px;height:14px;border-radius:7px;background:var(--ink);color:#fff;font:500 8px/14px var(--mono);text-align:center}
+  .mp svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .mp-ic svg.i{width:16px;height:16px}
+  .mp-bar{position:absolute;left:6px;right:6px;bottom:8px;height:58px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:space-around;padding:0 3px;z-index:3}
+  .mp-it{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font:500 7.5px var(--mono);letter-spacing:.02em;text-transform:uppercase;color:#555;padding:7px 0;border-radius:12px}
+  .mp-it.on{background:var(--soft);color:var(--ink)}
+  .mp-fab{position:absolute;right:10px;bottom:76px;z-index:3;display:flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:99px;padding:10px 14px;font:500 11.5px var(--sans);box-shadow:0 6px 18px rgba(0,0,0,.22)}
+  .mp-fab svg.i{width:15px;height:15px}
+  .mp-hint{position:absolute;left:10px;bottom:82px;z-index:2;font:400 10px var(--sans);color:var(--mute);background:rgba(255,255,255,.8);padding:5px 8px;border-radius:8px;max-width:130px;line-height:1.35}
+  .mp-sheet{position:absolute;left:6px;right:6px;bottom:74px;z-index:2;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.14);padding:6px 12px 12px;max-height:410px;overflow:hidden}
+  .mp-ph.tall .mp-sheet{top:86px;max-height:none}
+  .mp-grab{width:34px;height:4px;border-radius:2px;background:#d6d6d2;margin:2px auto 8px}
+  .mp-st{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .mp-st b{font-size:12.5px;font-weight:600}
+  .mp-st em{font:400 9.5px var(--mono);color:var(--mute);font-style:normal}
+  .mp-tabs{display:flex;background:var(--soft);border-radius:10px;padding:2px;margin-bottom:9px}
+  .mp-tabs span{flex:1;text-align:center;font:500 10.5px var(--sans);padding:6px 0;border-radius:8px;color:#555}
+  .mp-tabs span.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .mp-lab{font:500 9px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:9px 0 6px}
+  .mp-lab:first-child{margin-top:0}
+  .mp-forms{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+  .mp-forms span{border:1px solid var(--line);border-radius:9px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 8px var(--sans);color:#555}
+  .mp-forms span svg.i{width:17px;height:17px;stroke-width:1.2}
+  .mp-forms span.on{border-color:var(--ink);background:var(--soft);color:var(--ink)}
+  .mp-forms span.draw{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .mp-sl{margin:5px 0 0}
+  .mp-sl .r{display:flex;justify-content:space-between;align-items:center;font-size:11px}
+  .mp-sl .v{font:500 10px var(--mono);border:1px solid var(--line);border-radius:6px;padding:2px 6px;min-width:42px;text-align:right;background:#fafaf8}
+  .mp-sl .t{display:flex;align-items:center;gap:6px;margin-top:2px;height:22px}
+  .mp-sl .pm{width:20px;height:20px;flex:none;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font:400 13px/1 var(--sans);color:#555}
+  .mp-tr{flex:1;height:3px;border-radius:2px;background:var(--line);position:relative}
+  .mp-tr::before{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--p);background:var(--ink);border-radius:2px}
+  .mp-tr::after{content:'';position:absolute;top:-9px;left:calc(var(--p) - 10px);width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .mp-tg{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;padding:6px 0}
+  .mp-tg i{width:32px;height:19px;border-radius:10px;background:#d6d6d2;position:relative;flex:none}
+  .mp-tg i::after{content:'';position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .mp-tg i.on{background:var(--ink)}
+  .mp-tg i.on::after{left:15px}
+  .mp-seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin:2px 0 4px}
+  .mp-seg span{flex:1;text-align:center;font:500 10px var(--sans);padding:7px 0;color:#555;border-left:1px solid var(--line)}
+  .mp-seg span:first-child{border-left:0}
+  .mp-seg span.on{background:var(--ink);color:#fff}
+  .mp-sw{display:flex;gap:4px;flex-wrap:wrap}
+  .mp-sw span{width:20px;height:20px;border-radius:50%;border:1px solid #d6d6d2}
+  .mp-sw span.on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink)}
+  .mp-chips{display:flex;flex-wrap:wrap;gap:5px}
+  .mp-chips span{font:500 10.5px var(--sans);padding:7px 10px;border-radius:99px;border:1px solid var(--line)}
+  .mp-chips span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .mp-acts{display:flex;gap:5px;margin-top:4px}
+  .mp-acts span{flex:1;text-align:center;font:500 10.5px var(--sans);padding:8px 0;border-radius:9px;border:1px solid var(--line)}
+  .mp-acts span.dk{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .mp-grpbox{border:1px solid var(--line);border-radius:11px;padding:2px 9px 6px;margin-bottom:6px}
+  .mp-grpbox.off{padding:0 9px}
+  .mp-note{font-size:10px;color:var(--mute);line-height:1.4;margin:6px 0 0}
+  .mp-inp{border:1px solid var(--line);border-radius:8px;padding:8px 9px;font-size:11px;color:#999;margin-top:6px}
+  .mp-list div{display:flex;align-items:center;gap:10px;padding:9px 2px;font-size:12px;border-top:1px solid var(--soft)}
+  .mp-list div:first-child{border-top:0}
+  .mp-list em{margin-left:auto;font:400 10px var(--mono);color:var(--mute);font-style:normal}
+  .mp-full{position:absolute;inset:0;background:#fff;z-index:4;display:flex;flex-direction:column}
+  .mp-fbar{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 8px;font-size:12.5px;font-weight:600}
+  .mp-fbar em{font:400 10px var(--sans);color:var(--mute);font-style:normal}
+  .mp-blend{display:flex;align-items:center;gap:9px;font-size:11px;border-top:1px solid var(--soft);margin-top:8px;padding-top:9px}
+  .mp-blend span:first-child{flex:none}
+  .mp-blend .mp-tr{margin:0 4px 0 10px}
+  .mp-blend .v{font:500 10px var(--mono);border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:#fafaf8}
+  .mp-cap{margin-top:12px}
+  .mp-cap b{display:block;font-size:13px;font-weight:600}
+  .mp-cap span{display:block;font-size:12px;color:var(--mute);line-height:1.45;margin-top:3px}
+  .mp-notes{padding:6px 18px 40px;max-width:820px}
+  .mp-notes p{font-size:12.5px;line-height:1.55;color:#444;margin:0 0 8px}
+</style>
+<script>
+(function(){
+  var I={
+    form:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+    shape:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    carve:'<rect x="4" y="4" width="16" height="16" rx="1"/><circle cx="12" cy="12" r="4"/>',
+    comb:'<rect x="3" y="9" width="11" height="11"/><rect x="10" y="4" width="11" height="11"/>',
+    site:'<path d="M3 20h18"/><path d="M7 20v-6M5 14a2 3 0 014 0"/><path d="M14 20V9h5v11"/>',
+    view:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',
+    ren:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+    more:'<circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/>',
+    undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',
+    fit:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+    save:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+    cam:'<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    book:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',
+    star:'<path d="M12 4l2.4 5 5.6.6-4.2 3.8 1.2 5.6L12 16.2 7 19l1.2-5.6L4 9.6 9.6 9z"/>',
+    rot:'<path d="M20 12a8 8 0 11-3-6.2"/><path d="M20 4v5h-5"/>',
+    reset:'<path d="M4 12a8 8 0 108-8"/><path d="M4 4v5h5"/>',
+    pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+    plan:'<rect x="4" y="4" width="16" height="16"/><path d="M4 12h7v8M14 4v6h6"/>',
+    sec:'<path d="M3 20h18M5 20V10l7-5 7 5v10"/><path d="M12 3v18" stroke-dasharray="2 2"/>',
+    fac:'<path d="M4 20V8l8-4 8 4v12z"/><rect x="7" y="11" width="3" height="3"/><rect x="14" y="11" width="3" height="3"/><path d="M10 20v-4h4v4"/>',
+    img:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 16l5-5 4 4 3-3 6 6"/>',
+    plane:'<path d="M4 9l8-4 8 4-8 4z"/><path d="M4 9v6l8 4 8-4V9M12 13v6"/>'
+  };
+  var FI={
+    Cube:'M4 8 L12 4 L20 8 L20 16 L12 20 L4 16 Z M4 8 L12 12 L20 8 M12 12 L12 20',
+    Sphere:'M4 12 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 M4 12 a8 3 0 0 0 16 0',
+    Cylinder:'M5 7 a7 3 0 1 0 14 0 a7 3 0 1 0 -14 0 M5 7 V17 a7 3 0 0 0 14 0 V7',
+    Cone:'M12 3 L19 17 M12 3 L5 17 M5 17 a7 3 0 0 0 14 0',
+    Pyramid:'M12 3 L21 16 L12 21 L3 16 Z M12 3 L12 21',
+    Prism:'M3 18 L8 6 L13 18 Z M8 6 L19 3 L21 15 L13 18',
+    Dome:'M3 17 a9 9 0 0 1 18 0 Z M3 17 a9 3 0 0 0 18 0',
+    Torus:'M3 12 a9 5 0 1 0 18 0 a9 5 0 1 0 -18 0 M8 12 a4 1.8 0 1 0 8 0 a4 1.8 0 1 0 -8 0',
+    Vault:'M4 20 V12 a6 6 0 0 1 12 0 V20 Z M10 6 a6 6 0 0 1 10 3 V16 L16 20 M16 12 L20 9',
+    Wedge:'M3 18 L14 21 L21 17 L21 5 Z M14 21 L21 5'
+  };
+  var COLS=['#ffffff','#ffff7a','#ed8752','#e86355','#ea61d5','#9b95c9','#4978dd','#36627d','#6bbd66'];
+  function ic(n){return '<svg class="i" viewBox="0 0 24 24">'+I[n]+'</svg>'}
+  var model='<svg class="mp-model" viewBox="60 60 200 220"><ellipse cx="160" cy="245" rx="95" ry="22" fill="#e3e3df"/><g stroke="#171717" stroke-width=".8" stroke-linejoin="round"><polygon points="160,90 195,72 230,90 195,108" fill="#fff"/><polygon points="160,90 195,108 195,215 160,197" fill="#e4e4e0"/><polygon points="195,108 230,90 230,197 195,215" fill="#cfcfca"/><polygon points="90,160 140,135 190,160 140,185" fill="#ffd9c7"/><polygon points="90,160 140,185 140,250 90,225" fill="#f0b89c"/><polygon points="140,185 190,160 190,225 140,250" fill="#d99a7c"/></g><g fill="#9aa3a6" opacity=".55"><rect x="200" y="125" width="6" height="9"/><rect x="214" y="118" width="6" height="9"/><rect x="200" y="150" width="6" height="9"/><rect x="214" y="143" width="6" height="9"/><rect x="200" y="175" width="6" height="9"/><rect x="214" y="168" width="6" height="9"/></g></svg>';
+  var TABS=[['form','Form'],['shape','Shape'],['carve','Carve'],['comb','Combine'],['site','Site'],['view','View']];
+  function bar(on){return '<div class="mp-bar">'+TABS.map(function(x){return '<div class="mp-it'+(x[0]===on?' on':'')+'">'+ic(x[0])+x[1]+'</div>'}).join('')+'</div>'}
+  function top(two){
+    var fs=two?'<div class="mp-fs"><span><i style="background:#fff"></i>Form 1</span><span class="on"><i style="background:#ed8752"></i>Form 2</span><span>+</span></div>'
+              :'<div class="mp-fs"><span class="on"><i style="background:#fff"></i>Form 1</span><span>+ Form</span></div>';
+    return '<div class="mp-top">'+fs+'<div class="mp-ics"><span class="mp-ic">'+ic('undo')+'<b>2</b></span><span class="mp-ic">'+ic('fit')+'</span><span class="mp-ic">'+ic('more')+'</span></div></div>';
+  }
+  var blend='<div class="mp-blend"><span>Soft blend</span><div class="mp-tr" style="--p:0%"></div><span class="v">0.0 m</span></div>';
+  var fab='<div class="mp-fab">'+ic('ren')+'Render</div>';
+  function sl(l,v,p){return '<div class="mp-sl"><div class="r"><span>'+l+'</span><span class="v">'+v+'</span></div><div class="t"><span class="pm">−</span><div class="mp-tr" style="--p:'+p+'"></div><span class="pm">+</span></div></div>'}
+  function tg(l,on){return '<div class="mp-tg"><span>'+l+'</span><i'+(on?' class="on"':'')+'></i></div>'}
+  function seg(o,n){return '<div class="mp-seg">'+o.map(function(x,i){return '<span'+(i===n?' class="on"':'')+'>'+x+'</span>'}).join('')+'</div>'}
+  function chips(o,n){return '<div class="mp-chips">'+o.map(function(x,i){return '<span'+(i===n?' class="on"':'')+'>'+x+'</span>'}).join('')+'</div>'}
+  function tabs(o,n){return '<div class="mp-tabs">'+o.map(function(x,i){return '<span'+(i===n?' class="on"':'')+'>'+x+'</span>'}).join('')+'</div>'}
+  function lab(t){return '<div class="mp-lab">'+t+'</div>'}
+  function head(t,e){return '<div class="mp-grab"></div><div class="mp-st"><b>'+t+'</b><em>'+(e||'')+'</em></div>'}
+  function sheet(x){return '<div class="mp-sheet">'+x+'</div>'}
+  function forms(on){return '<div class="mp-forms">'+Object.keys(FI).map(function(k){return '<span'+(k===on?' class="on"':'')+'><svg class="i" viewBox="0 0 24 24"><path d="'+FI[k]+'"/></svg>'+k+'</span>'}).join('')+'<span class="draw">'+ic('pen')+'Sketch</span><span>'+ic('star')+'Inspire</span></div>'}
+  function sw(n){return '<div class="mp-sw">'+COLS.map(function(c,i){return '<span'+(i===n?' class="on"':'')+' style="background:'+c+'"></span>'}).join('')+'</div>'}
+
+  // [group, title, caption, tab, sheetHTML, opts]  opts: tall, two, full, nofab, hint
+  var S=[
+    ['Home','Clean modelling space','The model fills the screen. Top: form switcher, Undo (shows how many steps are left, up to 2), Fit view and the ⋯ menu. Bottom: one bar for every tool group, and Render one tap away.','', '', {hint:'Drag to orbit · pinch to zoom · two fingers to pan · tap a form to select it'}],
+
+    ['Form','Form · base shapes','All 10 basic forms in big tiles, plus Sketch (draw your own footprint) and Inspire me. Colour of the selected form below. The architectural presets are gone.','form',
+      head('Form','Form 1')+forms('Cube')+lab('Colour')+sw(0)+lab('Forms')+'<div class="mp-acts"><span>+ New form</span><span>Duplicate</span><span>Remove</span></div>',{}],
+    ['Form','Sketch a footprint','Full-screen drawing with Apple Pencil, finger or mouse on a 5 m grid. Each stroke closes itself; overlaps cut holes.','form',
+      '<div class="mp-full"><div class="mp-fbar"><span>Sketch a footprint</span><em>Grid = 5 m</em></div><svg viewBox="0 0 254 400" style="flex:1;width:100%"><defs><pattern id="mpg" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#e8e8e4"/></pattern></defs><rect width="254" height="400" fill="url(#mpg)"/><path d="M60 110 L190 95 L205 230 L150 300 L70 270 Z" fill="rgba(23,23,23,.06)" stroke="#171717" stroke-width="2" stroke-linejoin="round"/><circle cx="128" cy="190" r="32" fill="#fff" stroke="#171717" stroke-width="2"/></svg><div style="padding:10px 12px 14px"><div class="mp-acts"><span>Undo</span><span>Clear</span><span>Cancel</span><span class="dk">Make 3D</span></div></div></div>',{nofab:1}],
+    ['Form','Form · sketched shape','After Make 3D, the Form sheet shows the sketch controls in place of the shape tiles.','form',
+      head('Form','Sketched footprint')+sl('Sketch scale','1.00 ×','30%')+lab('Roof shape')+seg(['Flat','Pitched','Soft'],1)+sl('Height','12.0 m','20%')+sl('Roof rise','4.0 m','18%')+'<div class="mp-acts" style="margin-top:10px"><span>'+'Redraw sketch</span><span>Back to shapes</span></div>',{}],
+    ['Form','Two forms · relationship','With a second form, the switcher appears on top and a Relationship tab joins the Form sheet: how they meet, quick placements and position of the selected form. With Cut, Swap cutter flips which form carves, and the cutter shows as a dashed outline.','form',
+      head('Form','Form 2 selected')+tabs(['Shape','Relationship'],1)+seg(['Join','Soft','Cut','Inters.','Collide'],2)+'<div class="mp-acts"><span>Swap cutter</span></div>'+'<div class="mp-acts" style="margin-top:8px"><span>Beside</span><span>On top</span><span>Inside</span></div>'+sl('Position X','6.0 m','55%')+sl('Position Z','0.0 m','50%')+sl('Rotate','0°','50%')+sl('Lift','0.0 m','0%'),{tall:1,two:1}],
+
+    ['Shape','Shape · size','Only the sliders this form uses. Every value is a box you can tap to type; − and + nudge one step, so you never have to hit a thin slider exactly.','shape',
+      head('Shape','Cube')+tabs(['Size','Deform','Planes'],0)+sl('Width','12.0 m','17%')+sl('Depth','12.0 m','17%')+sl('Height','12.0 m','19%')+sl('Edge rounding','0.0 m','0%'),{}],
+    ['Shape','Shape · deform','Twist, bend, taper and lean together in one tab.','shape',
+      head('Shape','Cube')+tabs(['Size','Deform','Planes'],1)+sl('Twist','35°','55%')+sl('Bend','0.0','50%')+sl('Taper','20 %','21%')+sl('Lean','0.00','50%'),{}],
+    ['Shape','Shape · planes','Pick plane, then tap a face of the model; it highlights and gets its own tilt and twist sliders.','shape',
+      head('Shape','Roof plane selected')+tabs(['Size','Deform','Planes'],2)+'<div class="mp-acts"><span class="dk">'+'Picking: tap a face</span></div>'+sl('Tilt front–back','12°','60%')+sl('Tilt left–right','0°','50%')+sl('Twist','0°','50%')+'<div class="mp-acts" style="margin-top:8px"><span>Reset plane</span><span>Reset all</span></div>',{}],
+
+    ['Carve','Carve · courtyard void','Four short tabs instead of one long list. The void can also get walls around it when the form is a hollow shell.','carve',
+      head('Carve','')+tabs(['Void','Section','Shell','Windows'],0)+tg('Courtyard void',1)+seg(['Circle','Square','Diamond'],0)+sl('Size','4.0 m','18%')+sl('Position X','0.0 m','50%')+sl('Position Z','0.0 m','50%')+tg('Walls around the void',0),{}],
+    ['Carve','Carve · section & slice','A half section at any angle, and a slice that lowers the top of the form.','carve',
+      head('Carve','')+tabs(['Void','Section','Shell','Windows'],1)+lab('Section cut')+seg(['None','Half'],1)+sl('Cut angle','10°','53%')+sl('Slice height','100 %','100%'),{}],
+    ['Carve','Carve · hollow shell','Hollow the form to a set wall thickness. Pair it with a section or slice to see inside.','carve',
+      head('Carve','')+tabs(['Void','Section','Shell','Windows'],2)+tg('Hollow shell',1)+sl('Wall thickness','0.45 m','10%')+'<p class="mp-note">Pair the shell with a section cut or slice to see inside.</p>',{}],
+    ['Carve','Carve · windows','Window punctures, as deep as the wall thickness set in Shell. Select planes limits them to the faces you tap; otherwise they go on every face.','carve',
+      head('Carve','')+tabs(['Void','Section','Shell','Windows'],3)+tg('Window punctures',1)+'<div class="mp-acts"><span>Select planes · 2 picked</span></div>'+lab('Window shape')+seg(['Rectangular','Round'],0)+sl('Window size','1.00 ×','29%')+sl('Window spacing','3.0 m','18%')+sl('Floor height','3.2 m','27%'),{tall:1}],
+
+    ['Combine','Combine · duplicate','Each operation has its own tab with an on/off switch. Soft blend stays at the foot of the sheet, since it smooths everything above.','comb',
+      head('Combine','')+tabs(['Duplicate','Split','Stack'],0)+tg('Duplicate & rotate',1)+sl('Rotation','90°','75%')+sl('Offset X','6.0 m','60%')+sl('Offset Z','−4.0 m','43%')+sl('Offset Y','0.0 m','50%')+sl('Scale','1.00 ×','58%')+blend,{tall:1}],
+    ['Combine','Combine · split & shift','Cut the form along a fault line, then slide and lift one half.','comb',
+      head('Combine','')+tabs(['Duplicate','Split','Stack'],1)+tg('Split & shift',1)+sl('Fault angle','28°','16%')+sl('Slide','4.5 m','65%')+sl('Lift','0.0 m','50%')+blend,{}],
+    ['Combine','Combine · stack levels','The level sliders appear once there is more than one level.','comb',
+      head('Combine','')+tabs(['Duplicate','Split','Stack'],2)+sl('Stack levels','3','40%')+sl('Level scale','0.88 ×','60%')+sl('Level rotation','15°','58%')+sl('Level spacing','1.00 ×','67%')+sl('Level shift','1.2 m','57%')+blend,{tall:1}],
+
+    ['Site','Site · ground & columns','Sink, pit and lift, then columns only where the form is above them.','site',
+      head('Site','')+tabs(['Ground & columns','Entourage'],0)+sl('Sink into ground','3.0 m','10%')+sl('Pit margin','3.0 m','30%')+sl('Lift off ground','0.0 m','0%')+lab('Columns')+seg(['Off','On'],1)+seg(['Square','Round','H shape'],1)+sl('Column spacing','7.0 m','52%'),{}],
+    ['Site','Site · entourage','People and trees for scale, with tree type and a shuffle slider.','site',
+      head('Site','')+tabs(['Ground & columns','Entourage'],1)+sl('People','6','38%')+sl('Trees','4','33%')+sl('Tree type','Umbrella pine','67%')+sl('Shuffle people & trees','12','19%'),{}],
+
+    ['View','View · display & sun','Camera, cladding lines, sun and quality, plus the three drawings.','view',
+      head('View','')+tg('Axonometric view',0)+tg('Roof cladding lines',1)+sl('Sun direction','290°','81%')+sl('Sun height','40°','41%')+lab('Render quality')+seg(['Draft','Normal','Fine'],1)+lab('Drawings')+'<div class="mp-acts"><span>Plan</span><span>Section</span><span>Facade</span></div>',{}],
+    ['View','Drawing · plan, section, facade','Full-screen drawing with Poché, Inverse or Line. Plan shows a cut-height slider; Section shows direction and position; Facade turns 360° and can show or hide sketched entourage.','view',
+      '<div class="mp-full"><div class="mp-fbar"><span>Drawing</span><em>Close</em></div><div style="padding:0 12px">'+seg(['Plan','Section','Facade'],2)+seg(['Poché','Inverse','Line'],0)+'</div><svg viewBox="0 0 254 190" style="width:100%;height:190px"><rect width="254" height="190" fill="#fafaf8"/><path d="M20 160H234" stroke="#171717" stroke-width="1.5"/><rect x="60" y="50" width="70" height="110" fill="#171717"/><rect x="130" y="105" width="70" height="55" fill="#171717"/><g fill="#fafaf8"><rect x="72" y="65" width="10" height="14"/><rect x="95" y="65" width="10" height="14"/><rect x="72" y="95" width="10" height="14"/><rect x="95" y="95" width="10" height="14"/></g><g stroke="#888" stroke-width=".6"><path d="M206 160v-26M212 160v-30M218 160v-24"/><circle cx="212" cy="122" r="12" fill="none"/></g></svg><div style="padding:0 12px">'+sl('Facade direction','290°','81%')+lab('Entourage')+seg(['Show','Hide'],0)+'<div class="mp-acts" style="margin-top:8px"><span class="dk">Save PNG</span><span>Close</span></div></div></div>',{nofab:1}],
+
+    ['Render','Render','The dark Render button opens one sheet: six conceptual styles, then the building finish.','',
+      head('Render','Uses this view and sun')+lab('Style')+chips(['White pencil','Misty grey','Misty sand','Lush green','Pastel axon','Site axon'],1)+lab('Building')+seg(['Model colour + glass','Material'],1)+'<div class="mp-inp">e.g. charred timber, white plaster…</div><div class="mp-acts" style="margin-top:10px"><span class="dk">Render</span><span>Cancel</span></div>',{nofab:1}],
+    ['Render','Render result','Save the image, keep it in Renders, render again, or load its view and settings later.','',
+      '<div class="mp-full"><div class="mp-fbar"><span>Misty grey</span><em>Close</em></div><svg viewBox="0 0 254 260" style="width:100%;height:260px"><rect width="254" height="260" fill="#e9e9e6"/><rect y="170" width="254" height="90" fill="#dcdcd8"/><polygon points="80,70 150,50 190,72 190,190 120,205 80,185" fill="#fafaf8" stroke="#bdbdb8"/><polygon points="120,90 190,72 190,190 120,205" fill="#d8d8d4"/></svg><div style="padding:12px"><div class="mp-acts"><span class="dk">Save PNG</span><span>Render again</span></div><div class="mp-acts"><span>Add to Renders</span><span>Load this view</span></div></div></div>',{nofab:1}],
+
+    ['More','⋯ menu','Less frequent tools in one list: start points, saving and the two galleries.','',
+      '<div class="mp-sheet" style="top:56px;bottom:auto;left:auto;right:8px;width:190px;padding:4px 12px"><div class="mp-list"><div>'+ic('star')+'Inspire me</div><div>'+ic('reset')+'Reset form</div><div>'+ic('rot')+'Auto-rotate</div><div>'+ic('cam')+'Snapshot image</div><div>'+ic('save')+'Save to sketchbook</div><div>'+ic('book')+'Sketchbook<em>6</em></div><div>'+ic('img')+'Renders<em>3</em></div></div></div>',{nomenu:1}],
+    ['More','Sketchbook & Renders','Saved studies and renders in a two-column grid. Tap to load or open; ↓ saves a PNG; × removes.','',
+      '<div class="mp-full"><div class="mp-fbar"><span>Saved</span><em>Close</em></div><div style="padding:0 12px">'+tabs(['Sketchbook · 6','Renders · 3'],0)+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 12px">'+[0,1,2,3,4,5].map(function(i){return '<div style="position:relative;height:92px;border:1px solid var(--line);border-radius:10px;background:#f1f1ef;overflow:hidden">'+model.replace('class="mp-model"','style="width:100%;height:100%"')+'<span style="position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid var(--line);font:11px/18px var(--sans);text-align:center">×</span><span style="position:absolute;bottom:4px;right:4px;width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid var(--line);font:11px/18px var(--sans);text-align:center">↓</span></div>'}).join('')+'</div></div>',{nofab:1}]
+  ];
+
+  function phone(s){
+    var o=s[5]||{}, sh=s[4]||'';
+    var inner=top(o.two)+model+(sh.indexOf('mp-full')>0||sh.indexOf('mp-sheet')>0?sh:(sh?sheet(sh):''))+(o.hint?'<div class="mp-hint">'+o.hint+'</div>':'')+(o.nofab||sh?'':fab)+bar(s[3]);
+    return '<div class="mp-cell"><div class="mp-ph'+(o.tall?' tall':'')+'">'+inner+'</div><div class="mp-cap"><b>'+s[1]+'</b><span>'+s[2]+'</span></div></div>';
+  }
+  var groups=[];S.forEach(function(s){if(groups.indexOf(s[0])<0)groups.push(s[0])});
+  var html='<div class="mp-head"><div><b>Mobile redesign — preview</b><span>Every option in the app, regrouped for a phone. Architectural presets removed. This is a mock; the live tool is unchanged.</span></div><button class="btn primary" id="mpClose">Close</button></div>'+
+    '<div class="mp-nav">'+groups.map(function(g){return '<a href="#mpg-'+g+'">'+g+'</a>'}).join('')+'</div>'+
+    groups.map(function(g){return '<div class="mp-grp" id="mpg-'+g+'"><h3>'+g+'</h3></div><div class="mp-row">'+S.filter(function(s){return s[0]===g}).map(phone).join('')+'</div>'}).join('')+
+    '<div class="mp-notes"><p><b>What moved where.</b> Form: the 10 basic forms, Sketch, Inspire me, colour, add/duplicate/remove forms and the two-form relationship. Shape: size, deform, shaped planes. Carve: void, section, slice, shell, windows. Combine: duplicate, split, stack, soft blend. Site: ground, pit, columns, entourage. View: axonometric, cladding lines, sun, quality, plan/section/facade. Render: styles and building finish. ⋯ menu: Inspire me, Reset, auto-rotate, snapshot, sketchbook, renders.</p>'+
+    '<p><b>Easier to grab.</b> Slider thumbs are 20 px with a full-width touch strip; every value is a box you can tap to type; − and + nudge one step; segmented choices and switches are at least 32 px tall. One sheet is open at a time and closes when you tap the model.</p>'+
+    '<p>On desktop and iPad the side panel stays as it is; this layout would apply below tablet width.</p></div>';
+  document.addEventListener('DOMContentLoaded',function(){
+    var m=document.createElement('div');m.className='mp';m.id='mobilePreview';m.innerHTML=html;document.body.appendChild(m);
+    function close(){m.classList.remove('show')}
+    m.querySelector('#mpClose').onclick=close;
+    m.querySelectorAll('.mp-nav a').forEach(function(a){a.onclick=function(e){e.preventDefault();var t=m.querySelector(a.getAttribute('href'));if(t)m.scrollTo({top:t.offsetTop-110,behavior:'smooth'})}});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+    var a=document.querySelector('header .actions')||document.querySelector('header');
+    if(a){var b=document.createElement('button');b.className='btn';b.textContent='Mobile preview';b.onclick=function(){m.classList.add('show');m.scrollTop=0};a.appendChild(b)}
+  });
+})();
+</script>
 </style>
 </head>
 <body>
 <div class="view" id="view">
   <canvas id="c"></canvas>
   <canvas id="ov"></canvas>
-  <div class="hint">DRAG ORBIT · PINCH / SCROLL ZOOM</div>
+  <div class="hint">DRAG ORBIT · PINCH / SCROLL ZOOM · TWO FINGERS / RIGHT-DRAG PAN</div>
   <div class="vbtns">
     <button class="ibtn" id="bUndo" title="Undo (up to 2 steps)" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="ucount" id="uCount"></span></button>
     <button class="ibtn" id="bRot" title="Auto-rotate"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
@@ -188,7 +424,7 @@
           <div class="rgrid" id="rSty"></div>
           <div class="flab">Building</div>
           <div class="seg" id="rLook"><button data-v="colour">Model colour + glass</button><button data-v="material">Material</button></div>
-          <div id="rMatRow"><input id="rMat" list="rMatList" placeholder="Walls and surfaces, e.g. concrete, vertical timber" autocomplete="off"><datalist id="rMatList"></datalist><p class="note" id="rMatNote"></p></div>
+          <div id="rMatRow"><div class="rgrid" id="rMats"></div><p class="note" id="rMatNote">Walls and roofs take the material; windows stay glass.</p></div>
         </div>
       </div>
       <p class="note" style="margin-top:10px">Uses the current form, camera and sun. Each style brings its own surroundings; people and trees from Entourage are drawn in detail. Windows get glass with frames.</p>
@@ -1022,7 +1258,7 @@ const DEFAULTS = {
 let S = {...DEFAULTS};
 // display settings and colour survive a fresh start
 const keep = () => ({ortho:S.ortho, lines:S.lines, quality:S.quality, color:S.color, sunAz:S.sunAz, sunEl:S.sunEl, people:S.people, mix:S.mix, trees:S.trees, treeType:S.treeType,
-  sel:S.sel, other:S.other, rel:S.rel, relK:S.relK, cutter:S.cutter, fX:S.fX, fZ:S.fZ, fRot:S.fRot});
+  sel:S.sel, other:S.other, rel:S.rel, relK:S.relK, cutter:S.cutter, fX:S.other ? S.fX : 0, fZ:S.other ? S.fZ : 0, fRot:S.other ? S.fRot : 0});
 // ── two forms: S holds the selected form's settings plus the scene; S.other holds the other form ──
 const SCENE_KEYS = ['ortho', 'lines', 'quality', 'sunAz', 'sunEl', 'people', 'mix', 'trees', 'treeType', 'rel', 'relK', 'cutter', 'sel', 'other', 'figures'];
 let PER_KEYS = null;
@@ -1086,7 +1322,7 @@ function addForm(dup){
 }
 function removeForm(){
   if (!S.other) return;
-  S = {...S, ...S.other, other:null, sel:0};
+  S = {...S, ...S.other, other:null, sel:0, fX:0, fZ:0, fRot:0};
   PICK.on = false; PICK.face = null; WPICK.on = false;
   onChange(true); fit();
 }
@@ -1608,7 +1844,7 @@ function derive(s){
   return {W, D, H, r, cy, field, stackH, fi};
 }
 
-const cam = {yaw:0.72, pitch:0.58, dist:120};
+const cam = {yaw:0.72, pitch:0.58, dist:120, px:0, py:0, pz:0};
 function camVectors(d){
   const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
   const dir = [cp*Math.sin(cam.yaw), sp, cp*Math.cos(cam.yaw)];
@@ -1616,7 +1852,7 @@ function camVectors(d){
   let R = [F[1]*0 - F[2]*1, F[2]*0 - F[0]*0, F[0]*1 - F[1]*0];
   const rl = Math.hypot(...R); R = R.map(v => v/rl);
   const U = [R[1]*F[2]-R[2]*F[1], R[2]*F[0]-R[0]*F[2], R[0]*F[1]-R[1]*F[0]];
-  const T = [0, d.cy, 0];
+  const T = [cam.px || 0, d.cy + (cam.py || 0), cam.pz || 0];   // pan moves the point the camera looks at
   return {F, R, U, T, dir};
 }
 
@@ -1884,18 +2120,22 @@ function drawOverlay(){
 let NO_HL = false;
 let dirty = true, hiPending = false, lastInteract = 0, lastT = performance.now(), autorot = false;
 function interacting(){ lastInteract = performance.now(); }
+// any touch or click postpones the sharp frame, so it never lands while you are using the controls
+document.addEventListener('pointerdown', () => { if (hiPending) lastInteract = performance.now(); }, true);
 let moveK = 0.3, lastMoveFrame = 0;
 function tick(now){
   if (gl && gl.isContextLost()){ requestAnimationFrame(tick); return; }
+  if (RENDERING){ requestAnimationFrame(tick); return; }   // a render owns the canvas until it finishes
   const dt = Math.min(0.1, (now - lastT)/1000); lastT = now;
-  const B = BUDGET[S.quality];
+  const PH = document.body.classList.contains('phone'), SETTLE = PH ? 450 : 180;
+  const B = BUDGET[S.quality]*(PH ? 0.55 : 1);
   // tune the moving-preview size to this device: aim for ~30 fps while dragging
   if (lastMoveFrame && now - lastMoveFrame < 300){ const ft = now - lastMoveFrame; moveK = Math.min(0.6, Math.max(0.06, moveK*(ft > 40 ? 0.82 : ft < 24 ? 1.08 : 1))); }
   if (autorot){ cam.yaw += dt*0.3; render(B*moveK*1.5); hiPending = true; lastMoveFrame = now; }
   else if (dirty){
-    const moving = now - lastInteract < 180;
+    const moving = now - lastInteract < SETTLE;
     render(moving ? B*moveK : B); hiPending = moving; lastMoveFrame = moving ? now : 0;
-  } else if (hiPending && now - lastInteract >= 180){ render(B); hiPending = false; lastMoveFrame = 0; }
+  } else if (hiPending && now - lastInteract >= SETTLE){ render(B); hiPending = false; lastMoveFrame = 0; }
   dirty = false;
   requestAnimationFrame(tick);
 }
@@ -1903,6 +2143,13 @@ function tick(now){
 const UNDO_MAX = 2, undoStack = [];
 let committed = null, changeOpen = false, commitTimer = 0, undoing = false;
 const snapS = () => JSON.stringify(S);
+function saveLive(){
+  const v = JSON.stringify({t:Date.now(), S, cam:{yaw:cam.yaw, pitch:cam.pitch, dist:cam.dist, px:cam.px, py:cam.py, pz:cam.pz}, DR});
+  try { sessionStorage.setItem('concept-sculpt-live', v); } catch(e){}
+  try { localStorage.setItem('concept-sculpt-live', v); } catch(e){}
+}
+let saveT = 0;
+function saveSoon(){ clearTimeout(saveT); saveT = setTimeout(saveLive, 600); }
 function syncUndo(){
   const b = $('bUndo'); if (!b) return;
   b.disabled = !undoStack.length; $('uCount').textContent = undoStack.length ? undoStack.length : '';
@@ -1926,20 +2173,35 @@ function undo(){
   undoing = true; S = JSON.parse(prev); committed = prev;
   syncPanel(); dirty = true; undoing = false; syncUndo();
 }
-function onChange(sync){ recordChange(); syncPanel(); dirty = true; }
-function fit(){ cam.dist = sceneDerive().r*4.2; dirty = true; }
+let syncQ = 0;
+function onChange(sync){
+  recordChange(); lastInteract = performance.now();
+  if (sync){ clearTimeout(syncQ); syncQ = 0; syncPanel(); }
+  else if (!syncQ) syncQ = setTimeout(() => { syncQ = 0; syncPanel(); }, 150);
+  dirty = true; saveSoon();
+}
+function fit(){ cam.dist = sceneDerive().r*4.2; cam.px = cam.py = cam.pz = 0; dirty = true; }
 
-const ptrs = new Map(); let pinch0 = 0, dist0 = 0, tapStart = null;
+const ptrs = new Map(); let pinch0 = 0, dist0 = 0, tapStart = null, mid0 = null, mpan = false;
+// slide the view: two fingers, or right / middle mouse button, or Shift + drag
+function panBy(dx, dy){
+  const sd = sceneDerive(), {R, U} = camVectors(sd), h = Math.max(1, canvas.getBoundingClientRect().height);
+  const k = (S.ortho ? cam.dist*0.555 : cam.dist/1.8)/h;
+  cam.px += (-R[0]*dx + U[0]*dy)*k; cam.py += (-R[1]*dx + U[1]*dy)*k; cam.pz += (-R[2]*dx + U[2]*dy)*k;
+  const lim = sd.r*4 + 60; cam.py = Math.max(-lim, Math.min(lim, cam.py));
+}
+canvas.addEventListener('contextmenu', e => e.preventDefault());
 let FDRAG = null;
 function groundAt(cx, cy, y0){ const cs = camState(), {ro, rd} = camRay(cx, cy, cs); if (Math.abs(rd[1]) < 1e-4) return null; const t = (y0 - ro[1])/rd[1]; return t > 0 ? [ro[0] + rd[0]*t, y0, ro[2] + rd[2]*t] : null; }
-canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+canvas.addEventListener('pointerdown', e => { try { canvas.setPointerCapture(e.pointerId); } catch(err){} ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  mpan = e.pointerType === 'mouse' && (e.button === 1 || e.button === 2 || e.shiftKey);
   tapStart = ptrs.size === 1 ? {x:e.clientX, y:e.clientY, t:performance.now(), moved:0} : null;
   FDRAG = null;
   if (S.other && ptrs.size === 1 && !PICK.on && !WPICK.on){        // pressing on the selected form drags it
     const cs = camState(), {ro, rd} = camRay(e.clientX, e.clientY, cs), h = hitForm(ro, rd);
     if (h && h.k === (S.sel || 0)){ const y0 = (S.lift || 0) - (S.sink || 0), g = groundAt(e.clientX, e.clientY, y0); if (g) FDRAG = {g, x0:S.fX || 0, z0:S.fZ || 0, y0}; }
   }
-  if (ptrs.size === 2){ const [a,b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x-b.x, a.y-b.y); dist0 = cam.dist; } });
+  if (ptrs.size === 2){ const [a,b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x-b.x, a.y-b.y); dist0 = cam.dist; mid0 = {x:(a.x+b.x)/2, y:(a.y+b.y)/2}; FDRAG = null; } });
 canvas.addEventListener('pointermove', e => {
   if (!ptrs.has(e.pointerId)) return;
   const p = ptrs.get(e.pointerId); const dx = e.clientX - p.x, dy = e.clientY - p.y;
@@ -1948,12 +2210,17 @@ canvas.addEventListener('pointermove', e => {
   if (FDRAG && ptrs.size === 1 && tapStart && tapStart.moved > 6){
     const g = groundAt(e.clientX, e.clientY, FDRAG.y0);
     if (g){ S.fX = +(FDRAG.x0 + g[0] - FDRAG.g[0]).toFixed(2); S.fZ = +(FDRAG.z0 + g[2] - FDRAG.g[2]).toFixed(2); onChange(false); }
+  } else if (ptrs.size === 1 && !FDRAG && mpan){
+    panBy(dx, dy);
   } else if (ptrs.size === 1 && !FDRAG){
     cam.yaw -= dx*0.008;
     cam.pitch = Math.min(1.5, Math.max(0.04, cam.pitch + dy*0.006));
   } else if (ptrs.size === 2){
     const [a,b] = [...ptrs.values()]; const pd = Math.hypot(a.x-b.x, a.y-b.y);
     if (pinch0 > 0) cam.dist = Math.min(600, Math.max(8, dist0*pinch0/pd));
+    const m = {x:(a.x+b.x)/2, y:(a.y+b.y)/2};
+    if (mid0) panBy(m.x - mid0.x, m.y - mid0.y);
+    mid0 = m;
   }
   interacting(); dirty = true;
 });
@@ -1964,10 +2231,10 @@ const endPtr = e => {
   else if (tap && S.other){ const cs = camState(), {ro, rd} = camRay(e.clientX, e.clientY, cs), h = hitForm(ro, rd); if (h) selectForm(h.k); }
   if (FDRAG && tapStart && tapStart.moved > 6) onChange(true);
   FDRAG = null;
-  ptrs.delete(e.pointerId); pinch0 = 0; tapStart = null; };
+  ptrs.delete(e.pointerId); pinch0 = 0; tapStart = null; mid0 = null; mpan = false; };
 canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
 canvas.addEventListener('wheel', e => { e.preventDefault(); cam.dist = Math.min(600, Math.max(8, cam.dist*Math.exp(e.deltaY*0.0012))); interacting(); dirty = true; }, {passive:false});
-new ResizeObserver(() => { dirty = true; }).observe(canvas);
+new ResizeObserver(() => { interacting(); dirty = true; }).observe(canvas);
 
 $('bRot').onclick = () => { autorot = !autorot; $('bRot').classList.toggle('on', autorot); dirty = true; };
 $('bUndo').onclick = undo;
@@ -2006,7 +2273,7 @@ function enableDL(){
 function stamp(){ const d = new Date(); return d.toISOString().slice(0,16).replace(/[-:T]/g, ''); }
 function studyPNG(s, c){
   const keepS = S, keepCam = {...cam};
-  S = s; if (c) Object.assign(cam, c);
+  S = s; if (c) Object.assign(cam, {px:0, py:0, pz:0}, c);
   render(2.6e6, true);
   const url = canvas.toDataURL('image/png');
   S = keepS; Object.assign(cam, keepCam); dirty = true;
@@ -2221,7 +2488,7 @@ document.addEventListener('click', e => {
   const finish = apply => { if (done) return; done = true;
     const v = parseFloat(ed.value.replace(',', '.').replace('−', '-'));
     out.textContent = old;
-    if (apply && !isNaN(v)){ rng.value = v/k; rng.dispatchEvent(new Event('input', {bubbles:true})); if (typeof onChange === 'function' && row.closest('#controls')) onChange(true); } };
+    if (apply && !isNaN(v)){ rng.value = v/k; rng.dispatchEvent(new Event('input', {bubbles:true})); if (typeof onChange === 'function' && row.closest('#controls, .msheet')) onChange(true); } };
   ed.addEventListener('keydown', ev => { if (ev.key === 'Enter'){ ev.preventDefault(); finish(true); } else if (ev.key === 'Escape') finish(false); ev.stopPropagation(); });
   ed.addEventListener('blur', () => finish(true));
 });
@@ -2454,7 +2721,7 @@ function drawBook(){
     t.innerHTML = `<img src="${it.img}" alt="Saved study"><button class="x" title="Remove">×</button>${DL ? '<button class="d" title="Save PNG">↓</button>' : ''}`;
     t.onclick = e => { if (e.target.classList.contains('x')){ b.splice(i,1); saveBook(b); drawBook(); return; }
       if (e.target.classList.contains('d')){ savePNG(studyPNG({...DEFAULTS, ...it.s}, it.cam), `concept-sculpt-study-${i+1}-${stamp()}`); return; }
-      S = {...DEFAULTS, ...it.s}; if (it.cam) Object.assign(cam, it.cam); onChange(true); };
+      S = {...DEFAULTS, ...it.s}; if (it.cam) Object.assign(cam, {px:0, py:0, pz:0}, it.cam); onChange(true); };
     el.appendChild(t);
   });
 }
@@ -2477,8 +2744,20 @@ const RS_KEY = 'concept-sculpt-render-opts';
 const RS = Object.assign({style:'pencil', look:'colour', mat:'concrete'},
   (() => { try { return JSON.parse(localStorage.getItem(RS_KEY) || '{}'); } catch(e){ return {}; } })());
 const saveRS = () => { try { localStorage.setItem(RS_KEY, JSON.stringify(RS)); } catch(e){} };
-const STYLES = [['pencil','White pencil'], ['misty','Misty grey'], ['sandy','Misty sand'], ['lush','Lush green'], ['pastel','Pastel axon'], ['site','Site axon']];
+const STYLES = [['pencil','White pencil'], ['pastel','Pastel axon'], ['site','Site axon']];
 if (!STYLES.some(x => x[0] === RS.style)) RS.style = 'pencil';
+// the seven materials offered for renders (windows stay glass; All glass glazes the whole building)
+const MAT_PICKS = [
+  ['concrete', 'Exposed concrete', {pat:'concrete', col:[0.74, 0.73, 0.7]}],
+  ['birch', 'Birch wood', {pat:'boards', col:[0.94, 0.87, 0.73], bw:0.1, grain:1}],
+  ['oak', 'Oak', {pat:'boards', col:[0.64, 0.47, 0.3], bw:0.16, grain:1}],
+  ['copper', 'Copper (red)', {pat:'copper', col:[0.74, 0.39, 0.24], spec:0.35}],
+  ['patina', 'Copper (green)', {pat:'patina', col:[0.47, 0.71, 0.61], spec:0.08}],
+  ['steel', 'Steel', {pat:'steel', col:[0.68, 0.7, 0.73], spec:0.45}],
+  ['glass', 'All glass', {pat:'glass', col:[0.7, 0.8, 0.86], glass:true}]
+];
+if (!MAT_PICKS.some(x => x[0] === RS.mat)) RS.mat = /wood|timber|oak/.test(RS.mat || '') ? 'oak' : /copper/.test(RS.mat || '') ? 'copper' : /steel|metal/.test(RS.mat || '') ? 'steel' : 'concrete';
+const pickMat = k => { const p = MAT_PICKS.find(x => x[0] === k) || MAT_PICKS[0]; return {...p[2], label:p[1].toLowerCase(), known:true}; };
 
 
 // ── materials typed by name ──
@@ -2534,7 +2813,7 @@ function matCol(m, u, v, px){
   const b = m.col;
   let k = 1, c = null;
   // details smaller than ~2.5 pixels are averaged out, so distant walls don't shimmer
-  const fine = {boards:0.14, brick:0.075, stone:0.42, tile:0.25, seam:0.45, charred:0.15, concrete:0.6, corten:1, marble:1, plaster:1}[m.pat] || 1;
+  const fine = {boards:m.bw || 0.14, brick:0.075, stone:0.42, tile:0.25, seam:0.45, copper:0.5, patina:0.5, steel:1.2, charred:0.15, concrete:0.6, corten:1, marble:1, plaster:1}[m.pat] || 1;
   if (px && fine < px*2.5){
     const tone = 0.93 + 0.12*(fbm(u*0.25, v*0.25, 2) - 0.5);
     const avg = {boards:0.92, brick:0.9, stone:0.95, tile:0.95, seam:0.96, charred:1.15, concrete:0.97}[m.pat] || 1;
@@ -2549,9 +2828,28 @@ function matCol(m, u, v, px){
       if (hu*hu + hv*hv < 0.0006) k *= 0.7;
       break; }
     case 'boards': {
-      const a = m.horiz ? v : u, w = 0.14, i = Math.floor(a/w), f = a/w - i;
-      k = 0.82 + 0.32*hash2(i, 7) + 0.08*(vnoise((m.horiz ? u : v)*2.5 + i*3, i*1.7) - 0.5);
+      const a = m.horiz ? v : u, w = m.bw || 0.14, i = Math.floor(a/w), f = a/w - i;
+      k = 0.82 + (m.grain ? 0.2 : 0.32)*hash2(i, 7) + 0.08*(vnoise((m.horiz ? u : v)*2.5 + i*3, i*1.7) - 0.5);
+      if (m.grain){ const along = m.horiz ? u : v; k *= 0.95 + 0.07*Math.sin(along*9 + 6*vnoise(along*0.8 + i*4.1, f*3 + i)); }
       if (f < 0.07) k *= 0.5;
+      break; }
+    case 'copper': {
+      k = 0.9 + 0.16*fbm(u*0.35, v*0.35, 3);
+      const f = ((u % 0.5) + 0.5) % 0.5;
+      if (f < 0.02) k *= 1.2; else if (f < 0.045) k *= 0.72;
+      if (((v % 3) + 3) % 3 < 0.02) k *= 0.85;
+      break; }
+    case 'patina': {
+      const n = fbm(u*0.6, v*0.6, 4), streak = vnoise(u*3, v*0.3);
+      c = mix3(b, [0.33, 0.55, 0.46], clamp01((n - 0.45)*2.2)*0.8);
+      c = mix3(c, [0.58, 0.42, 0.3], clamp01((streak - 0.82)*5)*0.35);
+      const f = ((u % 0.5) + 0.5) % 0.5;
+      if (f < 0.02) c = shade(c, 1.12); else if (f < 0.045) c = shade(c, 0.78);
+      break; }
+    case 'steel': {
+      k = 0.95 + 0.06*vnoise(u*0.2, v*0.2) + 0.03*(vnoise(u*40, v*0.5) - 0.5);
+      const fu = ((u % 1.2) + 1.2) % 1.2, fv = ((v % 3) + 3) % 3;
+      if (fu < 0.015 || fv < 0.015) k *= 0.7;
       break; }
     case 'brick': {
       const row = Math.floor(v/0.075), off = (row & 1)*0.5, cu = u/0.225 + off, col = Math.floor(cu);
@@ -2759,7 +3057,7 @@ async function composeRender(opt, W, H, B, D1, D2, C, progress){
   const cls = new Uint8Array(N), FI = new Uint8Array(N), Z = new Float32Array(N), T2 = new Float32Array(N), LUM = new Float32Array(N), NR = new Int8Array(N*3);
   const sun = C.sun, el = Math.asin(sun[1])*180/Math.PI, warm = clamp01((32 - el)/26);
   const sunTint = mix3([1.02, 1, 0.97], [1, 0.84, 0.64], warm), ambTint = [0.84, 0.86, 0.92];
-  const mat = opt.look === 'material' ? parseMat(opt.mat) : null;
+  const mat = opt.look === 'material' ? pickMat(opt.mat) : null;
   const mcols = [0, 1].map(k => hexRGB((COLORS.find(c => c[0] === formAt(Math.min(k, formCount() - 1)).color) || COLORS[0])[1]));
   const thr = Math.max(0.12, 0.45*(S.shellT || 0.5));
   const en = entCache.v || {n:0, data:[], R:0};
@@ -2848,6 +3146,10 @@ async function composeRender(opt, W, H, B, D1, D2, C, progress){
     if (pastel || pencil){ const f = sstep(r0*2.2, r0*5, ad); c = mix3(c, bg, f); }
     return c;
   };
+  const siteLawn = (gx, gz, x, y) => {      // pale warm grass around the Site axon island
+    const g = 0.97 + 0.05*(fbm(gx*0.08, gz*0.08, 3) - 0.5) + 0.05*(hash2(x, y*7 + 3) - 0.5);
+    return [0.925*g, 0.945*g, 0.85*g];
+  };
   const skyAt = (rd) => {
     if (!misty && !lush) return bg;
     const e = Math.asin(Math.max(-1, Math.min(1, rd[1]))), az = Math.atan2(rd[2], rd[0]);
@@ -2875,7 +3177,7 @@ async function composeRender(opt, W, H, B, D1, D2, C, progress){
           const dist = C.ortho ? Math.hypot(px, pz)*0.5 : Math.hypot(px - C.pos[0], py - C.pos[1], pz - C.pos[2]);
           if (cfg.island && islandD(px, pz) > 0){
             // outside the site: background, unless this ray meets the island's side
-            col = bg;
+            col = site ? siteLawn(px, pz, x, y) : bg;
             for (let s = 1; s <= 10; s++){ const yy = -cfg.T*s/10, ts = (yy - ro[1])/rd[1], qx = ro[0] + rd[0]*ts, qz = ro[2] + rd[2]*ts;
               if (islandD(qx, qz) <= 0){
                 const e = 0.05, gx = islandD(qx + e, qz) - islandD(qx - e, qz), gz = islandD(qx, qz + e) - islandD(qx, qz - e), gl2 = Math.hypot(gx, gz) || 1;
@@ -2893,10 +3195,11 @@ async function composeRender(opt, W, H, B, D1, D2, C, progress){
         const n = [NR[i*3]/127, NR[i*3 + 1]/127, NR[i*3 + 2]/127];
         const lf = Math.min(1.25, LUM[i]/0.93), tl = clamp01((lf - 0.45)/0.5);
         const u = Math.abs(n[1]) > 0.7 ? px : (Math.abs(n[0]) > Math.abs(n[2]) ? pz : px), v = Math.abs(n[1]) > 0.7 ? pz : py;
-        if (c === 5){
+        if (c === 5 || (mat && mat.glass)){
           // glass: frame at the opening's edge, mullions, a hint of the room behind
-          let edge = false; for (const j of [i - 2, i + 2, i - 2*W, i + 2*W]) if (j >= 0 && j < N && cls[j] !== 5){ edge = true; break; }
-          const mull = Math.abs((((u + 0.45) % 0.9) + 0.9) % 0.9 - 0.45) < 0.03 || Math.abs((((v - 0.3) % 1.5) + 1.5) % 1.5 - 0.75) < 0.025;
+          let edge = false; if (c === 5) for (const j of [i - 2, i + 2, i - 2*W, i + 2*W]) if (j >= 0 && j < N && cls[j] !== 5){ edge = true; break; }
+          const mull = c === 5 ? (Math.abs((((u + 0.45) % 0.9) + 0.9) % 0.9 - 0.45) < 0.03 || Math.abs((((v - 0.3) % 1.5) + 1.5) % 1.5 - 0.75) < 0.025)
+                               : (Math.abs((((u + 0.75) % 1.5) + 1.5) % 1.5 - 0.75) < 0.035 || Math.abs((((v + 0.05) % 3.3) + 3.3) % 3.3 - 1.65) < (Math.abs(n[1]) > 0.7 ? 0.035 : 0.09));
           if (edge || mull) col = FRAME;
           else {
             const cell = hash2(Math.floor(u/1.8), Math.floor(v/3)), dn = rd[0]*n[0] + rd[1]*n[1] + rd[2]*n[2];
@@ -2920,6 +3223,11 @@ async function composeRender(opt, W, H, B, D1, D2, C, progress){
           else if (pastel){ if (white && !mat) base = FI[i] ? [0.93, 0.74, 0.64] : [0.94, 0.86, 0.7]; base = mix3(base, [1, 1, 1], mat ? 0.2 : 0.38); col = shade(base, 0.82 + 0.18*tl); }
           else if (collage){ col = shade(base, tl > 0.5 ? 1 : 0.86); }
           else { col = shade(base, 0.78 + 0.22*tl); }
+          if (mat && mat.spec){   // metals: a soft sheen towards the sun and the sky
+            const dn = rd[0]*n[0] + rd[1]*n[1] + rd[2]*n[2], rf = [rd[0] - 2*dn*n[0], rd[1] - 2*dn*n[1], rd[2] - 2*dn*n[2]];
+            const sp = Math.pow(Math.max(0, rf[0]*sun[0] + rf[1]*sun[1] + rf[2]*sun[2]), 24)*tl + 0.25*clamp01(rf[1])*0.6;
+            col = mix3(col, [1, 0.99, 0.97], clamp01(sp*mat.spec*1.6));
+          }
         }
         if (cfg.haze){ const f = 1 - Math.exp(-dist/(fogD*1.4)); col = mix3(col, bg, f*cfg.haze*(misty ? 0.45 : 0.8)); }   // main forms stand out of the haze
       }
@@ -3206,7 +3514,8 @@ async function doRender(){
   $('rImg').style.opacity = 0.35; $('rKeep').disabled = true; $('rSave').disabled = true; $('rAgain').disabled = true;
   await setP(0.02);
   try {
-    const r = canvas.getBoundingClientRect(), asp = Math.max(0.3, Math.min(3.5, r.width/Math.max(1, r.height)));
+    const r = canvas.getBoundingClientRect(), vAsp = r.width/Math.max(1, r.height), asp = r.width >= r.height ? 4/3 : 3/4;
+    const keepDist = cam.dist; if (vAsp > asp) cam.dist *= vAsp/asp;      // a narrower frame zooms out, so nothing the view shows is cut off
     const LONG = window.RENDER_LONG || 1200, SS = window.RENDER_SS || 2;          // final long side, supersampling factor
     const FW = asp >= 1 ? LONG : Math.round(LONG*asp), FH = asp >= 1 ? Math.round(LONG/asp) : LONG;
     const W = FW*SS, H = FH*SS;
@@ -3217,6 +3526,7 @@ async function doRender(){
     i1('uEntN', 0);                                   // people and trees are drawn in detail afterwards
     const get = n => gl.getUniform(prog, gl.getUniformLocation(prog, n));
     const C = {ortho:get('uOrtho') > 0.5, pos:[...get('uCamPos')], F:[...get('uCamF')], R:[...get('uCamR')], U:[...get('uCamU')], zoom:get('uZoom'), sun:[...get('uSun')]};
+    cam.dist = keepDist;
     const TILE = 384;
     const pass = async (from, span) => {
       const a = new Uint8Array(W*H*4), row = new Uint8Array(TILE*TILE*4);
@@ -3254,24 +3564,23 @@ async function doRender(){
   $('rKeep').disabled = false; $('rKeep').textContent = 'Add to Renders'; $('rSave').disabled = false; $('rAgain').disabled = false; $('rLoad').hidden = true;
   RENDERING = false;
 }
-const renderTitle = o => `${(STYLES.find(e => e[0] === o.style) || [, 'White pencil'])[1]} · ${o.look === 'material' ? parseMat(o.mat).label : 'model colour + glass'}`;
+const renderTitle = o => `${(STYLES.find(e => e[0] === o.style) || [, 'White pencil'])[1]} · ${o.look === 'material' ? pickMat(o.mat).label : 'model colour + glass'}`;
 
 // ── options UI ──
 function buildRenderOpts(){
   $('rSty').innerHTML = STYLES.map(([k, l]) => `<button class="chip" data-v="${k}">${l}</button>`).join('');
-  $('rMatList').innerHTML = ['concrete', 'vertical timber', 'horizontal timber', 'brick', 'stone', 'pink plaster', 'white plaster', 'corten steel', 'metal', 'marble', 'terracotta', 'charred black wood'].map(v => `<option value="${v}">`).join('');
+  $('rMats').innerHTML = MAT_PICKS.map(([k, l]) => `<button class="chip" data-v="${k}">${l}</button>`).join('');
+  $('rMats').onclick = e => { const b = e.target.closest('button'); if (!b) return; RS.mat = b.dataset.v; saveRS(); syncRenderOpts(); };
   $('rSty').onclick = e => { const b = e.target.closest('button'); if (!b) return; RS.style = b.dataset.v; saveRS(); syncRenderOpts(); };
   $('rLook').onclick = e => { const b = e.target.closest('button'); if (!b) return; RS.look = b.dataset.v; saveRS(); syncRenderOpts(); };
-  $('rMat').oninput = () => { RS.mat = $('rMat').value; saveRS(); syncRenderOpts(); };
-  $('rMat').value = RS.mat;
   syncRenderOpts();
 }
 function syncRenderOpts(){
   $('rSty').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === RS.style));
   $('rLook').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === RS.look));
   $('rMatRow').style.display = RS.look === 'material' ? '' : 'none';
-  const m = parseMat(RS.mat);
-  $('rMatNote').textContent = !RS.mat.trim() ? 'Type a material, e.g. concrete, vertical timber, pink plaster.' : m.known ? `Renders as: ${m.label}` : `Not a known material, so it renders as ${m.label}.`;
+  $('rMats').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === RS.mat));
+  $('rMatNote').textContent = RS.mat === 'glass' ? 'The whole building in glass, with mullions and floor lines.' : 'Walls and roofs take the material; windows stay glass.';
 }
 function openRenderPop(){
   if ($('rpop').classList.contains('show')){ $('rpop').classList.remove('show'); return; }
@@ -3297,7 +3606,7 @@ $('rKeep').onclick = async () => {
 };
 $('rLoad').onclick = () => {
   if (!lastRender) return;
-  S = {...DEFAULTS, ...lastRender.s}; Object.assign(cam, lastRender.cam);
+  S = {...DEFAULTS, ...lastRender.s}; Object.assign(cam, {px:0, py:0, pz:0}, lastRender.cam);
   Object.assign(RS, lastRender.opt); saveRS(); $('rMat').value = RS.mat; syncRenderOpts();
   onChange(true); $('rLoad').hidden = true;
 };
@@ -3350,14 +3659,334 @@ buildRenderOpts();
 drawRBook();
 
 // ───────────────────────────── go ─────────────────────────────
+const LIVE_KEY = 'concept-sculpt-live';
+let restoredCam = false;
+(function restoreLive(){
+  let raw = null, fromLocal = false;
+  try { raw = sessionStorage.getItem(LIVE_KEY); } catch(e){}
+  if (!raw){ try { raw = localStorage.getItem(LIVE_KEY); fromLocal = true; } catch(e){} }
+  if (!raw) return;
+  try {
+    const v = JSON.parse(raw);
+    if (fromLocal && !(v.t && Date.now() - v.t < 3*3600e3)) return;   // after a real restart, start fresh
+    if (v.S && typeof v.S === 'object'){ S = {...DEFAULTS, ...v.S}; if (S.other) S.other = {...DEFAULTS, ...S.other, other:null}; else { S.fX = 0; S.fZ = 0; S.sel = 0; } }
+    if (v.cam){ Object.assign(cam, v.cam); restoredCam = true; }
+    if (v.DR) Object.assign(DR, v.DR);
+  } catch(e){}
+})();
 buildPanel();
 committed = snapS();
 syncPanel();
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); showErr('The graphics reset (this can happen on iPad when the view is very heavy). Restoring…'); });
 canvas.addEventListener('webglcontextrestored', () => { locs = {}; segTex = [null, null]; segCache = [{ref:undefined, box:[0, 0, 1, 1]}, {ref:undefined, box:[0, 0, 1, 1]}];
   if (initGL()){ $('err').style.display = 'none'; dirty = true; } });
-if (initGL()){ fit(); drawBook(); requestAnimationFrame(tick); } else drawBook();
+if (initGL()){ if (!restoredCam) fit(); drawBook(); requestAnimationFrame(tick); } else drawBook();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveLive(); });
+window.addEventListener('pagehide', saveLive);
+canvas.addEventListener('pointerup', saveSoon);
+canvas.addEventListener('wheel', saveSoon, {passive:true});
 if (!enableDL()) setTimeout(enableDL, 1500);
 </script>
+<style>
+  /* ── phone layout (applies only on phones; desktop and iPad keep the side panel) ── */
+  body.mob{display:block;height:100vh;height:100dvh;overflow:hidden;background:var(--bg);border:0;border-radius:0;box-shadow:none;margin:0;padding:0;max-width:none}
+  body.mob .panel{display:none}
+  body.mob .view{position:fixed;left:0;right:0;top:0;bottom:var(--mvb,0px);height:auto;border:0;z-index:1}
+  body.mob .hint{display:none}
+  body.mob .vbtns{display:none}
+  body.mob .tag{top:calc(env(safe-area-inset-top) + 56px);bottom:auto;left:12px;font-size:9.5px;max-width:60%}
+  body.mob .tag b{font-size:10.5px}
+  .mtop{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:20;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+  .mtop>*{pointer-events:auto}
+  body.mob .formbar{padding:0;border:0;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  body.mob .formbar .lab{display:none}
+  body.mob .formbar{min-width:0;flex:0 1 auto}
+  body.mob .formbar .tab,body.mob .formbar .act{background:rgba(255,255,255,.94);border:1px solid var(--line);border-style:solid;white-space:nowrap;padding:9px 12px;font-size:12px}
+  body.mob .formbar .tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .mics{display:flex;gap:6px;flex:none}
+  body.mob .mics .ibtn{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.94)}
+  .mbar{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);height:62px;z-index:30;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.12);display:flex;align-items:stretch;padding:4px}
+  .mbar button{flex:1;border:0;background:none;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:500 9px var(--mono);letter-spacing:.03em;text-transform:uppercase;color:#555;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .mbar button.on{background:var(--soft);color:var(--ink)}
+  .mbar svg,.mfab svg,.mmore svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .mfab{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 82px);z-index:25;display:flex;align-items:center;gap:7px;background:#e4e4e0;color:var(--ink);border:1px solid #d2d2cd;border-radius:99px;padding:12px 18px;font:500 13.5px var(--sans);box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:pointer}
+  body.msheet .mfab{display:none}
+  .msheet{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 78px);z-index:28;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.16);display:none;flex-direction:column;max-height:min(58vh,520px);max-height:min(58dvh,520px)}
+  .msheet.show{display:flex}
+  .msheet.full{top:calc(env(safe-area-inset-top) + 10px);max-height:none}
+  .mshead{padding:6px 14px 0;flex:none}
+  .mgrab{width:40px;height:5px;border-radius:3px;background:#d6d6d2;margin:2px auto 8px;cursor:pointer}
+  .mstl{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .mstl b{font-size:15px;font-weight:600}
+  .mstl button{border:0;background:var(--soft);width:32px;height:32px;border-radius:50%;font:400 18px/1 var(--sans);color:#555;cursor:pointer}
+  .mtabs{display:flex;background:var(--soft);border-radius:11px;padding:3px;margin-bottom:6px}
+  .mtabs button{flex:1;border:0;background:none;font:500 12px var(--sans);padding:9px 2px;border-radius:9px;color:#555;cursor:pointer;white-space:nowrap}
+  .mtabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .msbody{overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 14px;-webkit-overflow-scrolling:touch}
+  .mpage{display:none}
+  .mpage.on{display:block}
+  .mfoot{border-top:1px solid var(--soft);margin-top:6px;padding-top:4px}
+  /* bigger touch targets inside the sheet */
+  .msheet .row{padding:8px 0}
+  .msheet .rl{font-size:13.5px;margin-bottom:4px;align-items:center}
+  .msheet .rl span:last-child{font-size:12.5px;color:var(--ink);border:1px solid var(--line)!important;border-radius:7px;padding:4px 8px;min-width:54px;text-align:right;background:#fafaf8}
+  .msheet .rl span:only-child{border:0!important;padding:0;background:none;min-width:0;text-align:left;font:inherit}
+  .mstep{display:flex;align-items:center;gap:8px}
+  .mstep>button{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font:400 20px/1 var(--sans);color:#444;cursor:pointer;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+  .mstep>button:active{background:var(--soft)}
+  .msheet input[type=range]{height:40px;flex:1;min-width:0}
+  .msheet input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px}
+  .msheet input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px;border-width:2px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+  .msheet input[type=range]::-moz-range-thumb{width:26px;height:26px;border-width:2px}
+  .msheet .seg button{padding:11px 4px;font-size:12.5px}
+  .msheet .tog{font-size:14px;padding:9px 0}
+  .msheet .sw{width:44px;height:26px}
+  .msheet .sw::after{width:22px;height:22px}
+  .msheet .tog.on .sw::after{left:20px}
+  .msheet .forms{grid-template-columns:repeat(4,1fr);gap:7px}
+  .msheet .fbtn{padding:11px 2px 8px;font-size:10px}
+  .msheet .swatches{gap:9px}
+  .msheet .sw8{width:30px;height:30px}
+  .msheet .swatches{gap:7px}
+  .msheet .btn{padding:11px 12px;font-size:13px}
+  .msheet .skopen{padding:13px}
+  .msheet .vedit{width:70px;font-size:13px;padding:3px 6px}
+  .msheet .book{grid-template-columns:repeat(2,1fr)}
+  .mmore{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 58px);z-index:35;width:230px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:4px 6px;display:none}
+  .mmore.show{display:block}
+  .mmore button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:13px 8px;font:400 14px var(--sans);color:var(--ink);border-top:1px solid var(--soft);cursor:pointer;text-align:left}
+  .mmore button:first-child{border-top:0}
+  .mmore button em{margin-left:auto;font:400 11px var(--mono);color:var(--mute);font-style:normal}
+  .mmore button.on{font-weight:600}
+  body.side .view{bottom:0;right:var(--mvr,0px)}
+  body.side .hint{display:block;left:14px;bottom:12px;right:auto;top:auto}
+  body.side .mbar{left:auto;right:12px;top:calc(env(safe-area-inset-top) + 64px);bottom:auto;height:auto;width:72px;flex-direction:column;padding:5px;gap:2px}
+  body.side .mbar button{flex:none;padding:9px 0 7px;font-size:8.5px}
+  body.side .mbar button.mren{background:#e4e4e0;color:var(--ink);margin-top:6px}
+  body.side .mbar button.mren.on{background:#d6d6d1}
+  body.side .mfab{display:none}
+  body.side .msheet{left:auto;right:94px;top:calc(env(safe-area-inset-top) + 64px);bottom:auto;width:340px;max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px)}
+  body.side .msheet.full{bottom:14px}
+  body.side .msheet.full{right:94px;width:min(560px,calc(100vw - 120px))}
+  body.side .mgrab{display:none}
+  body.side .mmore{top:calc(env(safe-area-inset-top) + 58px)}
+  body.mob .modal{z-index:60;padding:10px}
+  body.mob .mcard{max-width:96vw;max-height:94dvh}
+  body.mob .modal .btn{padding:11px 12px;font-size:13px}
+</style>
+<script>
+(function(){
+  var PHONE = '(max-width: 520px), (pointer: coarse) and (max-width: 700px), (pointer: coarse) and (max-height: 500px)';
+  var isPhone = !!(window.matchMedia && matchMedia(PHONE).matches);
+  document.body.classList.add('mob', isPhone ? 'phone' : 'side');
+  var $ = function(id){ return document.getElementById(id); };
+  var IC = {
+    form:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+    shape:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    carve:'<rect x="4" y="4" width="16" height="16" rx="1"/><circle cx="12" cy="12" r="4"/>',
+    comb:'<rect x="3" y="9" width="11" height="11"/><rect x="10" y="4" width="11" height="11"/>',
+    site:'<path d="M3 20h18"/><path d="M7 20v-6M5 14a2 3 0 014 0"/><path d="M14 20V9h5v11"/>',
+    view:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',
+    ren:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+    more:'<circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/>',
+    star:'<path d="M12 4l2.4 5 5.6.6-4.2 3.8 1.2 5.6L12 16.2 7 19l1.2-5.6L4 9.6 9.6 9z"/>',
+    reset:'<path d="M4 12a8 8 0 108-8"/><path d="M4 4v5h5"/>',
+    rot:'<path d="M20 12a8 8 0 11-3-6.2"/><path d="M20 4v5h-5"/>',
+    cam:'<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    save:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+    book:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',
+    img:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 16l5-5 4 4 3-3 6 6"/>'
+  };
+  function svg(n){ return '<svg viewBox="0 0 24 24">' + IC[n] + '</svg>'; }
+
+  // existing controls, by section and key
+  function sec(t){ return SECTIONS.find(function(s){ return s.t === t; }); }
+  function get(t, key, nth){ var n = 0, s = sec(t); if (!s) return null;
+    for (var i = 0; i < s.items.length; i++){ var it = s.items[i]; if (it.k === key || (!it.k && it.type === key)){ if (n++ === (nth || 0)) return it.el; } } return null; }
+  function all(t){ return sec(t).items.map(function(it){ return it.el; }); }
+  function keys(t, ks){ return ks.map(function(k){ return get(t, k); }); }
+  function btn(label, id){ var b = document.createElement('button'); b.className = 'btn'; b.textContent = label; b.onclick = function(){ $(id).click(); }; return b; }
+
+  // drawings row for the View tab
+  var draw = document.createElement('div'); draw.className = 'row';
+  draw.innerHTML = '<div class="rl"><span>Drawings</span></div>';
+  var dr = document.createElement('div'); dr.className = 'mbtns';
+  dr.appendChild(btn('Plan', 'bPlan')); dr.appendChild(btn('Section', 'bSec')); dr.appendChild(btn('Facade', 'bFac'));
+  draw.appendChild(dr);
+
+  var inspire = document.createElement('div'); inspire.className = 'mbtns'; inspire.appendChild(btn('✦ Inspire me', 'bInspire'));
+  // render page: the existing style/building options plus a Render button
+  var rgo = document.createElement('div'); rgo.className = 'mbtns'; rgo.style.marginTop = '12px';
+  var rb = document.createElement('button'); rb.className = 'btn primary'; rb.textContent = 'Render this view';
+  rb.onclick = function(){ close(); $('rGo').click(); };
+  var rc = document.createElement('button'); rc.className = 'btn'; rc.textContent = 'Cancel'; rc.onclick = function(){ close(); };
+  rgo.appendChild(rb); rgo.appendChild(rc);
+  var rnote = document.createElement('p'); rnote.className = 'note'; rnote.style.marginTop = '10px';
+  rnote.textContent = 'Uses the current form, camera and sun. Each style brings its own surroundings; people and trees from Entourage are drawn in detail.';
+
+  function bookPage(id){ var b = $(id), box = document.createElement('div'); box.appendChild(b.parentNode.querySelector('.note')); box.appendChild(b); return box; }
+
+  var TABS = [
+    {id:'form', l:'Form', pages:[
+      {l:'Form', els:[get('Base form','basic'), get('Base form','skScale'), get('Base form','skRoof'), get('Base form','colors'), inspire]},
+      {l:'Relationship', show:function(){ return !!S.other; }, els:all('Relationships')}
+    ]},
+    {id:'shape', l:'Shape', pages:[
+      {l:'Size', els:keys('Base form', ['width','depth','height','roof','ring','round'])},
+      {l:'Deform', els:all('Deform')},
+      {l:'Planes', els:[get('Base form','faces')]}
+    ]},
+    {id:'carve', l:'Carve', pages:[
+      {l:'Void', els:keys('Carve', ['hole','holeShape','holeSize','holeX','holeZ','holeWall'])},
+      {l:'Section', els:keys('Carve', ['section','sectionAng','topCut'])},
+      {l:'Shell', els:[get('Shell & openings','shell'), get('Shell & openings','shellT'), get('Shell & openings','note')]},
+      {l:'Windows', els:keys('Shell & openings', ['windows','winplanes','winShape','winK','winSp','winFl'])}
+    ]},
+    {id:'comb', l:'Combine', foot:[get('Combine','blend')], pages:[
+      {l:'Duplicate', els:keys('Combine', ['copy','copyAng','copyX','copyZ','copyY','copyScale'])},
+      {l:'Split', els:keys('Combine', ['split','splitAng','splitShift','splitLift'])},
+      {l:'Stack', els:keys('Combine', ['stack','stackScale','stackRot','stackGap','stackShift'])}
+    ]},
+    {id:'site', l:'Site', pages:[
+      {l:'Ground & columns', els:all('Ground and Columns')},
+      {l:'Entourage', els:all('Entourage')}
+    ]},
+    {id:'view', l:'View', pages:[ {l:'View', els:[draw].concat(all('Display'))} ]},
+    {id:'ren', l:'Render', bar:!isPhone, pages:[ {l:'Render', els:[rnote, rgo]} ]},
+    {id:'saved', l:'Saved', bar:false, full:true, pages:[
+      {l:'Sketchbook', cnt:'bookCnt', els:[bookPage('book')]},
+      {l:'Renders', cnt:'rbookCnt', els:[bookPage('rbook')]}
+    ]}
+  ];
+
+  // sheet
+  var sheet = document.createElement('div'); sheet.className = 'msheet';
+  sheet.innerHTML = '<div class="mshead"><div class="mgrab"></div><div class="mstl"><b></b><button type="button" aria-label="Close">×</button></div><div class="mtabs"></div></div><div class="msbody"></div>';
+  var body = sheet.querySelector('.msbody'), tabsEl = sheet.querySelector('.mtabs'), titleEl = sheet.querySelector('.mstl b');
+  sheet.querySelector('.mgrab').onclick = close; sheet.querySelector('.mstl button').onclick = close;
+  TABS.forEach(function(t){
+    t.pageEls = t.pages.map(function(p){
+      var d = document.createElement('div'); d.className = 'mpage';
+      p.els.forEach(function(e){ if (e) d.appendChild(e); });
+      body.appendChild(d); return d;
+    });
+    if (t.foot){ t.footEl = document.createElement('div'); t.footEl.className = 'mfoot mpage';
+      t.foot.forEach(function(e){ if (e) t.footEl.appendChild(e); }); body.appendChild(t.footEl); }
+    t.cur = 0;
+  });
+  // the architectural presets are left out of the phone layout
+  var pre = get('Base form', 'presets'); if (pre) pre.style.display = 'none';
+
+  // −/+ steppers on every slider in the sheet, with press-and-hold repeat
+  body.querySelectorAll('input[type=range]').forEach(function(inp){
+    var w = document.createElement('div'); w.className = 'mstep';
+    var m = document.createElement('button'), p = document.createElement('button');
+    m.type = p.type = 'button'; m.textContent = '−'; p.textContent = '+'; m.setAttribute('aria-label', 'Less'); p.setAttribute('aria-label', 'More');
+    inp.parentNode.insertBefore(w, inp); w.appendChild(m); w.appendChild(inp); w.appendChild(p);
+    function step(d){
+      var st = parseFloat(inp.step) || 1, mn = parseFloat(inp.min), mx = parseFloat(inp.max);
+      var v = Math.min(mx, Math.max(mn, Math.round((parseFloat(inp.value) + d*st)/st)*st));
+      inp.value = +v.toFixed(4); inp.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    [[m, -1], [p, 1]].forEach(function(x){
+      var t1, t2;
+      function stop(){ clearTimeout(t1); clearInterval(t2); }
+      x[0].addEventListener('pointerdown', function(e){ e.preventDefault(); step(x[1]); t1 = setTimeout(function(){ t2 = setInterval(function(){ step(x[1]); }, 70); }, 380); });
+      ['pointerup','pointerleave','pointercancel'].forEach(function(ev){ x[0].addEventListener(ev, function(){ var was = t1 || t2; stop(); t1 = t2 = null; if (was && typeof onChange === 'function') onChange(true); }); });
+    });
+  });
+
+  var active = null;
+  function visiblePages(t){ return t.pages.map(function(p, i){ return i; }).filter(function(i){ return !t.pages[i].show || t.pages[i].show(); }); }
+  function render(){
+    var t = active; if (!t) return;
+    var vis = visiblePages(t); if (vis.indexOf(t.cur) < 0) t.cur = vis[0];
+    var key = t.id + '|' + t.cur + '|' + vis.join(',') + '|' + t.pages.map(function(p){ return p.cnt && $(p.cnt) ? $(p.cnt).textContent : ''; }).join(',');
+    if (key === t.lastKey && sheet.classList.contains('show')) return;
+    t.lastKey = key;
+    titleEl.textContent = t.l;
+    tabsEl.innerHTML = ''; tabsEl.style.display = vis.length > 1 ? '' : 'none';
+    vis.forEach(function(i){
+      var p = t.pages[i], b = document.createElement('button'); b.type = 'button';
+      var c = p.cnt && $(p.cnt) ? $(p.cnt).textContent.replace(/[()]/g, '').trim() : '';
+      b.textContent = p.l + (c ? ' · ' + c : ''); b.className = i === t.cur ? 'on' : '';
+      b.onclick = function(){ t.cur = i; render(); body.scrollTop = 0; };
+      tabsEl.appendChild(b);
+    });
+    body.querySelectorAll('.mpage').forEach(function(d){ d.classList.remove('on'); });
+    t.pageEls[t.cur].classList.add('on'); if (t.footEl) t.footEl.classList.add('on');
+    sheet.classList.toggle('full', !!t.full);
+    bar.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.t === t.id); });
+    if (t.id === 'ren'){ var ro = $('ropts'); if (ro && ro.parentNode !== t.pageEls[0]) t.pageEls[0].insertBefore(ro, t.pageEls[0].firstChild); }
+  }
+  function open(id){
+    more.classList.remove('show');
+    var t = TABS.find(function(x){ return x.id === id; });
+    if (active === t){ close(); return; }
+    active = t; t.lastKey = null; sheet.classList.add('show'); document.body.classList.add('msheet'); render(); body.scrollTop = 0; fitView();
+  }
+  function close(){
+    active = null; sheet.classList.remove('show'); document.body.classList.remove('msheet');
+    bar.querySelectorAll('button').forEach(function(b){ b.classList.remove('on'); });
+    document.documentElement.style.setProperty('--mvb', '0px'); document.documentElement.style.setProperty('--mvr', '0px');
+  }
+  // keep the model visible above an open sheet
+  function fitView(){
+    var de = document.documentElement.style;
+    if (!active || active.full){ de.setProperty('--mvb', '0px'); de.setProperty('--mvr', '0px'); return; }
+    de.setProperty('--mvb', '0px'); de.setProperty('--mvr', '0px');   // panels float over the model; the view stays put
+  }
+  new ResizeObserver(fitView).observe(sheet);
+  window.addEventListener('resize', fitView);
+
+  // bottom bar, render button, top row
+  var bar = document.createElement('nav'); bar.className = 'mbar';
+  TABS.filter(function(t){ return t.bar !== false; }).forEach(function(t){
+    var b = document.createElement('button'); b.type = 'button'; b.dataset.t = t.id; b.innerHTML = svg(t.id) + t.l;
+    if (t.id === 'ren') b.className = 'mren';
+    b.onclick = function(){ open(t.id); }; bar.appendChild(b);
+  });
+  var fab = document.createElement('button'); fab.className = 'mfab'; fab.type = 'button'; fab.innerHTML = svg('ren') + 'Render';
+  fab.onclick = function(){ open('ren'); };
+  var top = document.createElement('div'); top.className = 'mtop';
+  var ics = document.createElement('div'); ics.className = 'mics';
+  top.appendChild($('formbar')); ics.appendChild($('bUndo')); ics.appendChild($('bFit'));
+  var mb = document.createElement('button'); mb.className = 'ibtn'; mb.type = 'button'; mb.title = 'More'; mb.innerHTML = '<svg viewBox="0 0 24 24">' + IC.more + '</svg>';
+  ics.appendChild(mb); top.appendChild(ics);
+
+  // ⋯ menu
+  var more = document.createElement('div'); more.className = 'mmore';
+  [['star','Inspire me', function(){ $('bInspire').click(); }],
+   ['reset','Reset form', function(){ $('bReset').click(); }],
+   ['rot','Auto-rotate', function(){ $('bRot').click(); }],
+   ['cam','Snapshot image', function(){ $('bShot').click(); }],
+   ['save','Save to sketchbook', function(){ $('bSave').click(); }],
+   ['book','Sketchbook', function(){ var t = TABS.find(function(x){ return x.id === 'saved'; }); t.cur = 0; active = null; open('saved'); }, 'bookCnt'],
+   ['img','Renders', function(){ var t = TABS.find(function(x){ return x.id === 'saved'; }); t.cur = 1; active = null; open('saved'); }, 'rbookCnt']
+  ].forEach(function(x){
+    var b = document.createElement('button'); b.type = 'button'; b.innerHTML = svg(x[0]) + x[1] + (x[3] ? '<em data-c="' + x[3] + '"></em>' : '');
+    b.onclick = function(){ more.classList.remove('show'); x[2](); };
+    if (x[0] === 'rot') b.dataset.rot = '1';
+    more.appendChild(b);
+  });
+  mb.onclick = function(e){
+    e.stopPropagation();
+    more.querySelectorAll('em[data-c]').forEach(function(em){ var c = $(em.dataset.c); em.textContent = c ? c.textContent.replace(/[()]/g, '').trim() : ''; });
+    more.querySelector('[data-rot]').classList.toggle('on', $('bRot').classList.contains('on'));
+    more.classList.toggle('show');
+  };
+  document.addEventListener('click', function(e){ if (!more.contains(e.target)) more.classList.remove('show'); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && active && !document.querySelector('.modal.show')) close(); });
+
+  [top, sheet, fab, bar, more].forEach(function(n){ document.body.appendChild(n); });
+
+  // keep page tabs in step with the model (e.g. Relationship appears when a second form is added)
+  if (typeof syncPanel === 'function'){
+    var orig = syncPanel;
+    syncPanel = function(){ orig.apply(this, arguments); if (active) render(); };
+  }
+})();
+</script>
+
 </body>
 </html>
