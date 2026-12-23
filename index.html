@@ -51,6 +51,9 @@
   .ucount{position:absolute;right:-4px;top:-4px;min-width:15px;height:15px;border-radius:8px;background:var(--ink);color:#fff;font:500 9.5px/15px var(--mono);padding:0 3px}
   .ucount:empty{display:none}
   .linkbox{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:400 16px var(--mono);color:var(--ink);background:#fafaf8;text-overflow:ellipsis;margin:4px 0 12px}
+.prep{position:absolute;left:50%;top:76px;transform:translateX(-50%);z-index:6;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 4px 18px rgba(0,0,0,.12);font-size:12.5px;color:#444;pointer-events:none}
+.prep.first{top:50%}
+.prep[hidden]{display:none}
   .err.calm{color:var(--ink);background:rgba(243,243,241,.94);font-family:var(--sans);font-size:14px;line-height:1.5;text-align:center;z-index:4}
   .err.calm p{max-width:340px;margin:0 auto 16px}
   .err{position:absolute;inset:0;display:none;place-items:center;padding:30px;font:12px var(--mono);color:#a33;white-space:pre-wrap;background:#fff}
@@ -187,6 +190,7 @@
   </div>
   <div class="tag" id="tag"></div>
   <div class="err" id="err"></div>
+  <div class="prep" id="prep" role="status" hidden>Preparing 3D…</div>
 </div>
 
 <aside class="panel" id="panel">
@@ -301,96 +305,49 @@ uniform vec2 uRes, uOff;   // uOff: where this tile sits in the whole picture
 int gLoaded = -1;          // which form's settings the working copies below hold
 uniform vec3 uCamPos, uCamF, uCamR, uCamU;
 uniform float uOrtho, uZoom;
-int uForm;
 uniform int uForm_[2];
-vec3 uSize;
 uniform vec3 uSize_[2];
-float uRoof;
-float uRound;
-float uRing;
-float uH;
 uniform float uRoof_[2];
 uniform float uRound_[2];
 uniform float uRing_[2];
 uniform float uH_[2];
-float uTwist;
-float uBend;
-float uTaper;
-float uShear;
 uniform float uTwist_[2];
 uniform float uBend_[2];
 uniform float uTaper_[2];
 uniform float uShear_[2];
-float uScoopOn;
-int uScoopShape;
-float uScoopDepth;
-float uScoopR;
-float uScoopAng;
-float uScoopPos;
 uniform float uScoopOn_[2];
 uniform int uScoopShape_[2];
 uniform float uScoopDepth_[2];
 uniform float uScoopR_[2];
 uniform float uScoopAng_[2];
 uniform float uScoopPos_[2];
-float uHoleOn;
-int uHoleShape;
-float uHoleSize;
-vec2 uHolePos;
 uniform float uHoleOn_[2];
 uniform int uHoleShape_[2];
 uniform float uHoleSize_[2];
 uniform vec2 uHolePos_[2];
-float uShellOn;
-float uShell;
-float uTopCut;
-float uWindows;
 uniform float uShellOn_[2];
 uniform float uShell_[2];
 uniform float uTopCut_[2];
 uniform float uWindows_[2];
-int uSection;
-float uSectionAng;
 uniform int uSection_[2];
 uniform float uSectionAng_[2];
-float uCopyOn;
-float uCopyAng;
-float uCopyScale;
-vec3 uCopyOff;
 uniform float uCopyOn_[2];
 uniform float uCopyAng_[2];
 uniform float uCopyScale_[2];
 uniform vec3 uCopyOff_[2];
-float uSplitOn;
-float uSplitAng;
-float uSplitShift;
-float uSplitLift;
 uniform float uSplitOn_[2];
 uniform float uSplitAng_[2];
 uniform float uSplitShift_[2];
 uniform float uSplitLift_[2];
-int uStack;
-float uStackScale;
-float uStackRot;
-float uStackGap;
-float uStackShift;
 uniform int uStack_[2];
 uniform float uStackScale_[2];
 uniform float uStackRot_[2];
 uniform float uStackGap_[2];
 uniform float uStackShift_[2];
-float uBlend;
-float uSink;
-float uPit;
-float uLift;
 uniform float uBlend_[2];
 uniform float uSink_[2];
 uniform float uPit_[2];
 uniform float uLift_[2];
-int uCols;
-int uColShape;
-float uColSp;
-float uColTop;
 uniform int uCols_[2];
 uniform int uColShape_[2];
 uniform float uColSp_[2];
@@ -399,29 +356,18 @@ uniform float uLines, uFigures, uBound, uBoundY, uStepK;
 uniform vec3 uFig0, uFig1, uFig2;
 uniform int uMode, uStyle;
 uniform vec3 uCol, uCol2;
-vec4 uFA[6], uFB[6], uFC[6], uFS[6];
 uniform vec4 uFA_[12], uFB_[12], uFC_[12], uFS_[12];
-int uFaceN;
-int uConvex;
-int uWinRound;
 uniform int uFaceN_[2];
 uniform int uConvex_[2];
 uniform int uWinRound_[2];
-float uWinSp;
-float uWinFl;
-float uWinK;
 uniform float uWinSp_[2];
 uniform float uWinFl_[2];
 uniform float uWinK_[2];
-vec4 uWA[6], uWB[6], uWU[6];
 uniform vec4 uWA_[12], uWB_[12], uWU_[12];
-int uWinN;
 uniform int uWinN_[2];
 uniform int uFour;
 uniform float uNoGnd, uOut;
-vec3 uRoofPl;
 uniform vec3 uRoofPl_[2];
-float uHoleWall;
 uniform float uHoleWall_[2];
 uniform vec3 uSun;
 uniform vec4 uEnt[28];
@@ -439,17 +385,151 @@ int gK = 0;          // form being evaluated (0 or 1)
 int gColB = 0, gCP = 0;   // columns: last value was only a bound / the scene value came from that bound
 int gPit = 0;        // 1: obj() returns the ground pit around the sunk forms instead
 float gWhich = 0.0;  // which form's surface obj() found (for its colour)
-vec4 uSkBox;
 uniform vec4 uSkBox_[2];
-int uSkRoof;
 uniform int uSkRoof_[2];
-float uSkScale;
-float uInR;
 uniform float uSkScale_[2];
 uniform float uInR_[2];
 uniform float uPx, uCut, uSecAng, uSecOff, uDepth, uYmin, uYmax, uBand;
 uniform vec2 uDrawC, uSecFig;
 
+// one form: its settings are read straight from the page; two forms: working copies are loaded for the one being measured
+#ifdef TWO
+int uForm;
+vec3 uSize;
+float uRoof;
+float uRound;
+float uRing;
+float uH;
+float uTwist;
+float uBend;
+float uTaper;
+float uShear;
+float uScoopOn;
+int uScoopShape;
+float uScoopDepth;
+float uScoopR;
+float uScoopAng;
+float uScoopPos;
+float uHoleOn;
+int uHoleShape;
+float uHoleSize;
+vec2 uHolePos;
+float uShellOn;
+float uShell;
+float uTopCut;
+float uWindows;
+int uSection;
+float uSectionAng;
+float uCopyOn;
+float uCopyAng;
+float uCopyScale;
+vec3 uCopyOff;
+float uSplitOn;
+float uSplitAng;
+float uSplitShift;
+float uSplitLift;
+int uStack;
+float uStackScale;
+float uStackRot;
+float uStackGap;
+float uStackShift;
+float uBlend;
+float uSink;
+float uPit;
+float uLift;
+int uCols;
+int uColShape;
+float uColSp;
+float uColTop;
+int uFaceN;
+int uConvex;
+int uWinRound;
+float uWinSp;
+float uWinFl;
+float uWinK;
+int uWinN;
+vec3 uRoofPl;
+float uHoleWall;
+vec4 uSkBox;
+int uSkRoof;
+float uSkScale;
+float uInR;
+#define uFA(i) (gK == 0 ? uFA_[i] : uFA_[(i) + 6])
+#define uFB(i) (gK == 0 ? uFB_[i] : uFB_[(i) + 6])
+#define uFC(i) (gK == 0 ? uFC_[i] : uFC_[(i) + 6])
+#define uFS(i) (gK == 0 ? uFS_[i] : uFS_[(i) + 6])
+#define uWA(i) (gK == 0 ? uWA_[i] : uWA_[(i) + 6])
+#define uWB(i) (gK == 0 ? uWB_[i] : uWB_[(i) + 6])
+#define uWU(i) (gK == 0 ? uWU_[i] : uWU_[(i) + 6])
+#else
+#define uForm uForm_[0]
+#define uSize uSize_[0]
+#define uRoof uRoof_[0]
+#define uRound uRound_[0]
+#define uRing uRing_[0]
+#define uH uH_[0]
+#define uTwist uTwist_[0]
+#define uBend uBend_[0]
+#define uTaper uTaper_[0]
+#define uShear uShear_[0]
+#define uScoopOn uScoopOn_[0]
+#define uScoopShape uScoopShape_[0]
+#define uScoopDepth uScoopDepth_[0]
+#define uScoopR uScoopR_[0]
+#define uScoopAng uScoopAng_[0]
+#define uScoopPos uScoopPos_[0]
+#define uHoleOn uHoleOn_[0]
+#define uHoleShape uHoleShape_[0]
+#define uHoleSize uHoleSize_[0]
+#define uHolePos uHolePos_[0]
+#define uShellOn uShellOn_[0]
+#define uShell uShell_[0]
+#define uTopCut uTopCut_[0]
+#define uWindows uWindows_[0]
+#define uSection uSection_[0]
+#define uSectionAng uSectionAng_[0]
+#define uCopyOn uCopyOn_[0]
+#define uCopyAng uCopyAng_[0]
+#define uCopyScale uCopyScale_[0]
+#define uCopyOff uCopyOff_[0]
+#define uSplitOn uSplitOn_[0]
+#define uSplitAng uSplitAng_[0]
+#define uSplitShift uSplitShift_[0]
+#define uSplitLift uSplitLift_[0]
+#define uStack uStack_[0]
+#define uStackScale uStackScale_[0]
+#define uStackRot uStackRot_[0]
+#define uStackGap uStackGap_[0]
+#define uStackShift uStackShift_[0]
+#define uBlend uBlend_[0]
+#define uSink uSink_[0]
+#define uPit uPit_[0]
+#define uLift uLift_[0]
+#define uCols uCols_[0]
+#define uColShape uColShape_[0]
+#define uColSp uColSp_[0]
+#define uColTop uColTop_[0]
+#define uFaceN uFaceN_[0]
+#define uConvex uConvex_[0]
+#define uWinRound uWinRound_[0]
+#define uWinSp uWinSp_[0]
+#define uWinFl uWinFl_[0]
+#define uWinK uWinK_[0]
+#define uWinN uWinN_[0]
+#define uRoofPl uRoofPl_[0]
+#define uHoleWall uHoleWall_[0]
+#define uSkBox uSkBox_[0]
+#define uSkRoof uSkRoof_[0]
+#define uSkScale uSkScale_[0]
+#define uInR uInR_[0]
+#define uFA(i) uFA_[i]
+#define uFB(i) uFB_[i]
+#define uFC(i) uFC_[i]
+#define uFS(i) uFS_[i]
+#define uWA(i) uWA_[i]
+#define uWB(i) uWB_[i]
+#define uWU(i) uWU_[i]
+#endif
 mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
 float smin(float a, float b, float k){
   if (k <= 0.0) return min(a,b);
@@ -461,6 +541,7 @@ float sdBox2(vec2 p, vec2 b){ vec2 q = abs(p) - b; return length(max(q,0.0)) + m
 float extrude(float d2, float z, float h){ vec2 w = vec2(d2, abs(z) - h); return min(max(w.x,w.y),0.0) + length(max(w,0.0)); }
 float sdCap(vec3 p, vec3 a, vec3 b, float r){ vec3 pa=p-a, ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0); return length(pa-ba*h)-r; }
 
+#ifdef SKETCH
 float decC(vec2 v){ return (floor(v.x*255.0 + 0.5)*256.0 + floor(v.y*255.0 + 0.5))/65535.0*128.0 - 64.0; }
 float sdfTexel(vec2 ij){ vec2 uv = (ij + 0.5)/256.0; return gK == 0 ? decC(texture2D(uSegTex, uv).rg) : decC(texture2D(uSegTex2, uv).rg); }
 float sdSketch(vec2 p){
@@ -474,6 +555,7 @@ float sdSketch(vec2 p){
   float r = mix(mix(a, b, fr.x), mix(c, d, fr.x), fr.y);
   return bd > 0.0 ? max(r, bd) : r;
 }
+#endif
 float baseRaw(vec3 p){
   float W = uSize.x*0.5, Hh = uSize.y, D = uSize.z*0.5;
   float r = min(uRound, min(W,D)*0.9);
@@ -529,6 +611,7 @@ float baseRaw(vec3 p){
     float k0 = length(p/r3); float k1 = length(p/(r3*r3));
     return max(k0*(k0-1.0)/k1, -p.y);
   }
+#ifdef SKETCH
   if (uForm == 14){
     float d2 = sdSketch(p.xz/uSkScale)*uSkScale;
     float top = Hh;
@@ -539,6 +622,7 @@ float baseRaw(vec3 p){
     }
     return max(max(d2, p.y - Hh), -p.y);
   }
+#endif
   float b = sdBox2(vec2(p.x, p.y - Hh*0.5), vec2(W, Hh*0.5));
   float c = length(vec2(p.x, p.y - Hh)) - W;
   return extrude(max(min(b,c), -p.y), p.z, D);
@@ -548,19 +632,24 @@ float baseRaw(vec3 p){
 // twist adds a saddle term along the in-plane axes (uFC.xyz carries u scaled by the twist, v is packed in the .w slots);
 // uFS limits a wall's effect to its own length (x = half length, yz = horizontal axis)
 float base(vec3 p){
-  if (uFaceN == 0) return baseRaw(p);
-  float d = (uConvex == 1) ? -p.y : baseRaw(p);
+#ifndef FACES
+  return baseRaw(p);
+#else
+  float d = -p.y;
+  if (uFaceN == 0 || uConvex != 1) d = baseRaw(p);
   for (int i = 0; i < 6; i++){
     if (i >= uFaceN) break;
-    vec3 q = p - uFA[i].xyz;
-    vec3 v = vec3(uFA[i].w, uFB[i].w, uFC[i].w);
-    float g = dot(q, uFB[i].xyz) - dot(q, uFC[i].xyz)*dot(q, v);
-    g = min(g, uFS[i].x - abs(dot(q.xz, uFS[i].yz)));
+    vec3 q = p - uFA(i).xyz;
+    vec3 v = vec3(uFA(i).w, uFB(i).w, uFC(i).w);
+    float g = dot(q, uFB(i).xyz) - dot(q, uFC(i).xyz)*dot(q, v);
+    g = min(g, uFS(i).x - abs(dot(q.xz, uFS(i).yz)));
     d = max(d, g);
   }
   return d;
+#endif
 }
 
+#ifdef WIN
 // one window grid on a picked surface: columns along u, rows up the surface (v)
 float winOn(vec3 p, vec4 A, vec4 B, vec4 U){
   vec3 n = B.xyz, u = U.xyz, v = cross(n, u);
@@ -579,16 +668,17 @@ float winOn(vec3 p, vec4 A, vec4 B, vec4 U){
 }
 float windows(vec3 p, float d){
   // the window surfaces (picked ones, or the four outer walls): take the nearest, cut its grid once
-  vec4 A = uWA[0], B = uWB[0], U = uWU[0]; float bd = 1e5;
+  vec4 A = uWA(0), B = uWB(0), U = uWU(0); float bd = 1e5;
   for (int i = 0; i < 6; i++){ if (i >= uWinN) break;
-    float e = abs(dot(p - uWA[i].xyz, uWB[i].xyz));
-    if (e < bd){ bd = e; A = uWA[i]; B = uWB[i]; U = uWU[i]; } }
+    float e = abs(dot(p - uWA(i).xyz, uWB(i).xyz));
+    if (e < bd){ bd = e; A = uWA(i); B = uWB(i); U = uWU(i); } }
   float w = winOn(p, A, B, U);
   // windows stop 0.7 m under the roof, following a tilted roof: rows meeting it get shorter
   w = max(w, p.y - (uRoofPl.x - uRoofPl.y*p.x - uRoofPl.z*p.z - 0.7));
   return max(w, -d - uShell - 0.05);
 }
 
+#endif
 float shape(vec3 p){
   vec3 p0 = p;
   p.x -= uShear*p.y;
@@ -607,7 +697,9 @@ float shape(vec3 p){
     if (uHoleWall > 0.5) d = max(d, -hd);       // walls around the void: the shell then lines it
   }
   if (uShellOn > 0.5) d = max(d, -(d + uShell));
+#ifdef WIN
   if (uWindows > 0.5) d = max(d, -windows(p0, d));
+#endif
   if (uScoopOn > 0.5){
     vec2 dir = vec2(cos(uScoopAng), sin(uScoopAng));
     float across = dot(p0.xz, vec2(-dir.y, dir.x)) - uScoopPos;
@@ -623,6 +715,8 @@ float shape(vec3 p){
 }
 
 // copies and split halves run through loops so the form code is compiled once (lighter on iPad)
+#ifndef REP
+#else
 float objCore(vec3 p){
   float d = 1e5;
   for (int i = 0; i < 2; i++){
@@ -648,11 +742,13 @@ float objSplit(vec3 p){
   }
   return d;
 }
+#endif
 float cols(vec3 p);
 float objOne(vec3 p){
   vec3 pw = p;
   p.y += uSink - uLift;
   float d = 1e5, s = 1.0, y = 0.0;
+#ifdef REP
   for (int i = 0; i < 6; i++){
     if (i >= uStack) break;
     vec3 q = p; q.y -= y; q.x -= float(i)*uStackShift;
@@ -660,14 +756,35 @@ float objOne(vec3 p){
     d = smin(d, objSplit(q/s)*s, uBlend);
     y += uH*s*uStackGap; s *= uStackScale;
   }
+#else
+  d = shape(p);
+#endif
   if (uSection > 0){
     vec2 q = rot(uSectionAng)*p.xz;
     d = (uSection == 1) ? max(d, q.x) : max(d, min(q.x, q.y));
   }
+#ifdef COLS
   if (uCols > 0){ float cd = cols(pw); if (cd < d){ d = cd; if (gColB == 1) gCP = 1; } }
+#endif
   return d;
 }
 // both forms: each placed and turned, then combined by the relationship
+#ifndef TWO
+float obj(vec3 p){
+    gCP = 0; gWhich = 0.0; gNear = 0;
+    vec3 q = p - uFPos_[0]; q.xz = rot(uFRot_[0])*q.xz;
+    float d;
+#ifdef PIT
+    // the pit is the form's outline just under the ground, so both go through one call
+    vec3 qe = (gPit == 1) ? vec3(q.x, max(uLift - uSink + 0.05, -0.3), q.z) : q;
+    d = objOne(qe);
+    if (gPit == 1) d = (uSink <= 0.0 || uPit <= 0.0) ? 1e5 : max(d - uPit, -(p.y - (uLift - uSink)));
+#else
+    d = objOne(q);
+#endif
+    return d;
+}
+#else
 float obj(vec3 p){
   float dA = 1e5, dB = 1e5; gCP = 0;
   for (int k = 0; k < 2; k++){
@@ -675,7 +792,7 @@ float obj(vec3 p){
     // a second form further off than the first can't change the result (join and collide only), so skip it
     if (k == 1 && gPit == 0 && (uRel == 0 || uRel == 4)){ float b = length(p - uFPos_[k] - vec3(0.0, uFBd_[k].x, 0.0)) - uFBd_[k].y; if (b > max(dA, 0.5)){ dB = b; break; } }
     gK = k;
-    if (gLoaded != k){          // copy a form's settings only when they are not already loaded
+    if (gLoaded != k){
     gLoaded = k;
     uForm = uForm_[k];
     uSize = uSize_[k];
@@ -737,15 +854,17 @@ float obj(vec3 p){
     uSkRoof = uSkRoof_[k];
     uSkScale = uSkScale_[k];
     uInR = uInR_[k];
-    if (uFaceN > 0) for (int j = 0; j < 6; j++){ uFA[j] = uFA_[k*6 + j]; uFB[j] = uFB_[k*6 + j]; uFC[j] = uFC_[k*6 + j]; uFS[j] = uFS_[k*6 + j]; }
-    if (uWindows > 0.5) for (int j = 0; j < 6; j++){ uWA[j] = uWA_[k*6 + j]; uWB[j] = uWB_[k*6 + j]; uWU[j] = uWU_[k*6 + j]; }
     }
     vec3 q = p - uFPos_[k]; q.xz = rot(uFRot_[k])*q.xz;
     float d;
-    if (gPit == 1){
-      if (uSink <= 0.0 || uPit <= 0.0) d = 1e5;
-      else d = max(objOne(vec3(q.x, max(uLift - uSink + 0.05, -0.3), q.z)) - uPit, -(p.y - (uLift - uSink)));
-    } else d = objOne(q);
+#ifdef PIT
+    // the pit is the form's outline just under the ground, so both go through one call
+    vec3 qe = (gPit == 1) ? vec3(q.x, max(uLift - uSink + 0.05, -0.3), q.z) : q;
+    d = objOne(qe);
+    if (gPit == 1) d = (uSink <= 0.0 || uPit <= 0.0) ? 1e5 : max(d - uPit, -(p.y - (uLift - uSink)));
+#else
+    d = objOne(q);
+#endif
     if (k == 0) dA = d; else dB = d;
   }
   gWhich = 0.0; gNear = dB < dA ? 1 : 0;
@@ -757,6 +876,7 @@ float obj(vec3 p){
   if (uRel == 3){ gWhich = dB > dA ? 1.0 : 0.0; return max(dA, dB); }    // intersect
   gWhich = dB < dA ? 1.0 : 0.0; return min(dA, dB);                      // collide: two masses, two colours
 }
+#endif
 float figure(vec3 p){
   float b = length(p.xz);
   if (b > 1.2 || p.y > 2.2) return max(b - 0.6, p.y - 1.9);
@@ -768,6 +888,7 @@ float figure(vec3 p){
   return min(min(body,legs), min(arms,head));
 }
 // ── entourage: simplified 3D people (poses from the silhouette sheet) and 6 tree types ──
+#ifdef ENT
 float ellip(vec3 p, vec3 r){ float k0 = length(p/r), k1 = length(p/(r*r)); return k0*(k0 - 1.0)/k1; }
 // code: pose (0 arms down, 1 both arms up, 2 hands on head, 3 one arm up, 4 hands on hips, 5 arms crossed) + 6*dress + 12*ponytail
 float person(vec3 p, float code){
@@ -795,6 +916,7 @@ float person(vec3 p, float code){
   return d;
 }
 // type: 0 round, 1 conifer, 2 cypress, 3 umbrella pine, 4 palm, 5 cluster
+#ifdef TREE
 float tree(vec3 p, float type){
   float b = length(p.xz);
   if (b > 4.0 || p.y > 9.5) return max(b - 3.5, p.y - 9.0);
@@ -814,6 +936,7 @@ float tree(vec3 p, float type){
   return d;
 }
 // nearest item gets its full shape; the others only count by their bounding cylinders, so the march stays safe and cheap
+#endif
 vec3 ent(vec3 p){
   float d1 = 1e5, d2 = 1e5; vec4 E = uEnt[0];
   for (int i = 0; i < 28; i++){
@@ -829,10 +952,17 @@ vec3 ent(vec3 p){
   bool tr = E.w > 99.0;
   float code = tr ? E.w - 100.0 : E.w;
   float sc = (tr ? 0.8 + 0.9*fract(code) : 0.92 + 0.16*fract(code)*2.0);
-  float d = (tr ? tree(q/sc, floor(code)) : person(q/sc, floor(code)))*sc;
+  float d;
+#ifdef TREE
+  if (tr) d = tree(q/sc, floor(code)); else
+#endif
+  d = person(q/sc, floor(code));
+  d *= sc;
   // flagged 2: soft shadows and occlusion skip entourage (inexact shapes would leave rings); its shadows are crisp
   return vec3(min(d, d2), tr ? 3.0 : 2.0, 2.0);
 }
+#endif
+#ifdef COLS
 float cols(vec3 p){
   if (uCols == 0) return 1e5;
   vec2 q = mod(p.xz + 0.5*uColSp, uColSp) - 0.5*uColSp;
@@ -855,63 +985,37 @@ float cols(vec3 p){
   c = max(c, p.y - (uLift - uSink + top + 0.1));          // reaches up into the form's underside, never through it
   return max(c, -(p.y + uSink));
 }
+#endif
+#ifndef DRAW
 vec3 map(vec3 p){
   float bd = length(p - vec3(0.0, uBoundY, 0.0)) - uBound;
-  float o = (bd > 1.0) ? bd : obj(p);
-  vec3 res = vec3(o, 1.0 + 0.25*gWhich + ((uHL > 0.5 && gNear == uSel) ? 0.1 : 0.0), (bd > 1.0 || (gCP == 1 && o > 0.05)) ? 1.0 : 0.0);
-  float g = p.y + uNoGnd;   // the facade view hides the ground plane (seen edge-on)
-  if (uAnyPit > 0 && bd < uPitMax + 1.0){
-    gPit = 1; float pit = obj(p); gPit = 0;
-    g = max(g, -pit);
+  float o = bd, g = p.y + uNoGnd;   // the facade view hides the ground plane (seen edge-on)
+  float which = gWhich; int near = gNear, cp = gCP;
+#ifdef PIT
+  // the form, then the ground pit around it: a loop, so the form's code is prepared once
+  for (int j = 0; j < 2; j++){
+    if (j == 0){ if (bd > 1.0) continue; }
+    else if (uAnyPit == 0 || bd >= uPitMax + 1.0) break;
+    gPit = j; float e = obj(p);
+    if (j == 0){ o = e; which = gWhich; near = gNear; cp = gCP; } else g = max(g, -e);
   }
+  gPit = 0; gWhich = which; gNear = near; gCP = cp;
+#else
+  if (bd <= 1.0){ o = obj(p); which = gWhich; near = gNear; cp = gCP; }
+#endif
+  vec3 res = vec3(o, 1.0 + 0.25*which + ((uHL > 0.5 && near == uSel) ? 0.1 : 0.0), (bd > 1.0 || (cp == 1 && o > 0.05)) ? 1.0 : 0.0);
   if (g < res.x) res = vec3(g, 0.0, 0.0);
+#ifdef ENT
   if (uEntN > 0){
     float eb = max(length(p.xz) - uEntR, p.y - 13.0);
     if (eb > 1.0){ if (eb < res.x) res = vec3(eb, 2.0, 1.0); }
     else { vec3 e = ent(p); if (e.x < res.x) res = e; }
   }
+#endif
   return res;
 }
-vec3 calcNormal(vec3 p){
-  // a loop (not four calls) so the model code is compiled once here: keeps the shader light on iPad
-  vec3 n = vec3(0.0);
-  for (int i = 0; i < 4; i++){
-    if (i > uFour) break;
-    vec3 e = (i == 0) ? vec3(1.0,-1.0,-1.0) : (i == 1) ? vec3(-1.0,-1.0,1.0) : (i == 2) ? vec3(-1.0,1.0,-1.0) : vec3(1.0);
-    n += e*map(p + e*0.0025).x;
-  }
-  return normalize(n);
-}
-float softShadow(vec3 ro, vec3 rd){
-  float res = 1.0, t = 0.05;
-  for (int i = 0; i < 48; i++){
-    vec3 m = map(ro + rd*t); float h = m.x;
-    if (m.z < 0.5) res = min(res, 7.0*h/t);
-    else if (m.z > 1.5 && h < 0.03) res = 0.0;      // entourage: crisp shadow, no rings
-    t += clamp(h, 0.06, 2.5);
-    if (res < 0.002 || t > 90.0) break;
-  }
-  res = clamp(res, 0.0, 1.0);
-  return res*res*(3.0 - 2.0*res);
-}
-float calcAO(vec3 p, vec3 n){
-  float o = 0.0, s = 1.0;
-  for (int i = 0; i < 5; i++){
-    float h = 0.06 + 1.7*float(i)/4.0;
-    vec3 m = map(p + n*h); float d = m.z > 0.5 ? max(m.x, h) : m.x;
-    o += (h - d)*s; s *= 0.72;
-  }
-  return clamp(1.0 - 0.55*o, 0.0, 1.0);
-}
-float solid(vec3 p){
-  float bd = length(p - vec3(0.0, uBoundY, 0.0)) - uBound;
-  return (bd > 1.0) ? bd : obj(p);
-}
-float pitD(vec3 p){
-  if (uAnyPit == 0) return 1e5;
-  gPit = 1; float f = obj(p); gPit = 0;
-  return f;
-}
+#endif
+#ifdef DRAW
 vec3 drawing(){
   vec2 w = uDrawC + (gl_FragCoord.xy + uOff - 0.5*uRes)*uPx;
   float px = uPx;
@@ -921,20 +1025,29 @@ vec3 drawing(){
   vec2 xz = t*w.x + nr*uSecOff;
   vec3 p = (uMode == 1) ? vec3(w.x, uCut, -w.y) : vec3(xz.x, w.y, xz.y);
   cut = 1e5;
-  for (int k = 0; k < 19; k++){
+  float pitV = 1e5;
+  for (int k = 0; k < 20; k++){
     vec3 q = p;
-    if (k > 0){
-      if (uMode == 1){ if (k > 14) break; q.y = mix(uYmin, uYmax, (float(k) - 0.5)/14.0); }
+    if (k == 19){
+#ifdef PIT
+      if (uAnyPit == 0) break;
+      gPit = 1;
+#else
+      break;
+#endif
+    } else if (k > 0){
+      if (uMode == 1){ if (k > 14) continue; q.y = mix(uYmin, uYmax, (float(k) - 0.5)/14.0); }
       else { vec2 r = t*w.x + nr*(uSecOff + uDepth*float(k)/18.0); q = vec3(r.x, w.y, r.y); }
     }
-    float dd = solid(q);
-    if (k == 0) cut = dd; else sil = min(sil, dd);
+    float dd = length(q - vec3(0.0, uBoundY, 0.0)) - uBound;
+    if (k == 19 || dd <= 1.0) dd = obj(q);
+    if (k == 0) cut = dd; else if (k < 19) sil = min(sil, dd); else pitV = dd;
   }
-  if (uMode == 1){
-    if (uAnyPit > 0){ gPit = 1; extra = obj(p); gPit = 0; }
-  } else {
+  gPit = 0;
+  if (uMode == 1) extra = pitV;
+  else {
     gnd = max(w.y, -(w.y + uBand));
-    gnd = max(gnd, -pitD(p));
+    gnd = max(gnd, -pitV);
     if (uFigures > 0.5) fig = min(figure(vec3(w.x - uSecFig.x, w.y, 0.0)), figure(vec3(w.x - uSecFig.y, w.y, 0.0)));
   }
   float outside = smoothstep(-0.5*px, 0.5*px, cut);
@@ -952,10 +1065,13 @@ vec3 drawing(){
   ink = clamp(ink, 0.0, 1.0);
   return (uStyle == 1) ? mix(vec3(0.09), vec3(0.96), ink) : mix(vec3(1.0), vec3(0.09), ink);
 }
+#endif
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
 
+#ifdef DRAW
+void main(){ gl_FragColor = vec4(drawing(), 1.0); }
+#else
 void main(){
-  if (uMode > 0){ gl_FragColor = vec4(drawing(), 1.0); return; }
   vec2 uv = (gl_FragCoord.xy + uOff - 0.5*uRes)/uRes.y;
   vec3 ro, rd;
   if (uOrtho > 0.5){ ro = uCamPos + (uCamR*uv.x + uCamU*uv.y)*uZoom; rd = uCamF; }
@@ -966,24 +1082,49 @@ void main(){
   float bgv = gAlb*(sunI*L.y + ambI + 0.12);
   float k = 0.95/bgv;
   vec3 col = vec3(0.95);
+  // One loop does everything that measures the model, so its code is prepared once instead of four times
+  // (Windows browsers paste it in at every place it is used, which took minutes):
+  // 0 follow the ray to the surface, 1 surface direction, 2 corner darkening, 3 sun shadow
   float t = 0.0; vec3 h = vec3(0.0); bool hit = false;
-  for (int i = 0; i < 220; i++){
-    h = map(ro + rd*t);
-    if (h.x < 0.0015*(1.0 + t*0.03)){ hit = true; break; }
-    t += h.x*uStepK;
-    if (t > 700.0) break;
+  vec3 pos = ro, n = vec3(0.0), e = vec3(0.0), q = ro;
+  int ph = 0; float j = 0.0, hh = 0.0, ao = 0.0, as = 1.0, sh = 0.0, st = 0.05; bool done = false;
+  for (int i = 0; i < 280; i++){
+    if (ph == 0) q = ro + rd*t;
+    else if (ph == 1){ e = (j < 0.5) ? vec3(1.0,-1.0,-1.0) : (j < 1.5) ? vec3(-1.0,-1.0,1.0) : (j < 2.5) ? vec3(-1.0,1.0,-1.0) : vec3(1.0); q = pos + e*0.0025; }
+    else if (ph == 2){ hh = 0.06 + 1.7*j/4.0; q = pos + n*hh; }
+    else q = pos + n*0.02 + L*st;
+    vec3 m = map(q);
+    j += 1.0;
+    if (ph == 0){
+      h = m;
+      if (h.x < 0.0015*(1.0 + t*0.03)){
+        hit = true; pos = q;
+        if (h.y < 0.5 && length(pos.xz) > uBound*5.0) hit = false;
+        if (!hit || uOut > 0.5) done = true;
+        ph = 1; j = 0.0;
+      } else { t += h.x*uStepK; if (t > 700.0 || j > 219.5) done = true; }
+    } else if (ph == 1){
+      n += e*m.x;
+      if (j > float(uFour) + 0.5){ n = normalize(n); ph = 2; j = 0.0; }
+    } else if (ph == 2){
+      ao += (hh - (m.z > 0.5 ? max(m.x, hh) : m.x))*as; as *= 0.72;
+      if (j > 4.5){ ao = clamp(1.0 - 0.55*ao, 0.0, 1.0); ph = 3; j = 0.0; sh = 1.0;
+        if (dot(n, L) <= 0.0){ sh = 0.0; done = true; } }      // surfaces facing away from the sun need no shadow test
+    } else {
+      if (m.z < 0.5) sh = min(sh, 7.0*m.x/st);
+      else if (m.z > 1.5 && m.x < 0.03) sh = 0.0;      // entourage: crisp shadow, no rings
+      st += clamp(m.x, 0.06, 2.5);
+      if (sh < 0.002 || st > 90.0 || j > 47.5) done = true;
+    }
+    if (done) break;
   }
-  if (hit && h.y < 0.5 && length((ro + rd*t).xz) > uBound*5.0) hit = false;
   if (uOut > 0.5){   // renderer data pass: surface kind and depth
     float idc = hit ? (h.y < 0.5 ? 0.25 : (h.y < 1.5 ? (h.y > 1.2 ? 0.5625 : 0.5) : (h.y < 2.5 ? 0.75 : 1.0))) : 0.0;
     float dd = hit ? clamp(t/400.0, 0.0, 0.999) : 0.999;
     gl_FragColor = vec4(idc, floor(dd*255.0)/255.0, fract(dd*255.0), 1.0); return;
   }
   if (hit){
-    vec3 pos = ro + rd*t;
-    vec3 n = calcNormal(pos);
-    float sh = dot(n, L) > 0.0 ? softShadow(pos + n*0.02, L) : 0.0;   // surfaces facing away from the sun need no shadow test
-    float ao = calcAO(pos, n);
+    sh = clamp(sh, 0.0, 1.0); sh = sh*sh*(3.0 - 2.0*sh);
     float dif = clamp(dot(n, L), 0.0, 1.0)*sh;
     float amb = 0.75 + 0.25*n.y;
     vec3 alb = h.y < 0.5 ? vec3(gAlb) : (h.y < 1.5 ? (h.y > 1.2 ? uCol2 : uCol) : (h.y < 2.5 ? vec3(0.4) : vec3(0.9)));
@@ -1004,7 +1145,9 @@ void main(){
   }
   col += (hash(gl_FragCoord.xy + uOff) - 0.5)*0.018;
   gl_FragColor = vec4(col, 1.0);
-}`;
+}
+#endif
+`;
 
 // ───────────────────────────── state ─────────────────────────────
 const FORMS = [
@@ -1442,33 +1585,102 @@ function recipe(){
 
 // ───────────────────────────── WebGL ─────────────────────────────
 const canvas = $('c');
-const gl = canvas.getContext('webgl', {preserveDrawingBuffer:true, antialias:false, powerPreference:'high-performance'});
+const gl = canvas.getContext('webgl', {preserveDrawingBuffer:true, antialias:false, powerPreference:'high-performance'}) || canvas.getContext('webgl', {preserveDrawingBuffer:true, antialias:false});
 let prog, locs = {};
 function showErr(msg){ const e = $('err'); e.style.display = 'grid'; e.textContent = msg; }
+const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+function makeProgram(vsrc, fsrc){             // starts preparing a program; asking whether it worked is left for later, because asking waits
+  const pr = gl.createProgram();
+  [[gl.VERTEX_SHADER, vsrc], [gl.FRAGMENT_SHADER, fsrc]].forEach(([t, src]) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(pr, sh); });
+  gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr); return pr;
+}
 function initGL(){
-  if (!gl){ showErr('WebGL is not available in this browser.'); return false; }
-  const vs = gl.createShader(gl.VERTEX_SHADER);
-  gl.shaderSource(vs, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}');
-  gl.compileShader(vs);
-  const fs = gl.createShader(gl.FRAGMENT_SHADER);
-  gl.shaderSource(fs, FRAG); gl.compileShader(fs);
-  if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)){
-    if (gl.isContextLost()) return false;
-    showErr('Shader error:\n' + (gl.getShaderInfoLog(fs) || 'no details from the browser') + '\n\nmax fragment uniforms: ' + gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS)); return false; }
-  prog = null; const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr);
-  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)){ if (!gl.isContextLost()) showErr('Link error:\n' + gl.getProgramInfoLog(pr)); return false; }
-  gl.useProgram(pr);
+  if (!gl){ showLost(NO_GL, 'Try again', () => location.reload()); return false; }
+  prog = null; locs = {}; pieces.clear(); copyProg = null;
+  PAR = gl.getExtension('KHR_parallel_shader_compile');
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  // a tiny second program that copies a finished picture to the screen
-  const cv = gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(cv, 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}'); gl.compileShader(cv);
-  const cf = gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(cf, 'precision mediump float;varying vec2 v;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,v);}'); gl.compileShader(cf);
-  copyProg = gl.createProgram(); gl.attachShader(copyProg, cv); gl.attachShader(copyProg, cf); gl.bindAttribLocation(copyProg, 0, 'p'); gl.linkProgram(copyProg);
-  if (!gl.getProgramParameter(copyProg, gl.LINK_STATUS)) return false;
-  gl.useProgram(copyProg); gl.uniform1i(gl.getUniformLocation(copyProg, 't'), 2); gl.useProgram(pr); prog = pr;
+  // a tiny program that copies a finished picture to the screen
+  copyProg = makeProgram('attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}', 'precision mediump float;varying vec2 v;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,v);}');
+  if (!gl.getProgramParameter(copyProg, gl.LINK_STATUS)){ copyProg = null; return false; }
+  gl.useProgram(copyProg); gl.uniform1i(gl.getUniformLocation(copyProg, 't'), 2);
+  requestPiece(needMask());
   return true;
 }
+
+// ── the 3D code, in pieces ──
+// The model code is prepared in versions that hold only what the current model uses. Windows browsers rewrite it for
+// Direct3D first; as one program with everything in it that took minutes and Chrome switched the 3D off.
+// Versions are prepared in the background. A ready version that holds more than needed is used until the exact one is there.
+const PIECE = {TWO:1, FACES:2, WIN:4, REP:8, COLS:16, PIT:32, SKETCH:64, ENT:128, TREE:256, DRAW:512};
+const pieces = new Map(); let PAR = null, pieceTimer = 0, slowPrep = false, warmed = false;
+function needMask(draw){                     // what the model in S uses; draw: plan or section drawing
+  let m = draw ? PIECE.DRAW : 0; const all = S.other ? [S, S.other] : [S];
+  if (S.other) m |= PIECE.TWO;
+  all.forEach(f => {
+    if (f.faces && Object.keys(f.faces).length) m |= PIECE.FACES;
+    if (f.windows) m |= PIECE.WIN;
+    if (f.copy || f.split || f.stack > 1) m |= PIECE.REP;
+    if (f.cols !== 'off') m |= PIECE.COLS;
+    if (f.sink > 0 && f.pit > 0) m |= PIECE.PIT;
+    if (f.form === 'sketch') m |= PIECE.SKETCH;
+  });
+  if (!draw && ((S.people ?? 3) > 0 || S.trees > 0)) m |= PIECE.ENT;
+  if (!draw && S.trees > 0) m |= PIECE.TREE;
+  return m;
+}
+const bits = m => { let n = 0; for (; m; m &= m - 1) n++; return n; };
+function bestPiece(need){                    // the ready version with the least extra in it
+  let b = null;
+  pieces.forEach(p => { if (p.ok && (p.mask & need) === need && (p.mask & PIECE.DRAW) === (need & PIECE.DRAW) && (!b || bits(p.mask) < bits(b.mask))) b = p; });
+  return b;
+}
+function requestPiece(need, spare){
+  let p = pieces.get(need); if (p){ if (!spare) p.spare = false; return p; }
+  if (gl.isContextLost()) return null;
+  if (pieces.size > 11){ let old = null; pieces.forEach(q => { if (q.ok && q.pr !== prog && (!old || q.used < old.used)) old = q; }); if (old){ gl.deleteProgram(old.pr); pieces.delete(old.mask); } }
+  const def = Object.keys(PIECE).filter(k => need & PIECE[k]).map(k => `#define ${k}\n`).join('');
+  p = {mask:need, ok:false, bad:false, locs:{}, used:performance.now(), t0:performance.now(), spare:!!spare, pr:makeProgram(VERT, def + FRAG)};
+  pieces.set(need, p); if (!pieceTimer) pieceTimer = setTimeout(pollPieces, PAR ? 16 : 60);
+  return p;
+}
+function finishPiece(p){                     // reads the result (waits for it if it isn't there yet)
+  if (p.ok || p.bad) return;
+  if (gl.getProgramParameter(p.pr, gl.LINK_STATUS)){
+    p.ok = true; p.ms = performance.now() - p.t0; if (p.ms > 250) slowPrep = true;
+    if (!p.spare) dirty = true;
+  } else if (!gl.isContextLost()){
+    p.bad = true;
+    const why = gl.getAttachedShaders(p.pr).map(q => gl.getShaderInfoLog(q)).filter(Boolean).join('\n') || gl.getProgramInfoLog(p.pr) || 'no details from the browser';
+    if (!p.spare) showErr('Shader error:\n' + why + '\n\nmax fragment uniforms: ' + gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS));
+  }
+}
+function pollPieces(){
+  pieceTimer = 0; if (gl.isContextLost()) return;
+  let left = 0;
+  pieces.forEach(p => { if (p.ok || p.bad) return;
+    if (!PAR || gl.getProgramParameter(p.pr, PAR.COMPLETION_STATUS_KHR)) finishPiece(p); else left++; });
+  if (left){ pieceTimer = setTimeout(pollPieces, 30); return; }
+  // where preparing is slow (Windows), get the most used extras ready while nothing else is going on
+  if (slowPrep && PAR && !document.hidden){
+    const E = PIECE.ENT, next = [E | PIECE.WIN, E | PIECE.TWO, E | PIECE.REP, E | PIECE.TREE, PIECE.DRAW, E | PIECE.TREE | PIECE.TWO | PIECE.FACES | PIECE.WIN].find(m => !pieces.has(m) && !warmed);
+    if (next !== undefined) requestPiece(next, true); else warmed = true;
+  }
+}
+function usePiece(need){                     // makes a version current; everything set afterwards goes to it
+  let p = bestPiece(need);
+  if (!p){ p = requestPiece(need); if (p) finishPiece(p); if (!p || !p.ok) throw new GfxReset(); }
+  p.used = performance.now(); prog = p.pr; locs = p.locs; gl.useProgram(prog);
+}
+let prepSince = 0;
+function showPrep(on){
+  const e = $('prep'), now = performance.now();
+  if (!on){ if (prepSince){ prepSince = 0; e.hidden = true; } return; }
+  if (!prepSince) prepSince = now;
+  if (now - prepSince > (PAR ? 220 : -1) && e.hidden){ e.classList.toggle('first', !prog); e.hidden = false; }
+}
+const NO_GL = 'This browser has its 3D graphics switched off right now, so the model can’t be shown.\n\nClose the browser completely (all its windows), open it again and come back. In Chrome on a computer, also check Settings › System › “Use graphics acceleration when available”.';
 
 // ── drawing in small pieces ──
 // Nothing large is ever sent to the graphics chip in one go: phones reset the graphics when a single draw runs long.
@@ -1519,7 +1731,7 @@ async function drawTiles(W, H, onTile, prog, stop){
   return true;
 }
 // a large picture as a 2D canvas. setup() sets the view; it runs in one go, so it may swap the model in and out safely
-function bigPicture(W, H, setup, stop){
+function bigPicture(W, H, setup, stop, need){
   const job = glQueue.then(async () => {
     while (RENDERING) await sleep(60);
     if (stop && stop()) return null;
@@ -1527,7 +1739,7 @@ function bigPicture(W, H, setup, stop){
     try {
       for (let attempt = 0; ; attempt++){
         try {
-          await gfxReady(); setup(W, H);
+          await gfxReady(need); setup(W, H);
           const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
           const ok = await drawTiles(W, H, (buf, x, y, w, h) => { const im = cx.createImageData(w, h);
             for (let r = 0; r < h; r++) im.data.set(buf.subarray((h - 1 - r)*w*4, (h - r)*w*4), r*w*4);
@@ -1540,7 +1752,16 @@ function bigPicture(W, H, setup, stop){
   glQueue = job.catch(() => {});
   return job;
 }
-async function gfxReady(){ for (let k = 0; gl.isContextLost() || !prog; k++){ if (k > 60) throw new GfxReset(); await sleep(100); } await whenVisible(); }
+async function gfxReady(need){                // waits until the graphics are there and the version this job needs is prepared
+  if (!gl) throw new Error('no 3D graphics');
+  for (let k = 0; gl.isContextLost() || !copyProg; k++){ if (k > 60) throw new GfxReset(); await sleep(100); }
+  for (let k = 0; !bestPiece(need); k++){
+    const p = requestPiece(need);
+    if (gl.isContextLost() || k > 4000) throw new GfxReset(); if (p && p.bad) throw new Error('shader');
+    await sleep(30);
+  }
+  await whenVisible();
+}
 // runs fn with another model and camera in place, then puts the current ones back at once
 function withModel(s, c, fn){
   const S0 = S, c0 = {...cam};
@@ -1550,7 +1771,7 @@ function withModel(s, c, fn){
 // a clean picture of the view (no selection tint), about px pixels in size
 function viewPicture(px, s, c){
   const r = canvas.getBoundingClientRect(), k = Math.sqrt(px/Math.max(1, r.width*r.height)), s1 = s || {...S}, c1 = c || {...cam};
-  return bigPicture(Math.max(1, Math.round(r.width*k)), Math.max(1, Math.round(r.height*k)), (W, H) => withModel(s1, c1, () => setUniforms(W, H)));
+  return bigPicture(Math.max(1, Math.round(r.width*k)), Math.max(1, Math.round(r.height*k)), (W, H) => withModel(s1, c1, () => setUniforms(W, H)), null, withModel(s1, c1, () => needMask()));
 }
 const L = n => (n in locs) ? locs[n] : (locs[n] = gl.getUniformLocation(prog, n));
 const f1 = (n, v) => gl.uniform1f(L(n), v);
@@ -1789,7 +2010,8 @@ const PER_UNI = new Set(['uForm','uSize','uRoof','uRound','uRing','uH','uTwist',
   'uHoleOn','uHoleShape','uHoleSize','uHolePos','uShellOn','uShell','uTopCut','uWindows','uSection','uSectionAng','uCopyOn','uCopyAng','uCopyScale','uCopyOff',
   'uSplitOn','uSplitAng','uSplitShift','uSplitLift','uStack','uStackScale','uStackRot','uStackGap','uStackShift','uBlend','uSink','uPit','uLift',
   'uCols','uColShape','uColSp','uColTop','uFaceN','uConvex','uWinRound','uWinSp','uWinFl','uWinK','uWinN','uRoofPl','uHoleWall','uSkBox','uSkRoof','uSkScale','uInR']);
-function setUniforms(w, h){
+function setUniforms(w, h, draw){
+  usePiece(needMask(draw));
   const s = S, d = sceneDerive();
   { // scene-level: how many forms, how they meet, where they stand, the ground pit, sketch textures
     const n = formCount(), fs = [0, 1].map(k => k < n ? formAt(k) : DEFAULTS);
@@ -2025,8 +2247,13 @@ function interacting(){ lastInteract = performance.now(); }
 document.addEventListener('pointerdown', () => { if (hiPending || SHARP){ SHARP = null; hiPending = true; lastInteract = performance.now(); } }, true);
 function tick(now){
   requestAnimationFrame(tick);
-  if (!gl || gl.isContextLost() || !prog || RENDERING || GLBUSY || PAUSED || document.hidden){ SHARP = null; hiPending = true; return; }   // a render or drawing owns the graphics until it finishes
+  if (!gl || gl.isContextLost() || !copyProg || RENDERING || GLBUSY || PAUSED || document.hidden){ SHARP = null; hiPending = true; return; }   // a render or drawing owns the graphics until it finishes
   const dt = Math.min(0.1, (now - lastT)/1000); lastT = now;
+  if (dirty || autorot || hiPending && !SHARP){       // is the 3D code for this model ready? If not, keep the last picture until it is
+    const need = needMask(); requestPiece(need);
+    if (!bestPiece(need)){ SHARP = null; hiPending = true; dirty = true; showPrep(true); return; }
+    showPrep(false);
+  }
   const PH = document.body.classList.contains('phone'), SETTLE = PH ? 350 : 180;
   // the sharp frame: what the quality setting asks for, but never more than about 2.5 s of drawing on this device
   let B = BUDGET[S.quality]*(PH ? 0.6 : 1)*GPU_LIGHT;
@@ -2209,7 +2436,7 @@ async function renderDrawing(quick){               // quick: half size while a s
   const ext = Math.max(d.W, d.D)/2 + 2 + (S.sink > 0 ? S.pit : 0);
   const fac = DR.mode === 'facade';
   const setup = (w, h) => {
-  NO_HL = true; setUniforms(w, h); NO_HL = false;
+  NO_HL = true; setUniforms(w, h, !fac); NO_HL = false;
   if (fac){                                 // an orthographic elevation, rendered by the model renderer
     const a = rad(DR.secAng), t = [Math.cos(a), 0, Math.sin(a)], nr = [-t[2], 0, t[0]], back = d.r*2 + 10;
     i1('uMode', 0); f1('uOrtho', 1); f1('uZoom', px*H); f1('uNoGnd', 1e4); i1('uEntN', 0);
@@ -2221,7 +2448,7 @@ async function renderDrawing(quick){               // quick: half size while a s
   f1('uCut', base + DR.cut); f1('uSecAng', rad(DR.secAng)); f1('uSecOff', DR.secOff); f1('uDepth', d.r*2);
   f1('uYmin', base); f1('uYmax', top); f1('uBand', band); f2('uSecFig', ext + 1.5, -(ext + 4));
   };
-  let pic; try { pic = await bigPicture(W*q, H*q, setup, stale); } catch(e){ return; }
+  let pic; try { pic = await bigPicture(W*q, H*q, setup, stale, needMask(!fac)); } catch(e){ return; }
   if (!pic || stale()) return;
   const oc = document.createElement('canvas'); oc.width = W; oc.height = H;
   const c = oc.getContext('2d');
@@ -3455,7 +3682,7 @@ async function doRender(){
     let big = null;
     for (let attempt = 0; !big; attempt++){
       try {
-        await gfxReady();
+        await gfxReady(withModel(s1, c1, () => needMask()));
         // the render's own model and camera go to the graphics chip in one step; the model on screen is never touched
         const C = withModel(s1, c1, () => { setUniforms(W, H);
           i1('uEntN', 0);                                   // people and trees are drawn in detail afterwards
@@ -3867,14 +4094,14 @@ function waitForGraphics(){                 // called while the graphics are gon
   }, 4000);
 }
 canvas.addEventListener('webglcontextlost', e => {
-  e.preventDefault(); GLGEN++; SHARP = null; prog = null;
+  e.preventDefault(); GLGEN++; SHARP = null; prog = null; copyProg = null; pieces.clear(); showPrep(false);
   // losing the graphics in the background is normal and says nothing about the model being heavy
   if (!document.hidden && performance.now() - shownAt > 2500) GPU_LIGHT = lightFor(lossLog(true).length);
   saveLive(); showLost('Bringing the 3D view back…');
   if (!document.hidden) waitForGraphics();
 });
 canvas.addEventListener('webglcontextrestored', () => {
-  clearTimeout(lostTimer); locs = {}; segTex = [null, null]; segCache = [{ref:undefined, box:[0, 0, 1, 1]}, {ref:undefined, box:[0, 0, 1, 1]}];
+  clearTimeout(lostTimer); segTex = [null, null]; segCache = [{ref:undefined, box:[0, 0, 1, 1]}, {ref:undefined, box:[0, 0, 1, 1]}];
   if (!initGL()){ if (gl.isContextLost()) return; showLost(GL_ADVICE, 'Try again', () => location.reload()); return; }
   pxCost = 0; bandRows = 16; lastInteract = performance.now(); dirty = true;           // a light frame first, the sharp one after a pause
   if (lossLog().filter(t => Date.now() - t < 120000).length >= 4){                    // keeps failing: wait for the person
