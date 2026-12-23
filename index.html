@@ -4152,6 +4152,17 @@ if (!enableDL()) setTimeout(() => { if (!enableDL()) showSaves(); }, 1200);
   /* phone: every menu stops at about the middle of the screen (its top edge never rises above half the screen) */
   body.phone .msheet,body.phone .msheet.full{top:auto;max-height:calc(49vh - 78px - env(safe-area-inset-bottom));max-height:calc(49dvh - 78px - env(safe-area-inset-bottom))}
   .msheet.full{top:calc(env(safe-area-inset-top) + 10px);max-height:none}
+  /* phone held sideways: the menu bar stands on the right and panels open beside it, using the full height */
+  @media (orientation:landscape) and (max-height:500px){
+    body.phone .mbar{left:auto;right:calc(env(safe-area-inset-right) + 8px);top:8px;bottom:8px;height:auto;width:60px;flex-direction:column}
+    body.phone .mbar button{min-height:0;gap:2px;font-size:8px}
+    body.phone .mtop{right:calc(env(safe-area-inset-right) + 76px)}
+    body.phone .msheet,body.phone .msheet.full{left:auto;right:calc(env(safe-area-inset-right) + 76px);top:58px;bottom:auto;width:min(340px,48vw);max-height:calc(100vh - 66px);max-height:calc(100dvh - 66px)}
+    body.phone .mgrab{display:none}
+    body.phone .mfab{right:calc(env(safe-area-inset-right) + 78px);bottom:12px}
+    body.phone .mmore{right:calc(env(safe-area-inset-right) + 76px);top:58px;max-height:calc(100vh - 66px);max-height:calc(100dvh - 66px);overflow-y:auto}
+    body.phone .mmore button{padding:10px 8px}
+  }
   .mshead{padding:6px 14px 0;flex:none}
   .mgrab{width:40px;height:5px;border-radius:3px;background:#d6d6d2;margin:2px auto 8px;cursor:pointer}
   .mstl{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -4325,11 +4336,19 @@ if (!enableDL()) setTimeout(() => { if (!enableDL()) showSaves(); }, 1200);
       var v = Math.min(mx, Math.max(mn, Math.round((parseFloat(inp.value) + d*st)/st)*st));
       inp.value = +v.toFixed(4); inp.dispatchEvent(new Event('input', {bubbles:true}));
     }
+    // a tap changes the value by one step and holding repeats; a finger that starts scrolling here changes nothing
     [[m, -1], [p, 1]].forEach(function(x){
-      var t1, t2;
-      function stop(){ clearTimeout(t1); clearInterval(t2); }
-      x[0].addEventListener('pointerdown', function(e){ e.preventDefault(); step(x[1]); t1 = setTimeout(function(){ t2 = setInterval(function(){ step(x[1]); }, 70); }, 380); });
-      ['pointerup','pointerleave','pointercancel'].forEach(function(ev){ x[0].addEventListener(ev, function(){ var was = t1 || t2; stop(); t1 = t2 = null; if (was && typeof onChange === 'function') onChange(true); }); });
+      var t1 = 0, t2 = 0, held = false, y0 = 0, x0 = 0, el = x[0];
+      function done(){ if (typeof onChange === 'function') onChange(true); }
+      function stop(){ clearTimeout(t1); clearInterval(t2); if (t2) done(); t1 = t2 = 0; }
+      el.addEventListener('pointerdown', function(e){
+        stop(); held = false; x0 = e.clientX; y0 = e.clientY;
+        t1 = setTimeout(function(){ held = true; step(x[1]); t2 = setInterval(function(){ step(x[1]); }, 70); }, 380);
+      });
+      el.addEventListener('pointermove', function(e){ if (!held && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) stop(); });
+      ['pointerup','pointerleave','pointercancel'].forEach(function(ev){ el.addEventListener(ev, stop); });
+      el.addEventListener('click', function(){ if (held){ held = false; return; } step(x[1]); done(); });   // the browser sends no click after a scroll
+      el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
     });
   });
 
