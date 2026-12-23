@@ -144,11 +144,13 @@
   .drows .row{padding:4px 0}
   .formbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 20px 12px;border-bottom:1px solid var(--line)}
   .formbar .lab{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-right:auto}
-  .formbar .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:500 12px var(--sans);cursor:pointer;display:flex;gap:6px;align-items:center}
+  .formbar .tab{color:var(--ink);border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:500 12px var(--sans);cursor:pointer;display:flex;gap:6px;align-items:center}
   .formbar .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
   .formbar .tab i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.2)}
-  .formbar .act{border:1px dashed var(--line);background:none;border-radius:999px;padding:6px 11px;font:500 12px var(--sans);cursor:pointer}
+  .formbar .act{color:var(--ink);border:1px dashed var(--line);background:none;border-radius:999px;padding:6px 11px;font:500 12px var(--sans);cursor:pointer}
   .formbar .act:hover{border-color:var(--ink)}
+  .rotb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 6px}
+  .rotb .btn,.msheet .rotb .btn{padding-left:1px;padding-right:1px;font-size:12px;white-space:nowrap;text-align:center}
   .places{display:flex;gap:6px;flex-wrap:wrap}
   .places .btn{flex:1}
   header{position:relative}
@@ -380,6 +382,10 @@ uniform int uSel;
 int gNear = 0;
 uniform vec3 uFPos_[2];
 uniform float uFRot_[2];
+#ifdef TIP
+uniform mat3 uFMat_[2];     // tipped forms: world to the form's own coordinates
+uniform vec3 uFTr_[2];
+#endif
 uniform vec2 uFBd_[2];      // each form's bounding sphere: centre height, radius
 int gK = 0;          // form being evaluated (0 or 1)
 int gColB = 0, gCP = 0;   // columns: last value was only a bound / the scene value came from that bound
@@ -772,11 +778,20 @@ float objOne(vec3 p){
 #ifndef TWO
 float obj(vec3 p){
     gCP = 0; gWhich = 0.0; gNear = 0;
+    
+#ifdef TIP
+    vec3 q = uFMat_[0]*p + uFTr_[0];
+#else
     vec3 q = p - uFPos_[0]; q.xz = rot(uFRot_[0])*q.xz;
+#endif
     float d;
 #ifdef PIT
     // the pit is the form's outline just under the ground, so both go through one call
+#ifdef TIP
+    vec3 qe = (gPit == 1) ? uFMat_[0]*vec3(p.x, max(uLift - uSink + 0.05, -0.3), p.z) + uFTr_[0] : q;
+#else
     vec3 qe = (gPit == 1) ? vec3(q.x, max(uLift - uSink + 0.05, -0.3), q.z) : q;
+#endif
     d = objOne(qe);
     if (gPit == 1) d = (uSink <= 0.0 || uPit <= 0.0) ? 1e5 : max(d - uPit, -(p.y - (uLift - uSink)));
 #else
@@ -855,11 +870,20 @@ float obj(vec3 p){
     uSkScale = uSkScale_[k];
     uInR = uInR_[k];
     }
+    
+#ifdef TIP
+    vec3 q = uFMat_[k]*p + uFTr_[k];
+#else
     vec3 q = p - uFPos_[k]; q.xz = rot(uFRot_[k])*q.xz;
+#endif
     float d;
 #ifdef PIT
     // the pit is the form's outline just under the ground, so both go through one call
+#ifdef TIP
+    vec3 qe = (gPit == 1) ? uFMat_[k]*vec3(p.x, max(uLift - uSink + 0.05, -0.3), p.z) + uFTr_[k] : q;
+#else
     vec3 qe = (gPit == 1) ? vec3(q.x, max(uLift - uSink + 0.05, -0.3), q.z) : q;
+#endif
     d = objOne(qe);
     if (gPit == 1) d = (uSink <= 0.0 || uPit <= 0.0) ? 1e5 : max(d - uPit, -(p.y - (uLift - uSink)));
 #else
@@ -1191,7 +1215,7 @@ const DEFAULTS = {
   twist:0, bend:0, taper:0, shear:0,
   scoop:false, scoopShape:'cyl', scoopDepth:6.5, scoopR:10, scoopAng:0, scoopPos:0,
   hole:false, holeShape:'circle', holeSize:3, holeX:0, holeZ:0, holeWall:false,
-  fX:0, fZ:0, fRot:0, sel:0, other:null, rel:'collide', relK:2, cutter:1,
+  fX:0, fZ:0, fRot:0, tipF:0, tipS:0, sel:0, other:null, rel:'collide', relK:2, cutter:1,
   shell:false, shellT:0.5, topCut:100, windows:false,
   section:'none', sectionAng:0,
   copy:false, copyAng:90, copyX:0, copyY:0, copyZ:0, copyScale:1,
@@ -1213,19 +1237,95 @@ const pickForm = s => Object.fromEntries(perKeys().map(k => [k, s[k]]));
 const formCount = () => S.other ? 2 : 1;
 function formAt(k){ return (k === (S.sel || 0)) ? S : {...DEFAULTS, ...S.other, ...Object.fromEntries(SCENE_KEYS.map(q => [q, S[q]]))}; }
 // world <-> form-local (matches the shader: local = rot(a)*(world - pos))
-function toLocal(fs, P){ const a = rad(fs.fRot || 0), c = Math.cos(a), sn = Math.sin(a), x = P[0] - (fs.fX || 0), z = P[2] - (fs.fZ || 0); return [c*x + sn*z, P[1], -sn*x + c*z]; }
-function toWorld(fs, P){ const a = rad(fs.fRot || 0), c = Math.cos(a), sn = Math.sin(a); return [(fs.fX || 0) + c*P[0] - sn*P[2], P[1], (fs.fZ || 0) + sn*P[0] + c*P[2]]; }
-function dirLocal(fs, v){ const a = rad(fs.fRot || 0), c = Math.cos(a), sn = Math.sin(a); return [c*v[0] + sn*v[2], v[1], -sn*v[0] + c*v[2]]; }
+// Tipped forms turn around their own middle and are then set down so their lowest point stands on the ground.
+const tipped = f => !!(f.tipF || f.tipS);
+const mulMV = (M, v) => [M[0]*v[0] + M[1]*v[1] + M[2]*v[2], M[3]*v[0] + M[4]*v[1] + M[5]*v[2], M[6]*v[0] + M[7]*v[1] + M[8]*v[2]];
+const mulMtV = (M, v) => [M[0]*v[0] + M[3]*v[1] + M[6]*v[2], M[1]*v[0] + M[4]*v[1] + M[7]*v[2], M[2]*v[0] + M[5]*v[1] + M[8]*v[2]];
+function tipMatrix(f){           // form to world: tip sideways, tip forward, then turn
+  const a = rad(f.fRot || 0), b = rad(f.tipF || 0), g = rad(f.tipS || 0), ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cg = Math.cos(-g), sg = Math.sin(-g);
+  const T = [cg, -sg, 0, cb*sg, cb*cg, -sb, sb*sg, sb*cg, cb];
+  return [ca*T[0] - sa*T[6], ca*T[1] - sa*T[7], ca*T[2] - sa*T[8], T[3], T[4], T[5], sa*T[0] + ca*T[6], sa*T[1] + ca*T[7], sa*T[2] + ca*T[8]];
+}
+// points on the surface of a form as it stands, in its own coordinates with the base at height 0: what tells how it rests
+let cloudCache = [];
+function formCloud(s, W2, D2, H, fi){
+  const key = JSON.stringify([s.form, W2, D2, H, s.height, s.roof, s.ring, s.round, s.taper, s.twist, s.bend, s.shear, s.topCut, s.copy && [s.copyAng, s.copyX, s.copyY, s.copyZ, s.copyScale], s.split && [s.splitAng, s.splitShift, s.splitLift], s.stack > 1 && [s.stack, s.stackScale, s.stackRot, s.stackGap, s.stackShift], s.section, s.sectionAng, s.faces, s.form === 'sketch' && [s.sketch, s.skScale]]);
+  const hit = cloudCache.find(c => c.key === key); if (hit) return hit.v;
+  const W = W2/2, D = D2/2, id = FORM_ID[s.form], NL = 24, NA = 48; let P = [], pad = 0;
+  const round = [2, 3, 5, 9, 10, 12].includes(id);
+  if (id === 0 || id === 6) pad = Math.min(s.round || 0, Math.min(W, D)*0.9, id === 6 ? 0.39 : H*0.45);
+  const top = s.height + (fi.ext || 0);
+  for (let j = 0; j <= NL; j++){
+    let y = H*j/NL, x0 = -W, x1 = W, z = D;
+    if (id === 0) y = pad + (H - 2*pad)*j/NL;
+    else if (id === 6) y = Math.max(H - 0.8, 0) + pad + (0.8 - 2*pad)*j/NL;
+    else if (id === 1 && y > top){ x1 = W*Math.max(0, 1 - (y - top)/s.roof); x0 = -x1; }
+    else if (id === 3){ const q = Math.sqrt(Math.max(0, 1 - Math.pow(2*y/H - 1, 2))); x1 = W*q; z = D*q; }
+    else if (id === 4 || id === 9){ x1 = W*(1 - y/H); x0 = -x1; z = D*(1 - y/H); }
+    else if (id === 7) x0 = 2*W*y/H - W;
+    else if (id === 8 && y > s.height){ x1 = Math.sqrt(Math.max(0, W*W - (y - s.height)*(y - s.height))); x0 = -x1; }
+    else if (id === 10){ const t = Math.min(H/2, W*0.48); y = 2*t*j/NL; x1 = z = W - t + Math.sqrt(Math.max(0, t*t - (y - t)*(y - t))); }
+    else if (id === 11){ x1 = W*(1 - y/H); x0 = -x1; }
+    else if (id === 12){ const q = Math.sqrt(Math.max(0, 1 - y*y/(H*H))); x1 = W*q; z = D*q; }
+    if (id === 14){ if (j % 4 === 0){ let bx = [1e9, -1e9], bz = [1e9, -1e9]; const k = s.skScale || 1;
+      (s.sketch || []).forEach(l => l.forEach(q => { P.push([q[0]*k, y, q[1]*k]); })); } continue; }
+    if (round) for (let q = 0; q < NA; q++){ const an = q*2*Math.PI/NA; P.push([x1*Math.cos(an), y, z*Math.sin(an)]); }
+    else { if (id === 0 || id === 6){ x0 += pad; x1 -= pad; z -= pad; }
+      for (let q = 0; q <= 6; q++){ const x = x0 + (x1 - x0)*q/6; P.push([x, y, -z], [x, y, z]); if (q && q < 6) P.push([x0, y, z*(q/3 - 1)], [x1, y, z*(q/3 - 1)]); } }
+  }
+  // a tilted top surface
+  if (fi.on) fi.list.filter(f => f.n[1] > 0.7 && fi.coefs[f.id]).slice(0, 1).forEach(f => { const [ta, tb, , off] = fi.coefs[f.id], c = v3.sub(f.c, v3.mul(f.n, off)), N = v3.sub(v3.sub(f.n, v3.mul(f.u, ta)), v3.mul(f.v, tb));
+    if (N[1] > 0.2) P.forEach(p => { const h = c[1] - (N[0]*(p[0] - c[0]) + N[2]*(p[2] - c[2]))/N[1]; if (p[1] > h || (fi.convex || f.extendTop) && p[1] > H*0.98) p[1] = Math.max(0, h); }); });
+  // what is left on one side of an upright cut: the points there, and where the outline crosses the cut
+  const clip = (P, n) => { const out = []; P.forEach(p => { const d = p[0]*n[0] + p[2]*n[1]; if (d <= 0){ out.push(p); return; }
+    [[-p[0], p[2]], [p[0], -p[2]], [-p[0], -p[2]]].forEach(([x, z]) => { const e = x*n[0] + z*n[1]; if (e < 0){ const t = d/(d - e); out.push([p[0] + (x - p[0])*t, p[1], p[2] + (z - p[2])*t]); } }); }); return out; };
+  // the same bending the shader does, the other way round
+  const tw = rad(s.twist || 0), be = (s.bend || 0)*0.01, tap = s.taper || 0, sh = s.shear || 0, rt = (a, x, y) => [Math.cos(a)*x + Math.sin(a)*y, -Math.sin(a)*x + Math.cos(a)*y];
+  if (tw || be || tap || sh) P = P.map(b => { let p = b;
+    for (let n = 0; n < (be ? 6 : 1); n++){ const hy = Math.min(1, Math.max(0, p[1]/H)), t = Math.max(1 - tap*hy, 0.08); let x = b[0]*t, y = b[1], z = b[2]*t;
+      if (be){ let px = x; for (let m = 0; m < 6; m++) px = rt(-be*px, x, y)[0]; [x, y] = rt(-be*px, x, y); }
+      if (tw) [x, z] = rt(-tw*hy, x, z);
+      p = [x + sh*y, y, z]; }
+    return p; });
+  if (s.topCut < 100){ const h = H*s.topCut/100; P.forEach(p => { p[1] = Math.min(p[1], h); }); }
+  if (s.copy) P = P.concat(P.map(p => { const q = rt(-rad(s.copyAng), p[0]*s.copyScale, p[2]*s.copyScale); return [q[0] + s.copyX, p[1]*s.copyScale + s.copyY, q[1] + s.copyZ]; }));
+  if (s.split){ const a = rad(s.splitAng), n = [Math.cos(a), Math.sin(a)], o = [-n[1]*s.splitShift, s.splitLift, n[0]*s.splitShift];
+    P = clip(P, n).concat(clip(P, [-n[0], -n[1]]).map(p => v3.add(p, o))); }
+  if (s.stack > 1){ const L = []; let y = 0, k = 1; for (let i = 0; i < s.stack; i++){ const a = -i*rad(s.stackRot), yy = y, kk = k; P.forEach(p => { const q = rt(a, p[0]*kk, p[2]*kk); L.push([q[0] + i*s.stackShift, p[1]*kk + yy, q[1]]); }); y += H*k*s.stackGap; k *= s.stackScale; } P = L; }
+  if (s.section && s.section !== 'none'){ const a = rad(s.sectionAng), n = [Math.cos(a), Math.sin(a)], m = [-Math.sin(a), Math.cos(a)]; P = s.section === 'half' ? clip(P, n) : clip(P, n).concat(clip(P, m)); }
+  const v = {P, pad}; cloudCache.unshift({key, v}); cloudCache.length = Math.min(cloudCache.length, 6);
+  return v;
+}
+function tipInfo(s, W, D, H, stackH, fi){      // where a tipped form stands: its matrix, the move that goes with it, and its size in the world
+  const M = tipMatrix(s), {P, pad} = formCloud(s, W, D, H, fi), h = (H + stackH)/2, base = (s.lift || 0) - (s.sink || 0);
+  let lo = 1e9, hi = -1e9, ext = 0; const Q = P.map(p => { const q = mulMV(M, [p[0], p[1] - h, p[2]]); lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); ext = Math.max(ext, Math.hypot(q[0], q[2])); return q; });
+  lo -= pad; hi += pad; const mid = (lo + hi)/2; let r = 0; Q.forEach(q => { r = Math.max(r, Math.hypot(q[0], q[1] - mid, q[2])); });
+  // world = M*(form - c) + t, with c = (0, base + h, 0) and t = the form's place, raised so that its lowest point is at base
+  return {M, c:[0, base + h, 0], up:base - lo, H:hi - lo, ext:ext + pad, r:r + pad, cy:base + (hi - lo)/2};
+}
+const isTip = fs => tipped(fs) ? derive(fs).tip : null;
+function toLocal(fs, P){ const T = isTip(fs); if (T) return v3.add(mulMtV(T.M, [P[0] - (fs.fX || 0), P[1] - T.up, P[2] - (fs.fZ || 0)]), T.c);
+  const a = rad(fs.fRot || 0), c = Math.cos(a), sn = Math.sin(a), x = P[0] - (fs.fX || 0), z = P[2] - (fs.fZ || 0); return [c*x + sn*z, P[1], -sn*x + c*z]; }
+function toWorld(fs, P){ const T = isTip(fs); if (T) return v3.add(mulMV(T.M, v3.sub(P, T.c)), [fs.fX || 0, T.up, fs.fZ || 0]);
+  const a = rad(fs.fRot || 0), c = Math.cos(a), sn = Math.sin(a); return [(fs.fX || 0) + c*P[0] - sn*P[2], P[1], (fs.fZ || 0) + sn*P[0] + c*P[2]]; }
+function dirLocal(fs, v){ const T = isTip(fs); if (T) return mulMtV(T.M, v);
+  const a = rad(fs.fRot || 0), c = Math.cos(a), sn = Math.sin(a); return [c*v[0] + sn*v[2], v[1], -sn*v[0] + c*v[2]]; }
+const halfW = (fs, d) => d.tip ? d.tip.ext : fs.fRot % 180 ? (fs.fRot % 90 ? Math.hypot(d.W, d.D) : d.D)/2 : d.W/2;   // how far a form reaches along X
+const topOf = d => d.tip ? d.tip.H : d.H + d.stackH;
 // the scene's extents: both forms, around the origin
 function sceneDerive(){
   const dS = derive(S);
-  if (!S.other) return dS;
+  if (!S.other){                 // one form: turned or tipped, it keeps a round place around it free
+    if (dS.tip) return {...dS, W:2*dS.tip.ext, D:2*dS.tip.ext, H:dS.tip.H, stackH:0};
+    if (S.fRot){ const e = Math.hypot(dS.W, dS.D); return {...dS, W:e, D:e}; }
+    return dS;
+  }
   let r = 0, W = 0, D = 0, H = 0, stackH = 0, cy = 0;
   for (let k = 0; k < 2; k++){
-    const fs = formAt(k), d = derive(fs), ext = Math.hypot(d.W, d.D)/2;
+    const fs = formAt(k), d = derive(fs), ext = d.tip ? d.tip.ext : Math.hypot(d.W, d.D)/2;
     r = Math.max(r, Math.hypot(fs.fX || 0, fs.fZ || 0) + d.r);
     W = Math.max(W, 2*(Math.abs(fs.fX || 0) + ext)); D = Math.max(D, 2*(Math.abs(fs.fZ || 0) + ext));
-    H = Math.max(H, d.H + (fs.lift || 0)); stackH = Math.max(stackH, d.stackH); cy = Math.max(cy, d.cy);
+    H = Math.max(H, (d.tip ? d.tip.H : d.H) + (fs.lift || 0)); stackH = Math.max(stackH, d.tip ? 0 : d.stackH); cy = Math.max(cy, d.cy);
   }
   return {...dS, r, W, D, H, stackH, cy};
 }
@@ -1260,7 +1360,7 @@ function addForm(dup){
   const cur = pickForm(S), dc = derive(S);
   const nf = dup ? {...cur} : pickForm({...DEFAULTS, form:'cube', color:S.color});
   const dn = derive({...DEFAULTS, ...nf});
-  nf.fX = (S.fX || 0) + dc.W/2 + dn.W/2; nf.fZ = S.fZ || 0; nf.fRot = dup ? (S.fRot || 0) : 0;
+  nf.fX = (S.fX || 0) + halfW(S, dc) + halfW({...DEFAULTS, ...nf, fRot:dup ? S.fRot : 0}, dn); nf.fZ = S.fZ || 0; nf.fRot = dup ? (S.fRot || 0) : 0;
   nf.faces = dup ? {...(cur.faces || {})} : FACE0; nf.winFaces = dup ? (cur.winFaces || []).slice() : [];
   S = {...S, ...nf, other:cur, sel:1, rel:S.rel || 'collide'};
   PICK.on = false; PICK.face = null; WPICK.on = false;
@@ -1268,15 +1368,15 @@ function addForm(dup){
 }
 function removeForm(){
   if (!S.other) return;
-  S = {...S, ...S.other, other:null, sel:0, fX:0, fZ:0, fRot:0};
+  S = {...S, ...S.other, other:null, sel:0, fX:0, fZ:0};
   PICK.on = false; PICK.face = null; WPICK.on = false;
   onChange(true); fit();
 }
 function placeForm(how){       // quick placements of the selected form against the other one
   if (!S.other) return;
   const o = formAt((S.sel || 0) === 0 ? 1 : 0), dO = derive(o), dS = derive(S);
-  if (how === 'beside'){ S.fX = (o.fX || 0) + dO.W/2 + dS.W/2; S.fZ = o.fZ || 0; S.lift = o.lift || 0; S.sink = o.sink || 0; }
-  else if (how === 'top'){ S.fX = o.fX || 0; S.fZ = o.fZ || 0; S.sink = 0; S.lift = (o.lift || 0) - (o.sink || 0) + dO.H + dO.stackH; }
+  if (how === 'beside'){ S.fX = (o.fX || 0) + halfW(o, dO) + halfW(S, dS); S.fZ = o.fZ || 0; S.lift = o.lift || 0; S.sink = o.sink || 0; }
+  else if (how === 'top'){ S.fX = o.fX || 0; S.fZ = o.fZ || 0; S.sink = 0; S.lift = (o.lift || 0) - (o.sink || 0) + topOf(dO); }
   else { S.fX = o.fX || 0; S.fZ = o.fZ || 0; S.lift = o.lift || 0; S.sink = o.sink || 0; }
   onChange(true);
 }
@@ -1306,6 +1406,13 @@ const SECTIONS = [
     {k:'ring', l:'Ring band', min:0.5, max:15, step:0.5, u:'m', show:isForm('ring')},
     {k:'round', l:'Edge rounding', min:0, max:5, step:0.1, u:'m', show:isForm('box','cube')},
     {type:'faces'},
+  ]},
+  {t:'Rotate', items:[
+    {type:'rotate'},
+    {k:'fRot', l:'Turn', min:-180, max:180, step:1, u:'°'},
+    {k:'tipF', l:'Tip forward / back', min:-180, max:180, step:1, u:'°'},
+    {k:'tipS', l:'Tip sideways', min:-180, max:180, step:1, u:'°'},
+    {type:'note', text:'Columns only stand under forms that are not tipped.', show:s => tipped(s) && s.cols !== 'off'},
   ]},
   {t:'Deform', items:[
     {k:'twist', l:'Twist', min:-360, max:360, step:1, u:'°'},
@@ -1467,6 +1574,11 @@ function buildPanel(){
             : WPICK.on ? 'Tap flat surfaces in the model (walls, slopes, ends or a flat roof) to select or deselect them, then tap the button again. Nothing selected means all walls.' + (n > 6 ? ' Up to 6 surfaces get windows.' : '')
             : cur.length ? 'Windows only on the selected surfaces. Tap to change.' : 'Windows go on all walls. Tap to choose specific surfaces.';
         };
+      } else if (it.type === 'rotate'){
+        el = document.createElement('div'); el.className = 'mbtns rotb';
+        const wrap = v => ((v + 180) % 360 + 360) % 360 - 180;
+        [['Turn 90°', () => { S.fRot = wrap((S.fRot || 0) + 90); }], ['Lay down', () => { S.tipF = 0; S.tipS = 90; }], ['Flip over', () => { S.tipF = wrap((S.tipF || 0) + 180); }], ['Reset', () => { S.fRot = S.tipF = S.tipS = 0; }]].forEach(([l, f]) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = l; b.onclick = () => { f(); onChange(true); }; el.appendChild(b); });
       } else if (it.type === 'relnote'){
         el = document.createElement('p'); el.className = 'note';
         it.sync = () => { el.textContent = ({join:'One mass: the two forms fuse together, each keeping its own colour.', soft:'One mass with a rounded, softened seam; each part keeps its own colour.',
@@ -1566,6 +1678,7 @@ function recipe(){
   if (Math.abs(S.bend) > 0) ops.push('bend');
   if (S.taper > 0) ops.push('taper');
   if (Math.abs(S.shear) > 0) ops.push('lean');
+  if (tipped(S)) ops.push('tipped'); else if (S.fRot) ops.push('turned');
   if (S.scoop) ops.push(S.scoopShape === 'cyl' ? 'barrel scoop' : 'bowl scoop');
   if (S.hole) ops.push(S.holeShape + ' void');
   if (S.shell) ops.push('shell');
@@ -1613,7 +1726,7 @@ function initGL(){
 // The model code is prepared in versions that hold only what the current model uses. Windows browsers rewrite it for
 // Direct3D first; as one program with everything in it that took minutes and Chrome switched the 3D off.
 // Versions are prepared in the background. A ready version that holds more than needed is used until the exact one is there.
-const PIECE = {TWO:1, FACES:2, WIN:4, REP:8, COLS:16, PIT:32, SKETCH:64, ENT:128, TREE:256, DRAW:512};
+const PIECE = {TWO:1, FACES:2, WIN:4, REP:8, COLS:16, PIT:32, SKETCH:64, ENT:128, TREE:256, DRAW:512, TIP:1024};
 const pieces = new Map(); let PAR = null, pieceTimer = 0, slowPrep = false, warmed = false;
 function needMask(draw){                     // what the model in S uses; draw: plan or section drawing
   let m = draw ? PIECE.DRAW : 0; const all = S.other ? [S, S.other] : [S];
@@ -1621,8 +1734,9 @@ function needMask(draw){                     // what the model in S uses; draw: 
   all.forEach(f => {
     if (f.faces && Object.keys(f.faces).length) m |= PIECE.FACES;
     if (f.windows) m |= PIECE.WIN;
+    if (tipped(f)) m |= PIECE.TIP;
     if (f.copy || f.split || f.stack > 1) m |= PIECE.REP;
-    if (f.cols !== 'off') m |= PIECE.COLS;
+    if (f.cols !== 'off' && !tipped(f)) m |= PIECE.COLS;
     if (f.sink > 0 && f.pit > 0) m |= PIECE.PIT;
     if (f.form === 'sketch') m |= PIECE.SKETCH;
   });
@@ -1928,7 +2042,11 @@ function derive(s){
   if (s.sink > 0) r += s.pit;
   const cy = Math.max(0.5, (H + stackH)*0.4 + s.lift - s.sink);
   const field = Math.max(W, D)*0.62 + 5;
-  return {W, D, H, r, cy, field, stackH, fi};
+  if (tipped(s)){                // (the bounding ball sits around the form as it lies)
+    const tip = tipInfo(s, W, D, H, stackH, fi);
+    return {W, D, H, r:tip.r + Math.abs(tip.cy) + (s.blend || 0) + 1.5 + (s.sink > 0 ? s.pit : 0), cy:Math.max(0.5, tip.cy), field, stackH, fi, tip};
+  }
+  return {W, D, H, r, cy, field, stackH, fi, tip:null};
 }
 
 const cam = {yaw:0.72, pitch:0.58, dist:120, px:0, py:0, pz:0};
@@ -2004,7 +2122,7 @@ function setFormUniforms(s, k){
   f1('uSplitOn', s.split?1:0); f1('uSplitAng', rad(s.splitAng)); f1('uSplitShift', s.splitShift); f1('uSplitLift', s.splitLift);
   i1('uStack', s.stack); f1('uStackScale', s.stackScale); f1('uStackRot', rad(s.stackRot)); f1('uStackGap', s.stackGap); f1('uStackShift', s.stackShift);
   f1('uBlend', s.blend); f1('uSink', s.sink); f1('uPit', s.pit); f1('uLift', s.lift);
-  i1('uCols', s.cols === 'off' ? 0 : 1); i1('uColShape', {square:0, round:1, h:2}[s.colShape] || 0); f1('uColSp', s.colSp); f1('uColTop', s.form==='plate' ? s.height-0.4 : 0.3);
+  i1('uCols', s.cols === 'off' || tipped(s) ? 0 : 1); i1('uColShape', {square:0, round:1, h:2}[s.colShape] || 0); f1('uColSp', s.colSp); f1('uColTop', s.form==='plate' ? s.height-0.4 : 0.3);
 }
 const PER_UNI = new Set(['uForm','uSize','uRoof','uRound','uRing','uH','uTwist','uBend','uTaper','uShear','uScoopOn','uScoopShape','uScoopDepth','uScoopR','uScoopAng','uScoopPos',
   'uHoleOn','uHoleShape','uHoleSize','uHolePos','uShellOn','uShell','uTopCut','uWindows','uSection','uSectionAng','uCopyOn','uCopyAng','uCopyScale','uCopyOff',
@@ -2019,6 +2137,11 @@ function setUniforms(w, h, draw){
     i1('uSel', s.sel || 0); f1('uHL', n > 1 && !NO_HL ? 1 : 0);
     gl.uniform3fv(L('uFPos_[0]'), new Float32Array([fs[0].fX || 0, 0, fs[0].fZ || 0, fs[1].fX || 0, 0, fs[1].fZ || 0]));
     gl.uniform1fv(L('uFRot_[0]'), new Float32Array([rad(fs[0].fRot || 0), rad(fs[1].fRot || 0)]));
+    if (fs.slice(0, n).some(tipped)){        // world to form: q = M*p + t
+      const Ms = new Float32Array(18), Ts = new Float32Array(6);
+      fs.slice(0, n).forEach((f, k) => { const o = toLocal(f, [0, 0, 0]), ax = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(e => dirLocal(f, e)); ax.forEach((c, i) => Ms.set(c, k*9 + i*3)); Ts.set(o, k*3); });
+      gl.uniformMatrix3fv(L('uFMat_[0]'), false, Ms); gl.uniform3fv(L('uFTr_[0]'), Ts);
+    }
     gl.uniform2fv(L('uFBd_[0]'), new Float32Array(fs.flatMap(f => { const q = derive(f); return [q.cy, q.r + 0.3]; })));
     const pits = fs.slice(0, n).filter(f => f.sink > 0 && f.pit > 0);
     i1('uAnyPit', pits.length ? 1 : 0); f1('uPitMax', Math.max(0, ...pits.map(f => f.pit)));
@@ -4034,7 +4157,7 @@ async function openSharedModel(){
     if (m[2].length > 40000) return;
     let by = unb64u(m[2]); if (m[1] === 'z') by = await pipe(by, new DecompressionStream('deflate'));
     const v = JSON.parse(new TextDecoder().decode(by)), was = snapS();
-    S = cleanModel(v.S); if (!S.other){ S.fX = S.fZ = S.fRot = 0; S.sel = 0; }
+    S = cleanModel(v.S); if (!S.other){ S.fX = S.fZ = 0; S.sel = 0; }
     committed = was; PICK.face = null; onChange(true);            // Undo goes back to the model that was open before
     const c = v.cam || {}; fit(); const lim = {yaw:[-1e4, 1e4], pitch:[0.04, 1.5], dist:[8, 600], px:[-300, 300], py:[-300, 300], pz:[-300, 300]};
     Object.keys(lim).forEach(k => { if (typeof c[k] === 'number' && isFinite(c[k])) cam[k] = Math.min(lim[k][1], Math.max(lim[k][0], c[k])); });
@@ -4282,6 +4405,7 @@ if (!enableDL()) setTimeout(() => { if (!enableDL()) showSaves(); }, 1200);
     ]},
     {id:'shape', l:'Shape', pages:[
       {l:'Size', els:keys('Base form', ['width','depth','height','roof','ring','round'])},
+      {l:'Rotate', els:all('Rotate')},
       {l:'Deform', els:all('Deform')},
       {l:'Planes', els:[get('Base form','faces')]}
     ]},
