@@ -4377,6 +4377,7 @@ if (!enableDL()) setTimeout(() => { if (!enableDL()) showSaves(); }, 1200);
   .mmore button:first-child{border-top:0}
   .mmore button em{margin-left:auto;font:400 11px var(--mono);color:var(--mute);font-style:normal}
   .mmore button.on{font-weight:600}
+  .mmore .by{margin:0;border-top:1px solid var(--soft);padding:11px 8px 10px;font:400 11.5px var(--sans);color:#6f6f6b;text-align:center}
   body.side .view{bottom:0;right:var(--mvr,0px)}
   body.side .hint{display:block;left:14px;bottom:12px;right:auto;top:auto}
   body.side .mbar{left:auto;right:12px;top:calc(env(safe-area-inset-top) + 64px);bottom:auto;height:auto;width:72px;flex-direction:column;padding:5px;gap:2px}
@@ -4676,6 +4677,7 @@ if (!enableDL()) setTimeout(() => { if (!enableDL()) showSaves(); }, 1200);
     if (x[0] === 'rot') b.dataset.rot = '1';
     more.appendChild(b);
   });
+  var by = document.createElement('p'); by.className = 'by'; by.textContent = 'made by Karolina Gunia'; more.appendChild(by);
   mb.onclick = function(e){
     e.stopPropagation();
     more.querySelectorAll('em[data-c]').forEach(function(em){ var c = $(em.dataset.c); em.textContent = c ? c.textContent.replace(/[()]/g, '').trim() : ''; });
