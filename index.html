@@ -88,7 +88,6 @@
   .row:has(input[type=range]) .rl span:last-child{cursor:text;border-bottom:1px dashed transparent}
   .row:has(input[type=range]) .rl span:last-child:hover{border-bottom-color:var(--line);color:var(--ink)}
   .vedit{width:64px;font:400 11.5px var(--mono);text-align:right;border:1px solid var(--ink);border-radius:5px;padding:1px 5px;background:#fff;color:var(--ink)}
-  .row.sub-row{padding-left:12px;border-left:1px solid var(--line);margin-left:2px}
   input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;margin:0}
   input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line);border-radius:2px}
   input[type=range]::-moz-range-track{height:2px;background:var(--line)}
@@ -2050,6 +2049,22 @@ function derive(s){
 }
 
 const cam = {yaw:0.72, pitch:0.58, dist:120, px:0, py:0, pz:0};
+// while a menu covers part of the phone screen, the live view slides into the free part and gets a little smaller.
+// x, y: shift in view heights; k: size. The user's own camera is not touched, so renders, snapshots and share links stay as they were
+const LENS = {x:0, y:0, k:1, p:1, from:[0, 0, 1], to:[0, 0, 1]};
+function lensTo(x, y, k){
+  const t = LENS.to; if (Math.abs(t[0] - x) + Math.abs(t[1] - y) < 0.004 && Math.abs(t[2] - k) < 0.01) return;
+  LENS.from = [LENS.x, LENS.y, LENS.k]; LENS.to = [x, y, k]; LENS.p = 0; dirty = true;
+}
+function lensStep(dt){
+  LENS.p = Math.min(1, LENS.p + Math.min(dt, 0.05)/0.42);
+  const u = LENS.p, e = u < 0.5 ? 4*u*u*u : 1 - Math.pow(2 - 2*u, 3)/2, [x, y, k] = LENS.from.map((a, i) => a + (LENS.to[i] - a)*e);
+  LENS.x = x; LENS.y = y; LENS.k = k;
+}
+function liveView(W, H){
+  const d0 = cam.dist; cam.dist = d0/LENS.k; setUniforms(W, H); cam.dist = d0;
+  f2('uOff', -Math.round(LENS.x*H), -Math.round(LENS.y*H));
+}
 function camVectors(d){
   const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
   const dir = [cp*Math.sin(cam.yaw), sp, cp*Math.cos(cam.yaw)];
@@ -2237,7 +2252,7 @@ function render(px){                          // one quick frame straight to the
   const [W, H] = viewSize(px), t0 = performance.now();
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   if (canvas.width !== W || canvas.height !== H){ canvas.width = W; canvas.height = H; }
-  gl.viewport(0, 0, W, H); setUniforms(W, H);
+  gl.viewport(0, 0, W, H); liveView(W, H);
   gl.drawArrays(gl.TRIANGLES, 0, 3); waitGPU();
   learnCost(W*H, performance.now() - t0, 0.5);
   drawOverlay();
@@ -2246,7 +2261,7 @@ function render(px){                          // one quick frame straight to the
 let SHARP = null;
 function startSharp(px){
   const [W, H] = viewSize(px); SHARP = {W, H, y:0, gen:GLGEN, ms:0};
-  gl.viewport(0, 0, W, H); setUniforms(W, H);
+  gl.viewport(0, 0, W, H); liveView(W, H);
 }
 function stepSharp(){
   const j = SHARP; if (j.gen !== GLGEN){ SHARP = null; return true; }
@@ -2263,10 +2278,10 @@ function stepSharp(){
   drawOverlay(); SHARP = null; return true;
 }
 function camState(){
-  const sd = sceneDerive(), d = derive(S), {F, R, U, T, dir} = camVectors(sd);
+  const sd = sceneDerive(), d = derive(S), {F, R, U, T, dir} = camVectors(sd), dist = cam.dist/LENS.k;
   let pos, zoom = 1;
-  if (S.ortho){ const back = sd.r*4 + 150; pos = [T[0]-F[0]*back, T[1]-F[1]*back, T[2]-F[2]*back]; zoom = cam.dist*0.555; }
-  else pos = [T[0]+dir[0]*cam.dist, T[1]+dir[1]*cam.dist, T[2]+dir[2]*cam.dist];
+  if (S.ortho){ const back = sd.r*4 + 150; pos = [T[0]-F[0]*back, T[1]-F[1]*back, T[2]-F[2]*back]; zoom = dist*0.555; }
+  else pos = [T[0]+dir[0]*dist, T[1]+dir[1]*dist, T[2]+dir[2]*dist];
   return {d, F, R, U, pos, zoom};
 }
 const dot3 = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
@@ -2283,7 +2298,7 @@ function faceFrames(d){
 }
 function pickFace(cx, cy, keys = FACE_KEYS){
   const r = canvas.getBoundingClientRect(), cs = camState();
-  const ux = (cx - r.left - r.width/2)/r.height, uy = (r.height/2 - (cy - r.top))/r.height;
+  const ux = (cx - r.left - r.width/2)/r.height - LENS.x, uy = (r.height/2 - (cy - r.top))/r.height - LENS.y;
   let ro, rd;
   if (S.ortho){ ro = cs.pos.map((p, i) => p + (cs.R[i]*ux + cs.U[i]*uy)*cs.zoom); rd = cs.F; }
   else { ro = cs.pos; const v = cs.F.map((f, i) => f*1.8 + cs.R[i]*ux + cs.U[i]*uy); const l = Math.hypot(...v); rd = v.map(x => x/l); }
@@ -2296,7 +2311,7 @@ function pickFace(cx, cy, keys = FACE_KEYS){
 }
 function camRay(cx, cy, cs){
   const r = canvas.getBoundingClientRect();
-  const ux = (cx - r.left - r.width/2)/r.height, uy = (r.height/2 - (cy - r.top))/r.height;
+  const ux = (cx - r.left - r.width/2)/r.height - LENS.x, uy = (r.height/2 - (cy - r.top))/r.height - LENS.y;
   if (S.ortho) return {ro:cs.pos.map((p, i) => p + (cs.R[i]*ux + cs.U[i]*uy)*cs.zoom), rd:cs.F};
   const v = cs.F.map((f, i) => f*1.8 + cs.R[i]*ux + cs.U[i]*uy), l = Math.hypot(...v);
   return {ro:cs.pos, rd:v.map(x => x/l)};
@@ -2334,7 +2349,7 @@ function drawOverlay(){
     const cs0 = camState(), b = formBox(S.cutter === 0 ? 0 : 1);
     const pj = P => { const v = P.map((p, j) => p - cs0.pos[j]); let x = dot3(v, cs0.R), y = dot3(v, cs0.U);
       if (S.ortho){ x /= cs0.zoom; y /= cs0.zoom; } else { const z = dot3(v, cs0.F); x *= 1.8/z; y *= 1.8/z; }
-      return [r.width/2 + x*r.height, r.height/2 - y*r.height]; };
+      return [r.width/2 + (x + LENS.x)*r.height, r.height/2 - (y + LENS.y)*r.height]; };
     const C = [0, 1, 2, 3, 4, 5, 6, 7].map(i => toWorld(b.fs, [i & 1 ? b.hi[0] : b.lo[0], i & 2 ? b.hi[1] : b.lo[1], i & 4 ? b.hi[2] : b.lo[2]])).map(pj);
     ox.setLineDash([6, 5]); ox.lineWidth = 1.4; ox.strokeStyle = 'rgba(40,40,40,.55)'; ox.beginPath();
     [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]].forEach(([a, c]) => { ox.moveTo(...C[a]); ox.lineTo(...C[c]); });
@@ -2345,7 +2360,7 @@ function drawOverlay(){
   const proj = P0 => { const P = toWorld(S, P0), v = P.map((p, j) => p - cs.pos[j]);
     let x = dot3(v, cs.R), y = dot3(v, cs.U);
     if (S.ortho){ x /= cs.zoom; y /= cs.zoom; } else { const z = dot3(v, cs.F); x *= 1.8/z; y *= 1.8/z; }
-    return [r.width/2 + x*r.height, r.height/2 - y*r.height]; };
+    return [r.width/2 + (x + LENS.x)*r.height, r.height/2 - (y + LENS.y)*r.height]; };
   const paint = (rings, fill, line) => {
     ox.beginPath(); rings.forEach(pts => { pts.forEach(([x, y], j) => j ? ox.lineTo(x, y) : ox.moveTo(x, y)); ox.closePath(); });
     ox.fillStyle = fill; ox.fill('evenodd'); ox.setLineDash([7, 5]); ox.lineWidth = 2; ox.strokeStyle = line; ox.stroke(); ox.setLineDash([]); };
@@ -2383,6 +2398,7 @@ function tick(now){
   if (pxCost) B = Math.max(Math.min(B, 6e4), Math.min(B, 2500/pxCost));
   // while moving: as many pixels as this device draws in about 26 ms
   const M = Math.min(B*0.6, Math.max(PH ? 1.8e4 : 3.2e4, pxCost ? 26/pxCost : 4e4));
+  if (LENS.p < 1){ lensStep(dt); interacting(); dirty = true; }     // the view is gliding: quick frames until it arrives
   if (autorot){ SHARP = null; cam.yaw += dt*0.3; render(M); hiPending = true; dirty = false; return; }
   const settled = now - lastInteract >= SETTLE;
   if (dirty){
@@ -2434,13 +2450,23 @@ function onChange(sync){
   else if (!syncQ) syncQ = setTimeout(() => { syncQ = 0; syncPanel(); }, 150);
   dirty = true; saveSoon();
 }
-function fit(){ cam.dist = sceneDerive().r*4.2; cam.px = cam.py = cam.pz = 0; dirty = true; }
+// how much of the view the model takes up (half width and half height, in view heights) with the user's own camera
+function modelExtent(){
+  const sd = sceneDerive(), {F, R, U, T, dir} = camVectors(sd); let hx = 0, hy = 0;
+  for (let k = 0; k < formCount(); k++){ const b = formBox(k);
+    for (let i = 0; i < 8; i++){
+      const P = toWorld(b.fs, [i & 1 ? b.hi[0] : b.lo[0], i & 2 ? b.hi[1] : b.lo[1], i & 4 ? b.hi[2] : b.lo[2]]), v = v3.sub(P, T);
+      const m = S.ortho ? 1/(cam.dist*0.555) : 1.8/Math.max(1, cam.dist + dot3(v, F));
+      hx = Math.max(hx, Math.abs(dot3(v, R))*m); hy = Math.max(hy, Math.abs(dot3(v, U))*m); } }
+  return [hx, hy];
+}
+function fit(){ cam.dist = sceneDerive().r*4.2; cam.px = cam.py = cam.pz = 0; dirty = true; if (window.refitView) window.refitView(); }
 
 const ptrs = new Map(); let pinch0 = 0, dist0 = 0, tapStart = null, mid0 = null, mpan = false;
 // slide the view: two fingers, or right / middle mouse button, or Shift + drag
 function panBy(dx, dy){
   const sd = sceneDerive(), {R, U} = camVectors(sd), h = Math.max(1, canvas.getBoundingClientRect().height);
-  const k = (S.ortho ? cam.dist*0.555 : cam.dist/1.8)/h;
+  const k = (S.ortho ? cam.dist*0.555 : cam.dist/1.8)/h/LENS.k;
   cam.px += (-R[0]*dx + U[0]*dy)*k; cam.py += (-R[1]*dx + U[1]*dy)*k; cam.pz += (-R[2]*dx + U[2]*dy)*k;
   const lim = sd.r*4 + 60; cam.py = Math.max(-lim, Math.min(lim, cam.py));
 }
@@ -2501,6 +2527,14 @@ document.addEventListener('keydown', e => {
 });
 $('bFit').onclick = fit;
 $('bReset').onclick = () => { S = {...DEFAULTS, ...keep()}; PICK.face = null; onChange(true); fit(); };
+// a clean start: the basic cube with every setting at its first value. Undo brings the model back; saved sketches and renders stay
+function clearView(){
+  S = {...DEFAULTS}; PICK.on = WPICK.on = false; PICK.face = null; WPICK.sel = new Set();
+  autorot = false; $('bRot').classList.remove('on'); cam.yaw = 0.72; cam.pitch = 0.58;
+  Object.assign(DR, {mode:'plan', style:'poche', cut:1.5, secAng:0, secOff:0, ent:true});
+  Object.assign(RS, {style:'pencil', look:'colour', mat:'concrete', kind:'still'}); saveRS(); syncRenderOpts();
+  onChange(true); fit();
+}
 let shotName = '';
 async function openShot(name, s, c){
   shotName = name; const im = $('shotImg'), sv = $('mSave');
@@ -4275,6 +4309,8 @@ if (!enableDL()) setTimeout(() => { if (!enableDL()) showSaves(); }, 1200);
   /* phone: every menu stops at about the middle of the screen (its top edge never rises above half the screen) */
   body.phone .msheet,body.phone .msheet.full{top:auto;max-height:calc(49vh - 78px - env(safe-area-inset-bottom));max-height:calc(49dvh - 78px - env(safe-area-inset-bottom))}
   .msheet.full{top:calc(env(safe-area-inset-top) + 10px);max-height:none}
+  /* fully open: up to the buttons at the top */
+  body.phone div.msheet.tall{max-height:calc(100vh - 140px - env(safe-area-inset-bottom) - env(safe-area-inset-top));max-height:calc(100dvh - 140px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
   /* phone held sideways: the menu bar stands on the right and panels open beside it, using the full height */
   @media (orientation:landscape) and (max-height:500px){
     body.phone .mbar{left:auto;right:calc(env(safe-area-inset-right) + 8px);top:8px;bottom:8px;height:auto;width:60px;flex-direction:column}
@@ -4287,14 +4323,25 @@ if (!enableDL()) setTimeout(() => { if (!enableDL()) showSaves(); }, 1200);
     body.phone .mmore button{padding:10px 8px}
   }
   .mshead{padding:6px 14px 0;flex:none}
-  .mgrab{width:40px;height:5px;border-radius:3px;background:#d6d6d2;margin:2px auto 8px;cursor:pointer}
-  .mstl{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  /* the dash: drag or tap it to open the menu fully, or slide the menu down. The title row can be dragged too */
+  .mgrab{display:block;width:100%;height:26px;margin:-6px 0 -2px;padding:0;border:0;background:none;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+  .mgrab::before{content:'';display:block;width:44px;height:5px;border-radius:3px;background:#cfcfca;margin:0 auto;transition:background .15s,width .15s}
+  .mgrab:active::before,.mdrag .mgrab::before{background:#8a8a86;width:54px}
+  .mgrab:focus-visible{outline:2px solid var(--ink);outline-offset:-4px;border-radius:12px}
+  body.phone .mstl{touch-action:none;-webkit-user-select:none;user-select:none}
+  /* scroll bar of our own: phones hide theirs until you scroll */
+  .msbar{position:absolute;right:1px;width:12px;z-index:2;opacity:0;pointer-events:none;transition:opacity .2s}
+  .msbar.on{opacity:1}
+  .msbar i{position:absolute;right:3px;top:0;width:4px;border-radius:2px;background:#c4c4bf;transition:background .2s}
+  .msbar.act i{background:#77776f}
+  @media (hover:hover) and (pointer:fine){ .msbar.on i{pointer-events:auto;cursor:default} .msbar i::after{content:'';position:absolute;inset:0 -4px} .msbar i:hover{background:#8a8a86} }
+  .mstl{padding:3px 0 10px}
   .mstl b{font-size:15px;font-weight:600}
-  .mstl button{border:0;background:var(--soft);width:32px;height:32px;border-radius:50%;font:400 18px/1 var(--sans);color:#555;cursor:pointer}
   .mtabs{display:flex;background:var(--soft);border-radius:11px;padding:3px;margin-bottom:6px}
   .mtabs button{flex:1;border:0;background:none;font:500 12px var(--sans);padding:9px 2px;border-radius:9px;color:#555;cursor:pointer;white-space:nowrap}
   .mtabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-  .msbody{overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 14px;-webkit-overflow-scrolling:touch}
+  .msbody::-webkit-scrollbar{display:none}
+  .msbody{scrollbar-width:none;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 14px;-webkit-overflow-scrolling:touch}
   .mpage{display:none}
   .mpage.on{display:block}
   .mfoot{border-top:1px solid var(--soft);margin-top:6px;padding-top:4px}
@@ -4324,7 +4371,7 @@ if (!enableDL()) setTimeout(() => { if (!enableDL()) showSaves(); }, 1200);
   .msheet .skopen{padding:13px}
   .msheet .vedit{width:70px;font-size:13px;padding:3px 6px}
   .msheet .book{grid-template-columns:repeat(2,1fr)}
-  .mmore{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 58px);z-index:35;width:230px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:4px 6px;display:none}
+  .mmore{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 58px);z-index:35;width:230px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:4px 6px;display:none;max-height:calc(100vh - 76px);max-height:calc(100dvh - 76px);overflow-y:auto}
   .mmore.show{display:block}
   .mmore button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:13px 8px;font:400 14px var(--sans);color:var(--ink);border-top:1px solid var(--soft);cursor:pointer;text-align:left}
   .mmore button:first-child{border-top:0}
@@ -4434,9 +4481,9 @@ if (!enableDL()) setTimeout(() => { if (!enableDL()) showSaves(); }, 1200);
 
   // sheet
   var sheet = document.createElement('div'); sheet.className = 'msheet';
-  sheet.innerHTML = '<div class="mshead"><div class="mgrab"></div><div class="mstl"><b></b><button type="button" aria-label="Close">×</button></div><div class="mtabs"></div></div><div class="msbody"></div>';
+  sheet.innerHTML = '<div class="mshead"><button type="button" class="mgrab"></button><div class="mstl"><b></b></div><div class="mtabs"></div></div><div class="msbody"></div><div class="msbar" aria-hidden="true"><i></i></div>';
   var body = sheet.querySelector('.msbody'), tabsEl = sheet.querySelector('.mtabs'), titleEl = sheet.querySelector('.mstl b');
-  sheet.querySelector('.mgrab').onclick = close; sheet.querySelector('.mstl button').onclick = close;
+  var head = sheet.querySelector('.mshead'), grab = sheet.querySelector('.mgrab'), sbar = sheet.querySelector('.msbar'), sthumb = sbar.firstChild;
   TABS.forEach(function(t){
     t.pageEls = t.pages.map(function(p){
       var d = document.createElement('div'); d.className = 'mpage';
@@ -4490,7 +4537,7 @@ if (!enableDL()) setTimeout(() => { if (!enableDL()) showSaves(); }, 1200);
       var p = t.pages[i], b = document.createElement('button'); b.type = 'button';
       var c = p.cnt && $(p.cnt) ? $(p.cnt).textContent.replace(/[()]/g, '').trim() : '';
       b.textContent = p.l + (c ? ' · ' + c : ''); b.className = i === t.cur ? 'on' : '';
-      b.onclick = function(){ t.cur = i; render(); body.scrollTop = 0; };
+      b.onclick = function(){ t.cur = i; if (slideT) rest(); render(); body.scrollTop = 0; fitView(); bars(); };
       tabsEl.appendChild(b);
     });
     body.querySelectorAll('.mpage').forEach(function(d){ d.classList.remove('on'); });
@@ -4499,26 +4546,103 @@ if (!enableDL()) setTimeout(() => { if (!enableDL()) showSaves(); }, 1200);
     bar.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.t === t.id); });
     if (t.id === 'ren'){ var ro = $('ropts'); if (ro && ro.parentNode !== t.pageEls[0]) t.pageEls[0].insertBefore(ro, t.pageEls[0].firstChild); }
   }
+  // ── phone: the menu rests half open or fully open, follows the finger in between, and slides down behind the bar to close ──
+  var SLIDE = 260, slideT = 0, drag = null, lastTap = 0;
+  function upright(){ return isPhone && !matchMedia('(orientation:landscape) and (max-height:500px)').matches; }
+  function sizes(){       // resting heights for what the menu holds now
+    var off = parseFloat(getComputedStyle(sheet).bottom) || 78, nat = head.offsetHeight + body.scrollHeight + 2;
+    return {off:off, half:Math.min(nat, Math.floor(innerHeight*0.49 - off)), tall:Math.min(nat, Math.floor(innerHeight - off - ics.getBoundingClientRect().bottom - 10))};
+  }
+  function put(h, half, anim){            // h: how much of the menu shows; below half height it keeps its size and slides down
+    var d = Math.max(0, half - h), st = sheet.style;
+    st.transition = anim ? ['height', 'transform', 'clip-path', '-webkit-clip-path'].map(function(p){ return p + ' ' + SLIDE + 'ms cubic-bezier(.25,.8,.3,1)'; }).join(',') : 'none';
+    st.maxHeight = 'none'; st.height = Math.max(half, h) + 'px'; st.transform = 'translateY(' + d + 'px)';
+    st.clipPath = st.webkitClipPath = 'inset(-40px -40px ' + (d > 0 ? d : -40) + 'px -40px)';
+  }
+  function rest(){ clearTimeout(slideT); slideT = 0; ['transition','maxHeight','height','transform','clipPath','webkitClipPath','pointerEvents'].forEach(function(k){ sheet.style[k] = ''; }); }
+  function slideTo(h, half, then){ sheet.offsetHeight; put(h, half, true); clearTimeout(slideT); slideT = setTimeout(function(){ rest(); if (then) then(); bars(); }, SLIDE + 30); }
+  function setTall(on, from){
+    var z = sizes(), h0 = from == null ? sheet.offsetHeight : from;
+    sheet.classList.toggle('tall', on); label(); put(h0, z.half, false); slideTo(on ? z.tall : z.half, z.half); fitView();
+  }
+  function label(){ var t = sheet.classList.contains('tall'); grab.setAttribute('aria-expanded', t ? 'true' : 'false'); grab.setAttribute('aria-label', t ? 'Make the menu smaller' : 'Open the menu fully'); }
+  function tapDash(){ var z = sizes(); if (sheet.classList.contains('tall')) setTall(false); else if (z.tall > z.half + 8) setTall(true); else close(); }
+  head.addEventListener('pointerdown', function(e){
+    if (!upright() || !active || drag || (e.pointerType === 'mouse' && e.button) || tabsEl.contains(e.target)) return;
+    var z = sizes(), shown = innerHeight - z.off - sheet.getBoundingClientRect().top;    // also right when caught in mid-slide
+    clearTimeout(slideT); slideT = 0;
+    drag = {id:e.pointerId, y:e.clientY, h:shown, z:z, dash:grab.contains(e.target), moved:false, log:[[e.timeStamp, e.clientY]], now:shown};
+    try { e.target.setPointerCapture(e.pointerId); } catch(err){}
+  });
+  head.addEventListener('pointermove', function(e){
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved){ if (Math.abs(e.clientY - drag.y) < 5) return; drag.moved = true; drag.y = e.clientY; sheet.classList.add('mdrag'); }
+    drag.log.push([e.timeStamp, e.clientY]); if (drag.log.length > 6) drag.log.shift();
+    var h = drag.h + drag.y - e.clientY, over = h - drag.z.tall; if (over > 0) h = drag.z.tall + Math.min(14, over*0.15);
+    drag.now = Math.max(0, h); put(drag.now, drag.z.half, false); bars();
+  });
+  function drop(e){
+    if (!drag || e.pointerId !== drag.id) return;
+    var g = drag, z = g.z; drag = null; sheet.classList.remove('mdrag');
+    if (!g.moved){ if (g.dash && e.type === 'pointerup'){ lastTap = performance.now(); tapDash(); } else if (sheet.style.height) setTall(sheet.classList.contains('tall'), g.h); return; }
+    lastTap = performance.now();
+    var a = g.log[0], b = g.log[g.log.length - 1], v = e.timeStamp - b[0] > 90 ? 0 : (b[1] - a[1])/Math.max(1, b[0] - a[0]);   // speed of the flick, downwards
+    var aim = g.now - v*180 + (g.now - g.h)*0.25;            // where the hand was sending it: a light flick is enough
+    var to = aim < z.half*0.55 ? 0 : aim > (z.half + z.tall)/2 ? 2 : 1;
+    if (!to) close(g.now); else setTall(to === 2 && z.tall > z.half + 8, g.now);
+  }
+  head.addEventListener('pointerup', drop); head.addEventListener('pointercancel', drop);
+  grab.addEventListener('click', function(){ if (performance.now() - lastTap > 500 && active) tapDash(); });      // keyboard and screen readers
+  grab.addEventListener('keydown', function(e){ if (!active) return; if (e.key === 'ArrowUp'){ e.preventDefault(); setTall(true); } if (e.key === 'ArrowDown'){ e.preventDefault(); if (sheet.classList.contains('tall')) setTall(false); else close(); } });
+
+  // scroll bar on the right: there whenever the menu holds more than it shows, darker while scrolling
+  var actT = 0;
+  function bars(){
+    var ch = body.clientHeight, sh = body.scrollHeight, on = sh > ch + 6 && ch > 30; sbar.classList.toggle('on', on); if (!on) return;
+    var tr = ch - 14, th = Math.max(28, tr*ch/sh);
+    sbar.style.top = (body.offsetTop + 2) + 'px'; sbar.style.height = tr + 'px'; sthumb.style.height = th + 'px';
+    sthumb.style.transform = 'translateY(' + Math.max(0, Math.min(tr - th, (tr - th)*body.scrollTop/(sh - ch))) + 'px)';
+  }
+  body.addEventListener('scroll', function(){ bars(); sbar.classList.add('act'); clearTimeout(actT); actT = setTimeout(function(){ sbar.classList.remove('act'); }, 700); }, {passive:true});
+  sthumb.addEventListener('pointerdown', function(e){       // with a mouse the bar can be dragged
+    e.preventDefault(); sthumb.setPointerCapture(e.pointerId); var y0 = e.clientY, s0 = body.scrollTop;
+    sthumb.onpointermove = function(m){ body.scrollTop = s0 + (m.clientY - y0)*(body.scrollHeight - body.clientHeight)/Math.max(1, sbar.offsetHeight - sthumb.offsetHeight); };
+    sthumb.onpointerup = sthumb.onpointercancel = function(){ sthumb.onpointermove = null; };
+  });
+
   function open(id){
     more.classList.remove('show');
     var t = TABS.find(function(x){ return x.id === id; });
     if (active === t){ close(); return; }
-    active = t; t.lastKey = null; sheet.classList.add('show'); document.body.classList.add('msheet'); render(); body.scrollTop = 0; fitView();
+    var was = !!active, mid = !was && slideT ? innerHeight - sizes().off - sheet.getBoundingClientRect().top : 0;
+    rest(); if (!was) sheet.classList.remove('tall');
+    active = t; t.lastKey = null; sheet.classList.add('show'); document.body.classList.add('msheet'); render(); body.scrollTop = 0; label();
+    if (!was && upright()){ var z = sizes(); put(Math.max(0, mid), z.half, false); slideTo(z.half, z.half); }
+    fitView(); bars();
   }
-  function close(){
-    active = null; sheet.classList.remove('show'); document.body.classList.remove('msheet');
+  function close(from){
+    if (!active) return;
+    active = null; document.body.classList.remove('msheet');
     bar.querySelectorAll('button').forEach(function(b){ b.classList.remove('on'); });
-    document.documentElement.style.setProperty('--mvb', '0px'); document.documentElement.style.setProperty('--mvr', '0px');
+    function gone(){ sheet.classList.remove('show', 'tall'); }
+    if (upright()){ var h = sheet.offsetHeight; if (typeof from !== 'number') put(h, h, false); sheet.style.pointerEvents = 'none'; slideTo(0, typeof from === 'number' ? Math.max(1, h) : h, gone); }
+    else { rest(); gone(); }
+    fitView();
   }
   window.closeMenuSheet = function(){ if (active) close(); };
-  // keep the model visible above an open sheet
+  window.refitView = function(){ if (active) fitView(); };
+  // phone: the model glides into the part of the screen the menu leaves free, a little smaller; it glides back when the menu closes
   function fitView(){
-    var de = document.documentElement.style;
-    if (!active || active.full){ de.setProperty('--mvb', '0px'); de.setProperty('--mvr', '0px'); return; }
-    de.setProperty('--mvb', '0px'); de.setProperty('--mvr', '0px');   // panels float over the model; the view stays put
+    if (drag || typeof lensTo !== 'function') return;
+    if (!isPhone || !active){ lensTo(0, 0, 1); return; }
+    var W = innerWidth, H = innerHeight, z = sizes(), x0 = 0, x1 = W, y0 = ics.getBoundingClientRect().bottom, y1 = H;
+    if (upright()) y1 = H - z.off - z.half; else { x1 = sheet.getBoundingClientRect().left; y0 = 0; }
+    var fw = x1 - x0 - 24, fh = y1 - y0 - 14, m = modelExtent(), k = Math.min(fw/Math.max(1, 2*m[0]*H), fh/Math.max(1, 2*m[1]*H));
+    k = Math.max(0.64, Math.min(0.9, k));                 // always slightly smaller, never tiny
+    lensTo(((x0 + x1)/2 - W/2)/H, (H/2 - (y0 + y1)/2)/H, k);
   }
-  new ResizeObserver(fitView).observe(sheet);
-  window.addEventListener('resize', fitView);
+  new ResizeObserver(function(){ if (slideT || drag) return; if (active) fitView(); bars(); }).observe(sheet);
+  window.addEventListener('resize', function(){ if (drag) return; if (slideT && active) rest(); fitView(); bars(); });
 
   // bottom bar, render button, top row
   var bar = document.createElement('nav'); bar.className = 'mbar';
@@ -4544,7 +4668,8 @@ if (!enableDL()) setTimeout(() => { if (!enableDL()) showSaves(); }, 1200);
    ['cam','Snapshot image', function(){ $('bShot').click(); }],
    ['save','Save to sketchbook', function(){ $('bSave').click(); }],
    ['book','Sketchbook', function(){ var t = TABS.find(function(x){ return x.id === 'saved'; }); t.cur = 0; active = null; open('saved'); }, 'bookCnt'],
-   ['img','Renders', function(){ var t = TABS.find(function(x){ return x.id === 'saved'; }); t.cur = 1; active = null; open('saved'); }, 'rbookCnt']
+   ['img','Renders', function(){ var t = TABS.find(function(x){ return x.id === 'saved'; }); t.cur = 1; active = null; open('saved'); }, 'rbookCnt'],
+   ['form','Clear view', function(){ close(); clearView(); }]
   ].forEach(function(x){
     var b = document.createElement('button'); b.type = 'button'; b.innerHTML = svg(x[0]) + x[1] + (x[3] ? '<em data-c="' + x[3] + '"></em>' : '');
     b.onclick = function(){ more.classList.remove('show'); x[2](); };
@@ -4565,7 +4690,7 @@ if (!enableDL()) setTimeout(() => { if (!enableDL()) showSaves(); }, 1200);
   // keep page tabs in step with the model (e.g. Relationship appears when a second form is added)
   if (typeof syncPanel === 'function'){
     var orig = syncPanel;
-    syncPanel = function(){ orig.apply(this, arguments); if (active) render(); };
+    syncPanel = function(){ orig.apply(this, arguments); if (active){ render(); bars(); } };
   }
 })();
 </script>
