@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Concept Sculpt — Massing Lab</title>
+<title>Pocketform</title>
 <meta name="description" content="Easy 3D building forms: start from a basic shape, then carve, split, stack, bend and render it.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Concept Sculpt — Massing Lab">
+<meta property="og:title" content="Pocketform">
 <meta property="og:description" content="Easy 3D building forms: start from a basic shape, then carve, split, stack, bend and render it.">
-<meta property="og:url" content="https://karolina-gunia.github.io/concept-sculpt/">
-<meta property="og:image" content="https://karolina-gunia.github.io/concept-sculpt/preview.jpg">
+<meta property="og:url" content="https://karolina-gunia.github.io/pocketform/">
+<meta property="og:image" content="https://karolina-gunia.github.io/pocketform/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f1f1ee'/%3E%3Cpath d='M32 13l18 9-18 9-18-9z' fill='%23fff'/%3E%3Cpath d='M14 22l18 9v21l-18-9z' fill='%23bdbdb9'/%3E%3Cpath d='M50 22l-18 9v21l18-9z' fill='%23878783'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="https://karolina-gunia.github.io/concept-sculpt/icon-180.png">
-<meta name="apple-mobile-web-app-title" content="Concept Sculpt">
+<link rel="apple-touch-icon" href="https://karolina-gunia.github.io/pocketform/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Pocketform">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f3f3f1">
@@ -196,7 +196,7 @@
 
 <aside class="panel" id="panel">
   <header>
-    <h1>Concept Sculpt</h1>
+    <h1>Pocketform</h1>
     <p class="sub">Massing studies from basic forms: carve, split, stack and bend.</p>
     <div class="actions">
       <button class="btn primary" id="bInspire">✦ Inspire me</button>
@@ -2797,8 +2797,8 @@ $('dEnt').querySelectorAll('button').forEach(b => b.onclick = () => { DR.ent = b
 $('iCut').addEventListener('input', e => { DR.cut = +e.target.value; $('vCut').textContent = DR.cut.toFixed(1) + ' m'; queueDrawing(); });
 $('iAng').addEventListener('input', e => { DR.secAng = +e.target.value; $('vAng').textContent = DR.secAng + '°'; queueDrawing(); });
 $('iOff').addEventListener('input', e => { DR.secOff = +e.target.value; $('vOff').textContent = DR.secOff.toFixed(1) + ' m'; queueDrawing(); });
-$('dSave').onclick = () => savePNG($('dImg').src, `concept-sculpt-${DR.mode}-${stamp()}`, $('dSave'));
-$('mSave').onclick = () => savePNG($('shotImg').src, `concept-sculpt-${shotName}-${stamp()}`, $('mSave'));
+$('dSave').onclick = () => savePNG($('dImg').src, `pocketform-${DR.mode}-${stamp()}`, $('dSave'));
+$('mSave').onclick = () => savePNG($('shotImg').src, `pocketform-${shotName}-${stamp()}`, $('mSave'));
 $('dClose').onclick = () => $('dmodal').classList.remove('show');
 $('dmodal').onclick = e => { if (e.target === $('dmodal')) $('dmodal').classList.remove('show'); };
 
@@ -4078,8 +4078,8 @@ $('rGo').onclick = startRender;
 $('rCancel').onclick = () => $('rpop').classList.remove('show');
 $('rAgain').onclick = () => doRender();
 $('rClose').onclick = () => { if (!RENDERING){ $('rmodal').classList.remove('show'); $('rVid').pause(); } };
-$('rSave').onclick = () => { if (lastRender) savePNG(lastRender.img, `concept-sculpt-render-${lastRender.opt.style}-${stamp()}`, $('rSave')); };
-$('rSaveV').onclick = () => { if (lastRender && lastRender.vid) saveVideo(lastRender.vid, `concept-sculpt-movement-${lastRender.opt.style}-${stamp()}`, $('rSaveV')); };
+$('rSave').onclick = () => { if (lastRender) savePNG(lastRender.img, `pocketform-render-${lastRender.opt.style}-${stamp()}`, $('rSave')); };
+$('rSaveV').onclick = () => { if (lastRender && lastRender.vid) saveVideo(lastRender.vid, `pocketform-movement-${lastRender.opt.style}-${stamp()}`, $('rSaveV')); };
 $('rKeep').onclick = async () => {
   if (!lastRender || lastRender.stored) return;
   const ok = await rPut(lastRender);
@@ -4139,7 +4139,7 @@ async function drawRBook(){
     t.innerHTML = `<img src="${it.thumb || it.img}" alt="Saved render">${it.vid ? '<span class="vplay">▶</span>' : ''}<button class="x" title="Remove">×</button>${CANSAVE || it.vid ? `<button class="d" title="${it.vid ? 'Save video' : 'Save PNG'}">↓</button>` : ''}`;
     t.onclick = async e => {
       if (e.target.classList.contains('x')){ await rDel(it.id); drawRBook(); return; }
-      if (e.target.classList.contains('d')){ if (it.vid) saveVideo(it.vid, `concept-sculpt-movement-${it.opt.style}-${it.id}`, e.target); else savePNG(it.img, `concept-sculpt-render-${it.opt.style}-${it.id}`); return; }
+      if (e.target.classList.contains('d')){ if (it.vid) saveVideo(it.vid, `pocketform-movement-${it.opt.style}-${it.id}`, e.target); else savePNG(it.img, `pocketform-render-${it.opt.style}-${it.id}`); return; }
       lastRender = {img:it.img, vid:it.vid || null, opt:it.opt, s:it.s, cam:it.cam, stored:true};
       $('rImg').src = it.img; showRenderOut(!!it.vid, it.vid); $('rImg').style.opacity = 1; $('rProg').hidden = true; $('rTitle').textContent = renderTitle(it.opt);
       $('rSlot').appendChild($('ropts'));
@@ -4154,7 +4154,7 @@ drawRBook();
 
 // ───────────────────────────── share link ─────────────────────────────
 // The whole model travels inside the address (after #m=): only what differs from a plain cube, compressed.
-const SITE = 'https://karolina-gunia.github.io/concept-sculpt/';
+const SITE = 'https://karolina-gunia.github.io/pocketform/';
 const b64u = a => { let t = ''; a.forEach(c => t += String.fromCharCode(c)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const pipe = async (bytes, tr) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(tr)).arrayBuffer());
@@ -4203,7 +4203,7 @@ async function shareModel(){
   const u = await modelLink(); $('lUrl').value = u; $('lShare').hidden = !(navigator.share && TOUCH()); $('lmodal').classList.add('show');
 }
 $('lUrl').onfocus = e => e.target.select();
-$('lShare').onclick = () => { navigator.share({title:'Concept Sculpt', url:$('lUrl').value}).catch(() => {}); };
+$('lShare').onclick = () => { navigator.share({title:'Pocketform', url:$('lUrl').value}).catch(() => {}); };
 $('lCopy').onclick = async () => { const b = $('lCopy'); let ok = false;
   try { await navigator.clipboard.writeText($('lUrl').value); ok = true; } catch(e){ $('lUrl').focus(); $('lUrl').select(); try { ok = document.execCommand('copy'); } catch(err){} }
   b.textContent = ok ? 'Copied ✓' : 'Select and copy'; setTimeout(() => b.textContent = 'Copy link', 1800); };
